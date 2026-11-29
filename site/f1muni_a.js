@@ -26,7 +26,7 @@ const shareLine=(city,cn)=>{ const c=(cn||{})[city]; if(!c||c.rezoning==null) re
   if(c.conditional) out.push(`${fN(c.conditional)}${c.permitted?'':' of '+about} (${pc(c.conditional)}) can with City approval`);
   if(c.dc) out.push(`${fN(c.dc)} are Direct Control, decided site by site`);
   return out.join('; ')+'; the rest need a rezoning.'; };
-const CNT_SRC='Lots per class: tool/data/approval_counts.json (checks/tests/approval_counts.py, 8 Nov 2026): the property records in the tool’s tiles (City open data), each counted once (strata units count one each); permitted and conditional = the lots in those zones (checks/lot_types_2026-11-07.csv) classed by today’s zone row; rezoning = every other record with a zone; Direct Control counted apart (?); records with no zone not counted (Vancouver 362, Edmonton 11).';
+const CNT_SRC='Lots per class: tool/data/approval_counts.json (8 Nov 2026): the property records in the tool’s tiles (City open data), each counted once (strata units count one each); permitted and conditional = the lots in those zones classed by today’s zone row; rezoning = every other record with a zone; Direct Control counted apart (?); records with no zone not counted (Vancouver 362, Edmonton 11).';
 const CLS_SRC='Classes: tool/data/zones.json (Vancouver: “Bulk Data Storage” conditional in I-2, I-2B, I-3 sub-area A, FC-2 (not in the library: no layout fits, data centres not permitted at grade) and I-1C (only where a layout fits by matching); Edmonton: Major Industrial permitted in IH s. 2.140, 2.1 and EETC s. 3.52, 2.1; IM only where existing on 1 Jan 2024, s. 2.130, 2.3, so new = rezoning; register edm_dc_major). Direct Control: Bylaw 20001 DC1, DC2 site provisions are not in the bylaw copy (?).';
 C.add(T,'Your city',{async build(x){
   const W=470, H=520, out=[], id='mua1'+Math.random().toString(36).slice(2,6), cn=await counts();
@@ -131,7 +131,7 @@ const ringArea=r=>{ let a=0; for(let i=0;i<r.length;i+=2){ const j=(i+2)%r.lengt
 const CITYN={van:'Vancouver',edm:'Edmonton'};
 
  
-const SRC_M='checks/research_arch_v1/municipal.md', SRC_R='checks/research_arch_v1/rezoning.md';
+const SRC_M='the project’s research notes (municipal)', SRC_R='the project’s research notes (rezoning)';
 const PROC={
  van:{
   decides:'Director of Planning, or the Development Permit Board',
@@ -284,7 +284,9 @@ if(!window.__bdPrintFit){ window.__bdPrintFit=1; const PAGE=900, FOOTH=44;
   addEventListener('afterprint',()=>document.querySelectorAll('#f1v .f1r-sheet[data-pfit]').forEach(sh=>{ delete sh.dataset.pfit; sh.style.removeProperty('--pz'); })); }
 BD.f1cardPages=async function({tpl,x,groups,label,cover}){
   const SRC=[], sid=t=>{ const p=C.pub(t); let k=SRC.indexOf(p); if(k<0){ SRC.push(p); k=SRC.length-1; } return k+1; }, NPG=groups.length+2;
-  const runCard=async t=>{ const sp=C.get(tpl,t); if(!sp) return null; try{ return await sp.build(x); }catch(e){ console.warn(label+' report',t,e); return null; } };
+  const EDM_NOTE={lead:'Edmonton lot outlines aren’t published as open data (the City stopped in Nov 2021); shown in the full version.',draw:'<p class="f1v-empty">This card draws on the lot outline, which isn’t open data for Edmonton: shown in the full version.</p>',rows:[],src:['City of Edmonton Open Data notice: “As of November 1st, 2021, the City will no longer provide datasets with land parcel boundary polygon geometry” (data.edmonton.ca, stt5-pzaa). See Sources and licences.']};    
+  const runCard=async t=>{ const sp=C.get(tpl,t); if(!sp) return null; let r=null; try{ r=await sp.build(x); }catch(e){ console.warn(label+' report',t,e); return null; }
+    if(r&&window.BD_PUBLIC&&x&&x.city==='edm'&&(/No lot loaded/.test(r.draw||'')||(BD.f1&&BD.f1.edmOutline&&BD.f1.edmOutline(tpl,t)))){ const pc=BD.f1edm&&BD.f1edm.publicCard?await BD.f1edm.publicCard(t,x):null; return pc||EDM_NOTE; } return r; };    
   const head=`BEYOND DATA · ${label.toUpperCase()} REPORT · ${String(x.addr||'').toUpperCase()}`, pg=(n,t,body)=>BD.f1reportPage({n,total:NPG,title:t,head,body});
   const pages=[BD.f1reportPage({n:1,total:NPG,head:'BEYOND DATA',body:cover(NPG),cover:true})];
   let n=2, LINEd=false; if(BD.f1trust) await BD.f1trust.ready(); const TC=BD.f1trust&&BD.f1trust.cell;    

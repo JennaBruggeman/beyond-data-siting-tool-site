@@ -39,10 +39,12 @@ function site(L,Y,o){ o=o||{}; const w=L.widthM, d=L.depthM, s1=(Y.storeys||[]).
   const lotR=(F,rx)=>{ if(L.ring) return `<polygon points="${L.ring.map(q=>F.P(q[0],q[1]).map(n=>n.toFixed(1)).join(',')).join(' ')}" fill="${LAND}" stroke="${INK}" stroke-width="1.4" stroke-dasharray="10 4 3 4" stroke-linejoin="round"/>`;    
     const [ax,ay]=F.P(0,d); return `<rect x="${ax.toFixed(1)}" y="${ay.toFixed(1)}" width="${(w*F.k).toFixed(1)}" height="${(d*F.k).toFixed(1)}" rx="${rx}" fill="${LAND}" stroke="${INK}" stroke-width="1.4" stroke-dasharray="10 4 3 4"/>`; };
    
+  const LBL={y:-1e9};
   const name=(F,x,y,ww,hh,t1,t2,rightX)=>{ const [ax,ay]=F.P(x,y+hh), pw=ww*F.k, ph=hh*F.k, need=Math.max(t1.length,t2.length)*7.2+12;
     if(pw>=need&&ph>=36) return `<text x="${(ax+6).toFixed(1)}" y="${(ay+17).toFixed(1)}" font-size="13" font-weight="600" fill="${INK}">${esc(t1)}</text><text x="${(ax+6).toFixed(1)}" y="${(ay+33).toFixed(1)}" font-size="12" fill="${INK2}">${esc(t2)}</text>`;
-    const cy=ay+ph/2, x0=ax+pw; return `<line x1="${x0.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${(rightX-6).toFixed(1)}" y2="${cy.toFixed(1)}" stroke="#8A94AA" stroke-width="0.8"/><text x="${rightX.toFixed(1)}" y="${(cy-2).toFixed(1)}" font-size="13" font-weight="600" fill="${INK}">${esc(t1)}</text><text x="${rightX.toFixed(1)}" y="${(cy+14).toFixed(1)}" font-size="12" fill="${INK2}">${esc(t2)}</text>`; };
-  const blocks=(F,rightX)=>{ const o2=[]; if(ya) o2.push(rect(F,yx,yy,yw,yd,YARD)); if(ta) o2.push(rect(F,tx,ty,tw,td,COURT,` stroke="${INK3}" stroke-width="0.6"`)); o2.push(rect(F,bx,by,bw,bd,'#FFFFFF',` stroke="${INK}" stroke-width="2"`));
+    const cy=ay+ph/2, x0=ax+pw, ly=Math.max(cy,LBL.y+34); LBL.y=ly; const kx=rightX-18;    
+    return `<polyline points="${x0.toFixed(1)},${cy.toFixed(1)} ${kx.toFixed(1)},${cy.toFixed(1)} ${(rightX-6).toFixed(1)},${ly.toFixed(1)}" fill="none" stroke="#8A94AA" stroke-width="0.8"/><text x="${rightX.toFixed(1)}" y="${(ly-2).toFixed(1)}" font-size="13" font-weight="600" fill="${INK}">${esc(t1)}</text><text x="${rightX.toFixed(1)}" y="${(ly+14).toFixed(1)}" font-size="12" fill="${INK2}">${esc(t2)}</text>`; };
+  const blocks=(F,rightX)=>{ const o2=[]; LBL.y=-1e9; if(ya) o2.push(rect(F,yx,yy,yw,yd,YARD)); if(ta) o2.push(rect(F,tx,ty,tw,td,COURT,` stroke="${INK3}" stroke-width="0.6"`)); o2.push(rect(F,bx,by,bw,bd,'#FFFFFF',` stroke="${INK}" stroke-width="2"`));
     o2.push(name(F,bx,by,bw,bd,'Building, storey 1',`${n0(fp)} m²`,rightX)); if(ya){ const pl=Y.plant||{}, u=[[pl.generator,'generator'],[pl.chiller,'chiller'],[pl.transformerPad,'transformer pad']].filter(q=>q[0]>0).map(q=>`${q[0]} ${q[1]}${q[0]>1?'s':''}`).join(', ');    
       o2.push(name(F,yx,yy+(ta?yd*0.55:0),yw,ta?yd*0.45:yd,`Plant yard, ${n0(ya)} m²`,u||'',rightX)); } if(ta) o2.push(name(F,tx,ty,tw,td,'Truck court',`${n0(ta)} m²`,rightX)); return o2.join(''); };
   let H=VH;
@@ -99,5 +101,22 @@ async function picker(x,mode){ const E=await data(); if(!E) return null; const L
 function open(id){ if(!PK) return; PK.open=id; paint(); }
 function more(){ if(!PK) return; PK.lim+=48; paint(); }
 function choose(id){ if(!PK) return; PK.chosen=id; BD.f1best.setCurrent(PK.lot,id,{push:true}); paint(); }
-BD.f1edm={data,lot,layout,site,storeys,css,NOTE,NOTE_OL,noteFor,outlines,picker,open,more,choose,CSS};
+ 
+async function bestUnits(x,plan){ try{ const I=BD.f1best&&BD.f1best.index?await BD.f1best.index('edm'):null, e=I&&I.index&&I.index[String(x.sel&&x.sel.id)]; if(!e) return null;
+  for(const d of Object.values(e.byDensity||{})) for(const q of [d.best,...(d.alternatives||[])].filter(Boolean)) if(q.plan===plan) return q; return null; }catch(err){ return null; } }
+async function publicCard(t,x){ const L=await lot(x.sel&&x.sel.id); if(!L) return null; let lb=null, Y=null; try{ lb=BD.f1best?await BD.f1best.forLot(x):null; Y=lb&&lb.plan?await layout(lb.plan):null; }catch(e){}
+  css(); const TNM={emergency_hub:'Emergency hub',shelter_laundry:'Shelter + laundry',community_pool:'Community pool',warm_bath:'Warm bath',heat_cascade:'Heat cascade',aquaponics:'Aquaponics',conservatory:'Conservatory',food_hub:'Food hub'};
+  const lotRow=['Lot',Math.round(L.widthM)+' × '+Math.round(L.depthM)+' m, about '+n0(L.areaM2)+' m² (simplified shape at its size bin)'], src=['Lot: rounded rectangle at its size bin. '+NOTE,'Layout areas and plant counts: the tool’s merged library (Edmonton public export).'];
+  const who=Y?(lb&&lb.source==='chosen'?'Your chosen layout':(BD.f1hc?BD.f1hc(1):'The highest-capacity layout for your filters'))+': '+(TNM[Y.typology]||Y.typology)+', '+(+Y.MW).toFixed(2)+' MW':'';
+  const drawSite=Y?'<div style="width:100%">'+site(L,Y,{W:760,H:560})+'</div>':'<p class="f1v-empty">No layout fits this lot.</p>';
+  const s1=Y&&(Y.storeys||[]).find(q=>q.st===1), P=Y&&Y.plant||{}, yd=Y&&Y.yard||{};
+  if(/^(Lot at a glance|Your parcel)$/.test(t)) return {draw:drawSite,lead:'The lot drawn as a simplified shape at its size bin'+(Y?', with '+who.charAt(0).toLowerCase()+who.slice(1)+' placed schematically':'')+'. The real lot lines are not published.',rows:[lotRow,['Zone',esc(L.zone||'?')],['Corner lot',L.corner?'yes':'no']],src};
+  if(!Y) return {draw:drawSite,lead:'No layout from the library fits this lot.',rows:[lotRow],src};
+  if(/^(What fits|What fits here)$/.test(t)) return {draw:drawSite+'<div style="width:100%;margin-top:14px">'+storeys(Y,{W:760})+'</div>',lead:who+': what fits on the lot, storey by storey.',rows:[['Server power',(+Y.MW).toFixed(2)+' MW'],['Storeys',String((Y.storeys||[]).length)],['Storey 1',n0(s1&&s1.areaM2)+' m²'],['Plant yard',n0(yd.areaM2)+' m²'+(yd.pctOfLot!=null?' ('+yd.pctOfLot+' % of the lot)':'')],['Truck court',n0(yd.truckCourtM2)+' m²'],lotRow],src};
+  if(/^(Cooling and water)$/.test(t)) return {draw:drawSite,lead:who+': cooling plant in the yard, as the layout places it.',rows:[['Chillers',String(P.chiller!=null?P.chiller:'?')+' (air-cooled hall, the tool’s default)'],['Heat on offer if the hall were liquid-cooled',Y.heatOfferedLiquidMWhYr?n0(Y.heatOfferedLiquidMWhYr[0])+' to '+n0(Y.heatOfferedLiquidMWhYr[1])+' MWh a year':'?'],['Water use','not in the public Edmonton data for this layout'],lotRow],src};
+  if(/^(When the power fails|Backup power)$/.test(t)){ const u=await bestUnits(x,Y.id), g=u&&u.generatorUnits&&u.generatorUnits[0];
+    return {draw:drawSite,lead:who+': backup power in the plant yard.',rows:[['Standby generators',(P.generator!=null?String(P.generator):'?')+(g?' × '+n0(g.kW)+' kW ('+esc(g.model||'')+'; manufacturer claim)':'')],['Total standby',u&&u.generatorKW?n0(u.generatorKW)+' kW':'?'],['Transformer pads',P.transformerPad!=null?String(P.transformerPad):'?'],lotRow],src:src.concat(g?['Generator size: the tool’s plant sizing (manufacturer data; claim).']:[])}; }
+  if(/^(Noise next door|Noise)$/.test(t)) return {draw:drawSite,lead:who+': the plant yard on the simplified lot. Noise at the neighbours needs the real lot lines and the buildings next door, which the public Edmonton data doesn’t carry, so no noise figures are given here.',rows:[['Plant in the yard',[P.generator!=null?P.generator+' generators':'',P.chiller!=null?P.chiller+' chillers':'',P.transformerPad!=null?P.transformerPad+' transformer pads':''].filter(Boolean).join(', ')||'?'],lotRow],src};
+  return null; }
+BD.f1edm={data,lot,layout,site,storeys,css,NOTE,NOTE_OL,noteFor,outlines,picker,open,more,choose,CSS,publicCard};
 })();

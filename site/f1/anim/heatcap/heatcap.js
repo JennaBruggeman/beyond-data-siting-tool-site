@@ -49,6 +49,32 @@
       return W.P([[u + c * sz, h + s * sz], [u - c * sz * 0.6 - s * sz * 0.55, h - s * sz * 0.6 + c * sz * 0.55], [u - c * sz * 0.6 + s * sz * 0.55, h - s * sz * 0.6 - c * sz * 0.55]], col);
     },
     
+    ribbon: function (pts, col, t, o) {
+      o = o || {}; var w = o.w || 0.34, r = o.r != null ? o.r : 0.45, op = o.op != null ? o.op : 1, P = pts.map(function (p) { return [p[0], p[1]]; });
+      var n = P.length, a = P[n - 2], b = P[n - 1], dx = b[0] - a[0], dy = b[1] - a[1], L0 = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / L0, uy = dy / L0;
+      var al = o.noArrow ? 0 : w * 1.0, tip = [b[0], b[1]]; P[n - 1] = [b[0] - ux * al * 0.7, b[1] - uy * al * 0.7];
+      var d = 'M' + f2(P[0][0]) + ' ' + f2(-P[0][1]);
+      for (var i = 1; i < n - 1; i++) {
+        var p0 = P[i - 1], p1 = P[i], p2 = P[i + 1], l1 = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), l2 = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]), rr = Math.min(r, l1 / 2, l2 / 2);
+        var q1 = [p1[0] - (p1[0] - p0[0]) / l1 * rr, p1[1] - (p1[1] - p0[1]) / l1 * rr], q2 = [p1[0] + (p2[0] - p1[0]) / l2 * rr, p1[1] + (p2[1] - p1[1]) / l2 * rr];
+        d += ' L' + f2(q1[0]) + ' ' + f2(-q1[1]) + ' Q' + f2(p1[0]) + ' ' + f2(-p1[1]) + ' ' + f2(q2[0]) + ' ' + f2(-q2[1]);
+      }
+      d += ' L' + f2(P[n - 1][0]) + ' ' + f2(-P[n - 1][1]);
+      var s = '<g opacity="' + f2(op) + '"><path d="' + d + '" stroke="' + col + '" stroke-opacity="' + f2(o.bo || 0.32) + '" stroke-width="' + f2(w) + '" fill="none" stroke-linejoin="round" stroke-linecap="butt"/>';
+      s += '<path d="' + d + '" stroke="' + col + '" stroke-opacity="0.35" stroke-width="' + f2(w * 0.38) + '" fill="none" stroke-linejoin="round"/>';
+      
+      var segs = [], tot = 0; for (var k = 1; k < n; k++) { var sl = Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]); segs.push(sl); tot += sl; }
+      var gap = o.gap || 0.7, off = ((t || 0) * (o.speed || 0.45)) % gap;
+      for (var q = off; q < tot - 0.05; q += gap) {
+        var acc = 0, j = 0; while (j < segs.length - 1 && acc + segs[j] < q) { acc += segs[j]; j++; }
+        var fr = (q - acc) / segs[j], px = lerp(P[j][0], P[j + 1][0], fr), py = lerp(P[j][1], P[j + 1][1], fr), fade = Math.min(1, q / 0.4, (tot - q) / 0.4);
+        s += '<circle cx="' + f2(px) + '" cy="' + f2(-py) + '" r="' + f2(w * 0.13) + '" fill="#FFFFFF" fill-opacity="' + f2(0.85 * fade) + '"/>';
+      }
+      if (al) { var bx = tip[0] - ux * al, by = tip[1] - uy * al, nx = -uy, ny = ux, hw = w * 0.78;
+        s += '<polygon points="' + f2(tip[0]) + ',' + f2(-tip[1]) + ' ' + f2(bx + nx * hw) + ',' + f2(-(by + ny * hw)) + ' ' + f2(bx - nx * hw) + ',' + f2(-(by - ny * hw)) + '" fill="' + col + '" fill-opacity="0.8"/>'; }
+      return s + '</g>';
+    },
+    
     fig: function (u, h, w, pose) {
       var y = -h, x = u, R = W.R, s = '', lg = 0.12 * Math.sin(w || 0);
       if (pose === 'reach') {
@@ -110,103 +136,69 @@
   };
 
   function make(SC) {
+    
+    
     var STEPS = SC.steps, DUR = SC.dur || STEPS.length * 6;
-    var el, svg, worldG, dynG, labG, keyG, raf = 0, t0 = 0, playing = false, tNow = 0, reduced = false, stepNow = -1, onStepCb = null,
-        narrow = false, VW = 1200, VH = 675, fs = 15, CAMS = [], LAB = [], HMIN = SC.hmin, HMAX = SC.hmax;
-    function camFor(i) {               
-      
-      
-      var kw = Infinity; for (var jj = 0; jj < STEPS.length; jj++) { var cc = STEPS[jj].cam; kw = Math.min(kw, VW * 0.9 / (cc[1] - cc[0])); }
-      function kOf(j) { var c = STEPS[j].cam; return Math.min(VW * 0.9 / (c[1] - c[0]), (narrow ? 700 : 470) / (HMAX - HMIN), kw * 1.8); }
-      var c = STEPS[i].cam, top = (SC.toprows || 2) * fs * (narrow ? 1.7 : 1.6) + fs * 1.2, kmax = 0;
-      for (var j = 0; j < STEPS.length; j++) kmax = Math.max(kmax, kOf(j));
-      var k = kOf(i), bottom = top + (HMAX - HMIN) * kmax;
-      return { k: k, tx: VW / 2 - k * (c[0] + c[1]) / 2, y0: bottom + HMIN * k, bottom: bottom };
-    }
+    var ovG, el, svg, worldG, dynG, labG, capG, keyG, raf = 0, t0 = 0, playing = false, tNow = 0, reduced = false, stepNow = -1, onStepCb = null,
+        narrow = false, VW = 1200, VH = 675, fs = 15, CAMS = [], LAB = [], CAP = [], HMIN = SC.hmin, HMAX = SC.hmax, TOP = 0, BOT = 0;
+    function wrapT(s, maxc) { var w = String(s).split(' '), L = [''], i = 0; w.forEach(function (x) { if ((L[i] + ' ' + x).trim().length > maxc) { i++; L[i] = ''; } L[i] = (L[i] + ' ' + x).trim(); }); return L; }
     function tw(s) { return String(s).length * fs * 0.56; }
-    function txt(x, y, s, anchor, w, col) {
-      return '<text x="' + f2(x) + '" y="' + f2(y) + '" font-size="' + f2(fs) + '" font-weight="' + (w || 500) + '" font-family="' + FONT + '" fill="' + (col || K.INK) + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') + '>' + esc(s) + '</text>';
+    function txt(x, y, s, anchor, w, col, size) {
+      return '<text x="' + f2(x) + '" y="' + f2(y) + '" font-size="' + f2(size || fs) + '" font-weight="' + (w || 500) + '" font-family="' + FONT + '" fill="' + (col || K.INK) + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') +
+        ' stroke="#FFFFFF" stroke-width="' + f2((size || fs) * 0.25) + '" stroke-linejoin="round" paint-order="stroke">' + esc(s) + '</text>';
     }
-    function ln(x1, y1, x2, y2, col) { return '<line x1="' + f2(x1) + '" y1="' + f2(y1) + '" x2="' + f2(x2) + '" y2="' + f2(y2) + '" stroke="' + (col || K.INK) + '" stroke-width="' + f2(Math.max(1.2, fs / 12)) + '"/>'; }
-    function swatch(x, y, m) {        
-      var t = MEDIA[m][1], w = fs * 1.6, y0 = y - fs * 0.38;
-      if (t === 'band') return '<rect x="' + f2(x) + '" y="' + f2(y0 - 3) + '" width="' + f2(w) + '" height="6" fill="' + K.POWER + '"/><rect x="' + f2(x + w * 0.4) + '" y="' + f2(y0 - 1.5) + '" width="' + f2(w * 0.2) + '" height="3" fill="' + K.PULSE + '"/>';
-      var col = { fibre: K.FIBRE, pipeC: K.CHILLED, pipeW: K.WARM, pipeR: K.REUSE, airC: K.COLD, airH: K.HOT, fuel: K.FUEL, sprink: K.SPRINK, firewall: K.FIRE, fibreA: '#E2B93B', fibreB: '#2BA39B', mains: '#5FB3E8', drain: K.GREY, smoke: K.SMOKE }[t];
-      if (t === 'smoke') return '<circle cx="' + f2(x + w / 2) + '" cy="' + f2(y0) + '" r="6" fill="' + col + '" fill-opacity="0.6"/>';
-      if (t.indexOf('pipe') === 0) return '<line x1="' + f2(x + 4) + '" y1="' + f2(y0) + '" x2="' + f2(x + w - 4) + '" y2="' + f2(y0) + '" stroke="' + col + '" stroke-width="8" stroke-linecap="round"/><line x1="' + f2(x + 4) + '" y1="' + f2(y0 - 1.5) + '" x2="' + f2(x + w - 4) + '" y2="' + f2(y0 - 1.5) + '" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round"/>';
-      if (t.indexOf('air') === 0) return '<line x1="' + f2(x) + '" y1="' + f2(y0) + '" x2="' + f2(x + w) + '" y2="' + f2(y0) + '" stroke="' + col + '" stroke-width="2" stroke-dasharray="5 3"/>';
-      if (t === 'firewall') return '<rect x="' + f2(x) + '" y="' + f2(y0 - 2.5) + '" width="' + f2(w) + '" height="5" fill="' + col + '"/>';
-      return '<line x1="' + f2(x) + '" y1="' + f2(y0) + '" x2="' + f2(x + w) + '" y2="' + f2(y0) + '" stroke="' + col + '" stroke-width="' + (t.indexOf('fibre') === 0 ? 2.5 : 3) + '"/>';
+    function ln(x1, y1, x2, y2, col) { return '<line x1="' + f2(x1) + '" y1="' + f2(y1) + '" x2="' + f2(x2) + '" y2="' + f2(y2) + '" stroke="' + (col || K.INK) + '" stroke-width="' + f2(Math.max(1.4, fs / 10)) + '"/>'; }
+    function camFor(i) {
+      var c = (narrow && STEPS[i].camN) || STEPS[i].cam, k = Math.min(VW * 0.94 / (c[1] - c[0]), (BOT - TOP) / (HMAX - HMIN));
+      var hm = (c[2] != null ? c[2] : HMIN), hx = (c[3] != null ? c[3] : HMAX); k = Math.min(VW * 0.94 / (c[1] - c[0]), (BOT - TOP) / (hx - hm));
+      return { k: k, tx: VW / 2 - k * (c[0] + c[1]) / 2, y0: BOT - (BOT - TOP - (hx - hm) * k) / 2 + hm * k };
     }
-    
-    
-    function layoutStep(i) {
-      var NUM = narrow || !!SC.numbered;
-      var c = camFor(i), items = SC.labels.filter(function (L) { return L.steps.indexOf(i) >= 0; });
+    function capFor(i) {                
+      var cs = fs * (narrow ? 1.25 : 1.45), maxc = Math.floor((VW - 60) / (cs * 0.54)), L = wrapT(STEPS[i].caption, maxc), s = '';
+      L.forEach(function (l, j) { s += txt(30, 30 + cs + j * cs * 1.3, l, 'start', 600, K.INK, cs); });
+      return { svg: s, h: 30 + cs * 0.4 + L.length * cs * 1.3 };
+    }
+    function layoutStep(i) {            
+      var c = CAMS[i], s = '', items = SC.labels.filter(function (L) { return L.steps.indexOf(i) >= 0; });
       function X(u) { return c.tx + c.k * u; } function Y(h) { return c.y0 - c.k * h; }
-      var s = '', keyItems = [], bottom = Y(HMIN), top = Y(HMAX);
-      var rows = { b: [], t: [] }, used = { b: 0, t: 0 };
-      items.forEach(function (L, j) { L._n = j + 1; });
-      ['b', 't'].forEach(function (side) {
-        var list = items.filter(function (L) { return L.side === side; }).sort(function (a, b) { return X(b.at[0]) - X(a.at[0]); });
-        list.forEach(function (L) {
-          var x = X(L.at[0]), lab = NUM ? String(L._n) : L.name, w = tw(lab), x0 = NUM ? x - w / 2 : Math.min(Math.max(x, 8), VW - 10 - w), r = 0;
-          rows[side].forEach(function (p) { if (p.x > x0 - fs * 0.4 && p.x < x0 + w + fs * 0.4) r = Math.max(r, p.r + 1); });
-          while (rows[side].some(function (p) { return p.r === r && x0 < p.x1 + fs * 0.8 && x0 + w > p.x0 - fs * 0.8; })) r++;
-          rows[side].push({ r: r, x0: x0, x1: x0 + w, x: x, L: L, lab: lab }); used[side] = Math.max(used[side], r + 1);
-        });
+      items.forEach(function (L) {
+        var x = X(L.at[0]), y = Y(L.at[1]), len = L.lenM ? L.lenM * c.k : fs * (L.len || 1.3), col = L.col || K.INK, tc = L.tcol || K.INK, wt = L.big ? 600 : 500; if (narrow && L.nname) L = Object.assign({}, L, { name: L.nname });
+        if (L.side === 'r') s += ln(x, y, x + len, y, col) + txt(x + len + fs * 0.35, y + fs * 0.36, L.name, 'start', wt, tc);
+        else if (L.side === 'l') s += ln(x - len, y, x, y, col) + txt(x - len - fs * 0.35, y + fs * 0.36, L.name, 'end', wt, tc);
+        else if (L.side === 't') s += ln(x, y - len, x, y, col) + txt(x, y - len - fs * 0.4, L.name, 'middle', wt, tc);
+        else if (L.side === 'on') s += txt(x, y + fs * 0.36, L.name, L.anchor || 'middle', wt, tc);
       });
-      rows.b.forEach(function (p) {
-        var y = bottom + fs * 1.9 + p.r * fs * (narrow ? 1.6 : 1.75);
-        s += ln(p.x, Y(p.L.at[1]) + 2, p.x, y - fs * 0.95, p.L.col) + txt(NUM ? p.x : p.x0, y, p.lab, NUM ? 'middle' : 'start', 500, p.L.tcol);
-      });
-      rows.t.forEach(function (p) {
-        var y = top - fs * 0.9 - p.r * fs * 1.6;
-        s += ln(p.x, Y(p.L.at[1]) - 2, p.x, y + fs * 0.35, p.L.col) + txt(NUM ? p.x : p.x0, y, p.lab, NUM ? 'middle' : 'start', 500, p.L.tcol);
-      });
-      items.filter(function (L) { return L.side === 'l' || L.side === 'r'; }).forEach(function (L) {
-        var y = Y(L.at[1]), lab = NUM ? String(L._n) : L.name, x = X(L.at[0]);
-        if (L.side === 'r') { var xr = X(L.to != null ? L.to : SC.cams_r || STEPS[i].cam[1]) + fs * 0.6; xr = Math.min(xr, VW - 10 - tw(lab)); s += ln(x + 2, y, xr - fs * 0.35, y, L.col) + txt(xr, y + fs * 0.35, lab, 'start', 500, L.tcol); }
-        else { var xl = X(L.to != null ? L.to : STEPS[i].cam[0]) - fs * 0.6; xl = Math.max(xl, 10 + tw(lab)); s += ln(xl + fs * 0.35, y, x - 2, y, L.col) + txt(xl, y + fs * 0.35, lab, 'end', 500, L.tcol); }
-      });
-      var yb = bottom + fs * 1.9 + Math.max(0, used.b - 1) * fs * (narrow ? 1.6 : 1.75) + fs * 1.2;
-      
-      var ks = '', y = yb + fs * 1.4;
-      if (NUM) {
-        var cols = narrow ? 2 : 3, cw = (VW - 60) / cols, per = Math.ceil(items.length / cols), maxc = Math.floor((cw - fs * 1.8) / (fs * 0.56)), yk = []; for (var cc = 0; cc < cols; cc++) yk.push(y);
-        items.forEach(function (L, j) {
-          var col = Math.floor(j / per), x = 30 + col * cw + fs * 1.4, words = L.name.split(' '), lines = [''], li = 0;
-          words.forEach(function (w) { if ((lines[li] + ' ' + w).trim().length > maxc) { li++; lines[li] = ''; } lines[li] = (lines[li] + ' ' + w).trim(); });
-          ks += txt(x, yk[col], String(L._n), 'end', 600);
-          lines.forEach(function (l2, q) { ks += txt(x + fs * 0.5, yk[col] + q * fs * 1.25, l2, 'start', 500, L.tcol); });
-          yk[col] += lines.length * fs * 1.25 + fs * 0.3;
-        });
-        y = Math.max.apply(null, yk) + fs * 0.6;
-      }
-      var media = (STEPS[i].key || SC.key || []), kx = 30, ky = y;
+      return s;
+    }
+    function keyFor(i) {
+      var media = (STEPS[i].key || SC.key || []), kx = 30, ky = BOT + fs * 1.8, ks = '';
       media.forEach(function (m) {
-        var w = fs * 2.2 + tw(MEDIA[m][0]);
-        if (kx + w > VW - 20) { kx = 30; ky += fs * 1.6; }
-        ks += swatch(kx, ky, m) + txt(kx + fs * 2.0, ky, MEDIA[m][0], 'start', 500); kx += w + fs * 1.4;
+        var w = fs * 2.2 + tw(MEDIA[m][0]); if (kx + w > VW - 20) { kx = 30; ky += fs * 1.6; }
+        var col = { band: K.POWER, firewall: K.FIRE, fuel: K.FUEL, airC: K.COLD, airH: K.HOT, pipeC: K.CHILLED, pipeW: K.WARM, pipeR: K.REUSE, fibre: K.FIBRE, sprink: K.SPRINK, smoke: K.SMOKE, mains: '#5FB3E8', drain: K.GREY, fibreA: '#E2B93B', fibreB: '#2BA39B' }[MEDIA[m][1]] || K.INK;
+        ks += '<rect x="' + f2(kx) + '" y="' + f2(ky - fs * 0.38 - 3) + '" width="' + f2(fs * 1.6) + '" height="6" fill="' + col + '"/>' + txt(kx + fs * 2.0, ky, MEDIA[m][0], 'start', 500); kx += w + fs * 1.4;
       });
-      return { svg: s, key: ks, bottom: ky + fs * 1.2 };
+      return { svg: ks, bottom: ky + fs * 1.0 };
     }
     function build() {
       var cw = Math.max(1, el.clientWidth || 1200);
-      narrow = cw < 960; VW = 1200; fs = narrow ? Math.max(26, 12 * VW / cw) : Math.max(15, 12 * VW / cw);
+      narrow = cw < 700; VW = 1200; fs = narrow ? Math.max(30, 13 * VW / cw) : Math.max(17, 13 * VW / cw);
+      CAP = STEPS.map(function (s, i) { return capFor(i); });
+      TOP = Math.max.apply(null, CAP.map(function (c) { return c.h; })) + fs * 2.6;
+      BOT = TOP + (narrow ? (SC.areaN || 620) : (SC.area || 470));
       CAMS = STEPS.map(function (s, i) { return camFor(i); });
+      var KEYS = STEPS.map(function (s, i) { return keyFor(i); });
+      VH = Math.ceil(Math.max.apply(null, KEYS.map(function (k) { return k.bottom; })) + fs * 0.8);
       svg = document.createElementNS(NS, 'svg');
       svg.setAttribute('width', '100%'); svg.style.display = 'block'; svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', SC.aria);
-      var uid = 'hk' + Math.floor(Math.random() * 1e6);
-      svg.innerHTML = '<defs><clipPath id="' + uid + '"><rect width="' + VW + '" height="4000"/></clipPath></defs><rect width="' + VW + '" height="4000" fill="#FFFFFF"/>' +
-        '<g clip-path="url(#' + uid + ')"><rect x="0" y="0" width="' + VW + '" height="4000" fill="' + K.SKY + '"/><g class="world">' + SC.base(W, EQ, K) + '<g class="dyn"></g></g><rect class="under" x="0" width="' + VW + '" height="4000" fill="#FFFFFF"/><g class="lab"></g><g class="key"></g></g>';
-      el.appendChild(svg);
-      worldG = svg.querySelector('.world'); dynG = svg.querySelector('.dyn'); labG = svg.querySelector('.lab'); keyG = svg.querySelector('.key');
-      LAB = STEPS.map(function (s, i) { return layoutStep(i); });
-      VH = Math.max(0, Math.ceil(Math.max.apply(null, LAB.map(function (l) { return l.bottom; })) + fs * 0.6));
       svg.setAttribute('viewBox', '0 0 ' + VW + ' ' + VH);
-      labG.innerHTML = LAB.map(function (l, i) { return '<g data-i="' + i + '" opacity="0">' + l.svg + '</g>'; }).join('');
-      keyG.innerHTML = LAB.map(function (l, i) { return '<g data-i="' + i + '" opacity="0">' + l.key + '</g>'; }).join('');
+      var uid = 'hf' + Math.floor(Math.random() * 1e6);
+      svg.innerHTML = '<defs><clipPath id="' + uid + '"><rect y="' + f2(TOP - fs * 1.2) + '" width="' + VW + '" height="' + f2(BOT - TOP + fs * 1.2) + '"/></clipPath></defs><rect width="' + VW + '" height="' + VH + '" fill="#FFFFFF"/>' +
+        '<g clip-path="url(#' + uid + ')"><rect x="0" y="0" width="' + VW + '" height="' + VH + '" fill="' + K.SKY + '"/><g class="world"><g class="dyn"></g></g></g><g class="lab"></g><g class="ov"></g><g class="cap"></g><g class="key"></g>';
+      el.appendChild(svg);
+      worldG = svg.querySelector('.world'); dynG = svg.querySelector('.dyn'); labG = svg.querySelector('.lab'); capG = svg.querySelector('.cap'); keyG = svg.querySelector('.key'); ovG = svg.querySelector('.ov');
+      labG.innerHTML = STEPS.map(function (s, i) { return '<g opacity="0">' + layoutStep(i) + '</g>'; }).join('');
+      capG.innerHTML = CAP.map(function (c) { return '<g opacity="0">' + c.svg + '</g>'; }).join('');
+      keyG.innerHTML = KEYS.map(function (k) { return '<g opacity="0">' + k.svg + '</g>'; }).join('');
     }
     function at(T) {
       T = +T || 0; if (!(T > 0)) T = 0;
@@ -216,14 +208,25 @@
       draw(T, i); tNow = T;
     }
     function draw(t, i) {
-      var a = CAMS[Math.max(0, i - 1)], b = CAMS[i], u = i === 0 ? 1 : ease((t - STEPS[i].t) / 1.6);
+      var a = CAMS[Math.max(0, i - 1)], b = CAMS[i], u = i === 0 ? 1 : ease((t - STEPS[i].t) / 1.4);
       var k = lerp(a.k, b.k, u), tx = lerp(a.tx, b.tx, u), y0 = lerp(a.y0, b.y0, u);
       worldG.setAttribute('transform', 'translate(' + f2(tx) + ' ' + f2(y0) + ') scale(' + f2(k) + ')');
-      svg.querySelector('.under').setAttribute('y', f2(b.bottom));
-      dynG.innerHTML = SC.dyn(W, EQ, K, t, i, t - STEPS[i].t);
-      var la = clamp((t - STEPS[i].t - (i === 0 ? 0.3 : 1.5)) / 0.5);
-      Array.prototype.forEach.call(labG.children, function (g, j) { g.setAttribute('opacity', j === i ? f2(la) : '0'); });
-      Array.prototype.forEach.call(keyG.children, function (g, j) { g.setAttribute('opacity', j === i ? f2(Math.max(la, i === 0 ? 1 : 0)) : '0'); });
+      var lit = STEPS[i].lit || [], all = lit.indexOf('all') >= 0, fade = i === 0 ? 1 : clamp((t - STEPS[i].t) / 0.8), s = SC.context ? SC.context(W, EQ, K, t, i) : '';
+      Object.keys(SC.parts).forEach(function (id) {
+        var on = all || lit.indexOf(id) >= 0, wasOn = i > 0 && ((STEPS[i - 1].lit || []).indexOf(id) >= 0 || (STEPS[i - 1].lit || []).indexOf('all') >= 0);
+        var op = on ? lerp(wasOn ? 1 : 0.2, 1, fade) : lerp(wasOn ? 1 : 0.2, 0.2, fade);
+        if (i === 0 && !all) op = SC.zeroOpacity != null ? SC.zeroOpacity : 0.55;
+        s += '<g opacity="' + f2(op) + '">' + SC.parts[id](W, EQ, K, t, on, i) + '</g>';
+      });
+      if (SC.intro && i === 0 && !reduced) {      
+        var ip = ease((t - SC.intro.from) / (SC.intro.to - SC.intro.from)), cy = -SC.intro.cy;
+        s = '<g opacity="' + f2(1 - ip) + '" transform="translate(0 ' + f2(cy) + ') scale(1 ' + f2(1 - 0.75 * ip) + ') translate(0 ' + f2(-cy) + ')">' + SC.intro.cut(W, EQ, K, t) + '</g>' +
+            '<g opacity="' + f2(ip) + '" transform="translate(0 ' + f2(cy) + ') scale(1 ' + f2(0.25 + 0.75 * ip) + ') translate(0 ' + f2(-cy) + ')">' + s + '</g>';
+      }
+      dynG.innerHTML = s;
+      if (SC.overlay) ovG.innerHTML = SC.overlay(i, t, { narrow: narrow, VW: VW, TOP: TOP, BOT: BOT, fs: fs, txt: txt, W: W, K: K, EQ: EQ, f2: f2, reduced: reduced });
+      var la = clamp((t - STEPS[i].t - (i === 0 ? (SC.intro && !reduced ? SC.intro.to : 0.2) : 1.2)) / 0.5);
+      [labG, capG, keyG].forEach(function (G, n) { Array.prototype.forEach.call(G.children, function (g, j) { g.setAttribute('opacity', j === i ? f2(n === 0 ? la : 1) : '0'); }); });
     }
     function loop(ts) { if (!playing) return; var t = (ts - t0) / 1000; if (t >= DUR) { at(DUR); playing = false; return; } at(t); raf = requestAnimationFrame(loop); }
     return {
@@ -241,76 +244,82 @@
 
 
 
-var RACKS = []; for (var x = 1.0; x + 0.6 <= 9.6; x += 0.62) RACKS.push(x);
+var ROW = []; for (var x = 1.0, n = 0; x + 0.6 <= 9.8; n++) { if (n % 4 === 3) { ROW.push(['c', x]); x += 0.32; } else { ROW.push(['r', x]); x += 0.62; } }
+var COOL = ROW.filter(function (r) { return r[0] === 'c'; }).map(function (r) { return r[1]; });
+var HXL = 14.8, HXR = 16.1, HPL = 16.9, HPR = 19.3, FW = 19.98, PL = 20.5, PR = 22.7, BL = 22.9, BR = 37.0;
+var HOT = 3.9, BACK = 3.3;
 return {
-  toprows: 3, dur: 36, hmin: -2.8, hmax: 6.6,
-  aria: 'A section from the data hall through the heat-recovery room to the pool hall: warm water from the in-row coolers runs in a violet pipe to a plate heat exchanger and a heat pump, the pool heating loop carries the heat through the pool plant to the pool inlet, cooled water returns to the hall in a blue pipe, and warmth rises off the pool water around the swimmers.',
+  dur: 60, hmin: -4.8, hmax: 6.4, area: 470,
+  aria: 'A cut through three rooms side by side: the data hall, a heat room and a public pool. The coolers in the hall catch the computers\' heat in water; a violet pipe takes it next door to the heat room, where a heat exchanger passes the heat to a second loop and a heat pump makes it hotter. A red fire wall separates the heat room from the pool. On the pool side the pool plant filters the water and warms it, and the pool stays warm. Cooled water goes back to the hall in blue pipes. The pool uses only part of the heat; a faint pipe shows the rest could go to neighbours or a district heating network.',
   key: ['reuse', 'cooled', 'fire'],
-  base: function (W, EQ, K) {
-    var s = W.B(-4, -6, 50, 6, K.EARTH);
+  context: function (W, EQ, K) {
+    var s = W.B(-4, -8, 62, 8, K.EARTH);
     s += W.B(0, 0, 40, 5.4, '#F4F6FA') + W.B(-0.3, -0.35, 40.6, 0.35, K.CUT) + W.B(-0.3, 5.4, 40.6, 0.35, K.CUT) + W.B(-0.3, 0, 0.3, 5.4, K.CUT) + W.B(40, 0, 0.3, 5.4, K.CUT);
-    s += W.B(13.9, 0, 0.2, 5.4, K.WALL) + W.B(19.98, 0, 0.25, 5.4, K.FIRE);
-    RACKS.forEach(function (u, k) { s += k % 4 === 3 ? EQ.cooler(u, 0) : EQ.rack(u, 0); });
-    s += W.B(10.4, 0, 1.6, 2.0, '#4F5F7A') + W.B(10.6, 1.4, 0.5, 0.3, '#CFE8F7');                         
-    
-    s += W.B(14.8, 0, 1.3, 2.4, '#8C9DBD'); for (var k = 0; k < 8; k++) s += W.B(14.92 + k * 0.14, 0.15, 0.06, 2.1, '#FFFFFF', ' fill-opacity="0.7"');
-    s += W.B(16.9, 0, 2.4, 1.9, '#7B6CC0') + W.B(17.1, 1.3, 0.6, 0.35, '#CFE8F7') + W.C(18.6, 0.9, 0.45, '#5E50A6');
-    
-    s += W.B(20.2, 0, 19.8, 5.4, '#EAF2F8');
-    s += W.B(20.2, -0.35, 3.0, 0.35, K.CUT) + W.B(37.0, -0.35, 3.0, 0.35, K.CUT);
-    s += W.B(22.9, -2.3, 0.3, 2.3, K.CUT) + W.B(37.0, -2.3, 0.3, 2.3, K.CUT) + W.B(22.9, -2.6, 14.4, 0.3, K.CUT);
-    s += W.B(23.2, -2.3, 13.8, 2.15, K.POOL) + W.B(23.2, -0.25, 13.8, 0.1, '#FFFFFF', ' fill-opacity="0.5"');
-    s += W.B(20.4, 0, 2.5, 0.05, '#D9D3C7') + W.B(37.3, 0, 2.5, 0.05, '#D9D3C7');
-    s += W.B(20.5, 0, 2.2, 1.7, '#9AA6B8') + W.B(20.65, 0.15, 0.7, 1.3, '#69A7DC', ' rx="0.25"') + W.C(21.85, 0.45, 0.3, '#F28C38') + W.B(21.55, 1.2, 1.0, 0.3, '#CFE8F7');   
-    s += W.fig(6.5, 0, 0) + W.fig(38.5, 0, 0);
-    return s;
+    s += W.B(13.9, 0, 0.2, 5.4, K.WALL);
+    ROW.forEach(function (r) { if (r[0] === 'r') s += EQ.rack(r[1], 0); });
+    s += W.B(FW + 0.25, 0, 40 - FW - 0.25, 5.4, '#EAF2F8');                                            
+    s += W.B(FW + 0.25, -0.35, BL - FW - 0.25, 0.35, K.CUT) + W.B(BR, -0.35, 3.0, 0.35, K.CUT);              
+    s += W.B(BL, -2.3, 0.3, 2.3, K.CUT) + W.B(BR, -2.3, 0.3, 2.3, K.CUT) + W.B(BL, -2.6, BR - BL + 0.3, 0.3, K.CUT);
+    s += W.B(BL + 0.3, -2.3, BR - BL - 0.3, 2.15, K.POOL) + W.B(BL + 0.3, -0.25, BR - BL - 0.3, 0.1, '#FFFFFF', ' fill-opacity="0.5"');   
+    return s + W.fig(6.8, 0, 0) + W.fig(38.6, 0, 0);
   },
-  dyn: function (W, EQ, K, t, i) {
-    var s = '';
-    
-    s += W.pipe([[2.9, 2.2], [2.9, 3.9], [11.2, 3.9], [11.2, 2.0]], K.REUSE, t, i >= 1);
-    s += W.pipe([[11.6, 2.0], [11.6, 4.4], [15.2, 4.4], [15.2, 2.4]], K.REUSE, t, i >= 1);
-    s += W.pipe([[15.7, 2.4], [15.7, 3.3], [13.0, 3.3], [13.0, 1.6], [12.0, 1.6]], K.CHILLED, t, i >= 2);
-    
-    s += W.pipe([[16.1, 1.6], [16.9, 1.6]], K.REUSE, t, i >= 2);
-    s += W.pipe([[19.3, 1.4], [19.7, 1.4], [19.7, -0.6], [20.8, -0.6], [20.8, 0]], K.REUSE, t, i >= 3);
-    s += W.pipe([[22.4, 0], [22.4, -1.0], [23.2, -1.0]], K.REUSE, t, i >= 3);
-    s += W.pipe([[23.2, -1.8], [21.9, -1.8], [21.9, 0]], K.CHILLED, t, i >= 3);
-    s += W.pipe([[21.3, 0], [21.3, -1.5], [19.4, -1.5], [19.4, 0.4], [19.3, 0.4]], K.CHILLED, t, i >= 3);
-    
-    [25.5, 28.5, 31.5, 34.5].forEach(function (u, k) { var x = u + Math.sin(t * 0.6 + k) * 0.6; s += W.B(x - 0.25, -0.3, 0.5, 0.35, '#FFFFFF') + W.C(x, 0.2, 0.16, '#FFFFFF'); });
-    s += W.line([[23.2, -0.15], [24.5, -0.1], [26, -0.17], [27.5, -0.1], [29, -0.17], [30.5, -0.1], [32, -0.17], [33.5, -0.1], [35, -0.17], [37, -0.12]], '#FFFFFF', 0.05, ' stroke-opacity="0.8"');
-    if (i >= 4) for (var w = 0; w < 6; w++) { var x0 = 24.5 + w * 2.2, d = []; for (var k2 = 0; k2 <= 8; k2++) d.push([x0 + 0.2 * Math.sin(k2 * 1.3 + t * 2 + w), 0.05 + k2 * 0.3]); s += W.line(d, K.REUSE, 0.05, ' stroke-linecap="round" opacity="0.8"'); }
-    return s;
+  parts: {
+    coolers: function (W, EQ, K) { var s = ''; COOL.forEach(function (u) { s += EQ.cooler(u, 0); });
+      return s + W.B(10.4, 0, 1.6, 2.0, '#4F5F7A') + W.B(10.6, 1.4, 0.5, 0.3, '#CFE8F7'); },                
+    warm: function (W, EQ, K, t) {
+      var s = W.pipe([[COOL[0] + 0.22, HOT], [15.2, HOT], [15.2, 2.4]], K.REUSE, t) + W.pipe([[11.2, HOT], [11.2, 2.0]], K.REUSE, t);
+      COOL.forEach(function (u) { s += W.pipe([[u + 0.22, 2.2], [u + 0.22, HOT]], K.REUSE, t); });
+      return s; },
+    hx: function (W, EQ, K, t) { var s = W.B(HXL, 0, HXR - HXL, 2.4, '#8C9DBD'); for (var k = 0; k < 8; k++) s += W.B(HXL + 0.12 + k * 0.14, 0.15, 0.06, 2.1, '#FFFFFF', ' fill-opacity="0.7"'); return s; },
+    hp: function (W, EQ, K, t) { return W.B(HPL, 0, HPR - HPL, 1.9, '#7B6CC0') + W.B(HPL + 0.2, 1.3, 0.6, 0.35, '#CFE8F7') + W.C(HPL + 1.7, 0.9, 0.45, '#5E50A6') + W.pipe([[HXR, 1.6], [HPL, 1.6]], K.REUSE, t); },
+    fire: function (W, EQ, K) { return W.B(FW, 0, 0.25, 5.4, K.FIRE); },
+    plant: function (W, EQ, K, t) {
+      return W.B(PL, 0, PR - PL, 1.7, '#9AA6B8') + W.B(PL + 0.15, 0.15, 0.7, 1.3, '#69A7DC', ' rx="0.25"') + W.C(PL + 1.35, 0.45, 0.3, '#F28C38') + W.B(PL + 1.05, 1.2, 1.0, 0.3, '#CFE8F7') +
+        W.pipe([[HPR, 1.2], [PL, 1.2]], K.REUSE, t); },
+    pool: function (W, EQ, K, t) {
+      var s = W.pipe([[PR - 0.5, 0], [PR - 0.5, -1.0], [BL + 0.3, -1.0]], K.REUSE, t);
+      [26.0, 29.5, 33.0].forEach(function (u) { s += W.B(u - 0.24, -0.32, 0.48, 0.34, '#FFFFFF', ' stroke="#8A94AA" stroke-width="0.03" rx="0.12"') + W.C(u, 0.17, 0.14, '#FFFFFF', ' stroke="#8A94AA" stroke-width="0.03"'); });
+      return s; },
+    back: function (W, EQ, K, t) {
+      var s = W.pipe([[15.6, 2.4], [15.6, BACK], [COOL[0] + 0.08, BACK]], K.CHILLED, t);
+      COOL.forEach(function (u) { s += W.pipe([[u + 0.08, BACK], [u + 0.08, 2.2]], K.CHILLED, t); });
+      s += W.pipe([[BL + 0.3, -1.8], [PL + 0.6, -1.8], [PL + 0.6, 0]], K.CHILLED, t) + W.pipe([[PL, 0.6], [HPR, 0.6]], K.CHILLED, t);
+      return s; },
+    rest: function (W, EQ, K, t, on, i) {                       
+      if (i < 9) return '';
+      var dash = ' stroke-dasharray="0.5 0.3" stroke-linecap="butt"', s = '';
+      s += W.line([[HPL + 1.2, 1.9], [HPL + 1.2, -3.0], [52.0, -3.0]], K.REUSE, 0.2, dash + ' stroke-opacity="0.55"');
+      s += W.line([[45.2, -3.0], [45.2, 0]], K.REUSE, 0.2, dash + ' stroke-opacity="0.55"') + W.arrow(52.3, -3.0, 0, K.REUSE, 0.4);
+      s += W.B(43.0, 0, 4.4, 3.2, '#E3E5E8') + W.P([[42.7, 3.2], [45.2, 5.0], [47.7, 3.2]], '#C3C7CD') + W.B(43.6, 1.2, 0.9, 0.9, '#FFF3D9') + W.B(45.8, 1.2, 0.9, 0.9, '#FFF3D9') + W.B(44.8, 0, 0.8, 1.9, '#9AA0A8');
+      return s; }
   },
   steps: [
-    { key: ["reuse", "cooled", "fire"], t: 0, cam: [-1, 41], caption: 'Three rooms in a row: the data hall, the heat-recovery room, and the pool hall next door.' },
-    { key: ["reuse", "cooled", "fire"], t: 6, cam: [-1, 21], caption: 'In the hall, the in-row coolers pick up the servers’ heat in water. A coolant distribution unit sends that warm water out of the hall.' },
-    { key: ["reuse", "cooled", "fire"], t: 12, cam: [9, 21], caption: 'In the heat-recovery room, a plate heat exchanger passes the heat to another loop of water without mixing the two. A heat pump raises its temperature. The cooled water goes back to the hall.' },
-    { key: ["reuse", "cooled", "fire"], t: 18, cam: [12, 41], caption: 'The pool’s own heating loop carries the heat through the pool plant, where filters, pumps and a heat exchanger warm the pool water, to the pool inlet.' },
-    { key: ["reuse", "cooled"], t: 24, cam: [19, 41], caption: 'The pool water stays warm. This pool centre uses about 455 to 663 MWh of heat a year.' },
-    { key: ["reuse", "cooled", "fire"], t: 30, cam: [-1, 41], caption: 'The whole path: heat from the servers, through the heat-recovery room, into the pool, and cooled water back to the hall.' }
+    { t: 0, cam: [-1, 41], lit: [], key: [], caption: 'Three rooms side by side: the data hall, a heat room, and the pool next door.' },
+    { t: 6, cam: [-0.6, 18.0, -1.6, 5.9], lit: ['coolers'], key: [], caption: "In the hall, the coolers catch the computers' heat in water." },
+    { t: 12, cam: [-0.6, 20.4, -1.0, 6.0], lit: ['warm'], key: ['reuse'], caption: 'Instead of going to the roof, the warm water goes next door to the heat room, at about 18 °C.' },
+    { t: 18, cam: [12.0, 22.0, -0.8, 5.9], lit: ['hx'], key: ['reuse'], caption: 'Here a metal plate box passes the heat to another loop of water, without the two waters touching. (heat exchanger)' },
+    { t: 24, cam: [12.0, 22.0, -0.8, 5.9], lit: ['hp'], key: ['reuse'], caption: 'A heat pump makes the water much hotter, about 70 °C, hot enough to be useful.' },
+    { t: 30, cam: [13.0, 27.0, -1.0, 6.4], lit: ['fire'], key: ['fire'], caption: 'A thick fire wall stands between the heat room, which belongs to the data centre, and the pool, which is public. It holds back a fire for at least two hours.' },
+    { t: 36, cam: [16.0, 27.0, -2.4, 5.9], lit: ['plant'], key: ['reuse'], caption: 'On the pool side, the pool plant filters the water and warms it with the heat.' },
+    { t: 42, cam: [19.5, 40.5, -3.2, 5.0], lit: ['pool'], key: ['reuse'], caption: 'The pool stays warm, heated by the computers next door. This pool uses about 455 to 663 MWh of heat a year.' },
+    { t: 48, cam: [-7, 41], lit: ['back'], key: ['cooled'], caption: 'The cooled water goes back to the data hall to pick up more heat. Round it goes.' },
+    { t: 54, cam: [-1, 54, -4.8, 6.4], lit: ['all'], key: ['reuse', 'cooled', 'fire'], caption: 'The pool uses only a small part of the heat. The rest could warm the neighbours, or feed a district heating network, if the building is designed to send it.' }
   ],
   labels: [
-    { name: 'Data hall', at: [5, 0], side: 'b', steps: [0] },
-    { name: 'Heat-recovery room', at: [17, 0], side: 'b', steps: [0] },
-    { name: 'Pool hall', at: [30, -2.6], side: 'b', steps: [0] },
-    { name: '2 h fire separation to the public side', at: [20.1, 5.75], side: 't', steps: [0], col: '#C0262D', tcol: '#C0262D' },
-    { name: 'In-row coolers pick up the heat', at: [2.9, 2.2], side: 'b', steps: [1] },
-    { name: 'Coolant distribution unit', at: [11.2, 0], side: 'b', steps: [1] },
-    { name: 'Warm water out of the data hall: about 18 °C', at: [8, 3.9], side: 't', steps: [1, 5] },
-    { name: 'Plate heat exchanger: passes the heat on without mixing the two', at: [15.4, 0], side: 'b', steps: [2, 5] },
-    { name: 'Heat-recovery room', at: [17, 5.75], side: 't', steps: [3, 5] },
-    { name: 'Heat pump: raises it to about 70 °C (maker figure)', at: [18.1, 1.9], side: 't', steps: [2] },
-    { name: 'Heat pump', at: [18.1, 1.9], side: 't', steps: [3, 4, 5] },
-    { name: 'Cooled water back to the hall', at: [13.0, 2.4], side: 't', steps: [2, 5] },
-    { name: 'The pool’s heating loop', at: [20.2, -0.6], side: 'b', steps: [3] },
-    { name: 'Pool plant: filters, pumps, heat exchanger', at: [21.6, 1.7], side: 't', steps: [3, 4, 5] },
-    { name: 'Pool inlet', at: [23.2, -1.0], side: 'b', steps: [3] },
-    { name: 'Cooled pool loop back', at: [22.6, -1.8], side: 'b', steps: [3] },
-    { name: 'Pool deck', at: [38.6, 0], side: 'b', steps: [4] },
-    { name: 'Water surface', at: [33, -0.12], side: 'b', steps: [4] },
-    { name: 'Warm pool water', at: [27, 2.3], side: 't', steps: [4, 5] }
+    { name: 'Data hall', at: [6.8, -1.1], side: 'on', steps: [0] },
+    { name: 'Heat room', at: [17.0, -1.1], side: 'on', steps: [0] },
+    { name: 'Pool', at: [30.0, -3.25], side: 'on', steps: [0] },
+    { name: 'Coolers between the racks', nname: 'Coolers', at: [5.0, -1.1], side: 'on', steps: [1] },
+    { name: 'Unit that collects the warm water', nname: 'Collecting unit', at: [12.0, 1.0], side: 'r', len: 1.2, steps: [1] },
+    { name: 'Warm water, about 18 °C', nname: 'Warm water', at: [7.0, HOT], side: 't', len: 1.0, steps: [2], tcol: '#7A4FE0' },
+    { name: 'Heat exchanger', at: [HXL, 1.2], side: 'l', len: 1.2, steps: [3] },
+    { name: 'Heat pump', at: [HPL + 1.2, 1.9], side: 't', len: 1.4, steps: [4] },
+    { name: 'Fire wall: 2 hours', nname: 'Fire wall', at: [FW + 0.125, 5.75], side: 't', len: 0.8, steps: [5], col: '#C0262D', tcol: '#C0262D' },
+    { name: 'Pool plant', at: [PL + 1.1, 1.7], side: 't', len: 1.4, steps: [6] },
+    { name: 'Warm pool water', at: [31.5, -0.2], side: 't', len: 2.2, steps: [7] },
+    { name: 'Cooled water back', at: [COOL[0] + 0.08, BACK], side: 'l', len: 0.8, steps: [8], tcol: '#2F7FD1' },
+    { name: 'Neighbours', at: [45.2, 5.0], side: 't', len: 0.8, steps: [9] },
+    { name: 'District heating network', nname: 'District heating', at: [47.0, -4.0], side: 'on', steps: [9] }
   ]
 };
 

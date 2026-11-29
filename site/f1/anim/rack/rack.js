@@ -49,6 +49,32 @@
       return W.P([[u + c * sz, h + s * sz], [u - c * sz * 0.6 - s * sz * 0.55, h - s * sz * 0.6 + c * sz * 0.55], [u - c * sz * 0.6 + s * sz * 0.55, h - s * sz * 0.6 - c * sz * 0.55]], col);
     },
     
+    ribbon: function (pts, col, t, o) {
+      o = o || {}; var w = o.w || 0.34, r = o.r != null ? o.r : 0.45, op = o.op != null ? o.op : 1, P = pts.map(function (p) { return [p[0], p[1]]; });
+      var n = P.length, a = P[n - 2], b = P[n - 1], dx = b[0] - a[0], dy = b[1] - a[1], L0 = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / L0, uy = dy / L0;
+      var al = o.noArrow ? 0 : w * 1.0, tip = [b[0], b[1]]; P[n - 1] = [b[0] - ux * al * 0.7, b[1] - uy * al * 0.7];
+      var d = 'M' + f2(P[0][0]) + ' ' + f2(-P[0][1]);
+      for (var i = 1; i < n - 1; i++) {
+        var p0 = P[i - 1], p1 = P[i], p2 = P[i + 1], l1 = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), l2 = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]), rr = Math.min(r, l1 / 2, l2 / 2);
+        var q1 = [p1[0] - (p1[0] - p0[0]) / l1 * rr, p1[1] - (p1[1] - p0[1]) / l1 * rr], q2 = [p1[0] + (p2[0] - p1[0]) / l2 * rr, p1[1] + (p2[1] - p1[1]) / l2 * rr];
+        d += ' L' + f2(q1[0]) + ' ' + f2(-q1[1]) + ' Q' + f2(p1[0]) + ' ' + f2(-p1[1]) + ' ' + f2(q2[0]) + ' ' + f2(-q2[1]);
+      }
+      d += ' L' + f2(P[n - 1][0]) + ' ' + f2(-P[n - 1][1]);
+      var s = '<g opacity="' + f2(op) + '"><path d="' + d + '" stroke="' + col + '" stroke-opacity="' + f2(o.bo || 0.32) + '" stroke-width="' + f2(w) + '" fill="none" stroke-linejoin="round" stroke-linecap="butt"/>';
+      s += '<path d="' + d + '" stroke="' + col + '" stroke-opacity="0.35" stroke-width="' + f2(w * 0.38) + '" fill="none" stroke-linejoin="round"/>';
+      
+      var segs = [], tot = 0; for (var k = 1; k < n; k++) { var sl = Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]); segs.push(sl); tot += sl; }
+      var gap = o.gap || 0.7, off = ((t || 0) * (o.speed || 0.45)) % gap;
+      for (var q = off; q < tot - 0.05; q += gap) {
+        var acc = 0, j = 0; while (j < segs.length - 1 && acc + segs[j] < q) { acc += segs[j]; j++; }
+        var fr = (q - acc) / segs[j], px = lerp(P[j][0], P[j + 1][0], fr), py = lerp(P[j][1], P[j + 1][1], fr), fade = Math.min(1, q / 0.4, (tot - q) / 0.4);
+        s += '<circle cx="' + f2(px) + '" cy="' + f2(-py) + '" r="' + f2(w * 0.13) + '" fill="#FFFFFF" fill-opacity="' + f2(0.85 * fade) + '"/>';
+      }
+      if (al) { var bx = tip[0] - ux * al, by = tip[1] - uy * al, nx = -uy, ny = ux, hw = w * 0.78;
+        s += '<polygon points="' + f2(tip[0]) + ',' + f2(-tip[1]) + ' ' + f2(bx + nx * hw) + ',' + f2(-(by + ny * hw)) + ' ' + f2(bx - nx * hw) + ',' + f2(-(by - ny * hw)) + '" fill="' + col + '" fill-opacity="0.8"/>'; }
+      return s + '</g>';
+    },
+    
     fig: function (u, h, w, pose) {
       var y = -h, x = u, R = W.R, s = '', lg = 0.12 * Math.sin(w || 0);
       if (pose === 'reach') {
@@ -110,103 +136,69 @@
   };
 
   function make(SC) {
+    
+    
     var STEPS = SC.steps, DUR = SC.dur || STEPS.length * 6;
-    var el, svg, worldG, dynG, labG, keyG, raf = 0, t0 = 0, playing = false, tNow = 0, reduced = false, stepNow = -1, onStepCb = null,
-        narrow = false, VW = 1200, VH = 675, fs = 15, CAMS = [], LAB = [], HMIN = SC.hmin, HMAX = SC.hmax;
-    function camFor(i) {               
-      
-      
-      var kw = Infinity; for (var jj = 0; jj < STEPS.length; jj++) { var cc = STEPS[jj].cam; kw = Math.min(kw, VW * 0.9 / (cc[1] - cc[0])); }
-      function kOf(j) { var c = STEPS[j].cam; return Math.min(VW * 0.9 / (c[1] - c[0]), (narrow ? 700 : 470) / (HMAX - HMIN), kw * 1.8); }
-      var c = STEPS[i].cam, top = (SC.toprows || 2) * fs * (narrow ? 1.7 : 1.6) + fs * 1.2, kmax = 0;
-      for (var j = 0; j < STEPS.length; j++) kmax = Math.max(kmax, kOf(j));
-      var k = kOf(i), bottom = top + (HMAX - HMIN) * kmax;
-      return { k: k, tx: VW / 2 - k * (c[0] + c[1]) / 2, y0: bottom + HMIN * k, bottom: bottom };
-    }
+    var ovG, el, svg, worldG, dynG, labG, capG, keyG, raf = 0, t0 = 0, playing = false, tNow = 0, reduced = false, stepNow = -1, onStepCb = null,
+        narrow = false, VW = 1200, VH = 675, fs = 15, CAMS = [], LAB = [], CAP = [], HMIN = SC.hmin, HMAX = SC.hmax, TOP = 0, BOT = 0;
+    function wrapT(s, maxc) { var w = String(s).split(' '), L = [''], i = 0; w.forEach(function (x) { if ((L[i] + ' ' + x).trim().length > maxc) { i++; L[i] = ''; } L[i] = (L[i] + ' ' + x).trim(); }); return L; }
     function tw(s) { return String(s).length * fs * 0.56; }
-    function txt(x, y, s, anchor, w, col) {
-      return '<text x="' + f2(x) + '" y="' + f2(y) + '" font-size="' + f2(fs) + '" font-weight="' + (w || 500) + '" font-family="' + FONT + '" fill="' + (col || K.INK) + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') + '>' + esc(s) + '</text>';
+    function txt(x, y, s, anchor, w, col, size) {
+      return '<text x="' + f2(x) + '" y="' + f2(y) + '" font-size="' + f2(size || fs) + '" font-weight="' + (w || 500) + '" font-family="' + FONT + '" fill="' + (col || K.INK) + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') +
+        ' stroke="#FFFFFF" stroke-width="' + f2((size || fs) * 0.25) + '" stroke-linejoin="round" paint-order="stroke">' + esc(s) + '</text>';
     }
-    function ln(x1, y1, x2, y2, col) { return '<line x1="' + f2(x1) + '" y1="' + f2(y1) + '" x2="' + f2(x2) + '" y2="' + f2(y2) + '" stroke="' + (col || K.INK) + '" stroke-width="' + f2(Math.max(1.2, fs / 12)) + '"/>'; }
-    function swatch(x, y, m) {        
-      var t = MEDIA[m][1], w = fs * 1.6, y0 = y - fs * 0.38;
-      if (t === 'band') return '<rect x="' + f2(x) + '" y="' + f2(y0 - 3) + '" width="' + f2(w) + '" height="6" fill="' + K.POWER + '"/><rect x="' + f2(x + w * 0.4) + '" y="' + f2(y0 - 1.5) + '" width="' + f2(w * 0.2) + '" height="3" fill="' + K.PULSE + '"/>';
-      var col = { fibre: K.FIBRE, pipeC: K.CHILLED, pipeW: K.WARM, pipeR: K.REUSE, airC: K.COLD, airH: K.HOT, fuel: K.FUEL, sprink: K.SPRINK, firewall: K.FIRE, fibreA: '#E2B93B', fibreB: '#2BA39B', mains: '#5FB3E8', drain: K.GREY, smoke: K.SMOKE }[t];
-      if (t === 'smoke') return '<circle cx="' + f2(x + w / 2) + '" cy="' + f2(y0) + '" r="6" fill="' + col + '" fill-opacity="0.6"/>';
-      if (t.indexOf('pipe') === 0) return '<line x1="' + f2(x + 4) + '" y1="' + f2(y0) + '" x2="' + f2(x + w - 4) + '" y2="' + f2(y0) + '" stroke="' + col + '" stroke-width="8" stroke-linecap="round"/><line x1="' + f2(x + 4) + '" y1="' + f2(y0 - 1.5) + '" x2="' + f2(x + w - 4) + '" y2="' + f2(y0 - 1.5) + '" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round"/>';
-      if (t.indexOf('air') === 0) return '<line x1="' + f2(x) + '" y1="' + f2(y0) + '" x2="' + f2(x + w) + '" y2="' + f2(y0) + '" stroke="' + col + '" stroke-width="2" stroke-dasharray="5 3"/>';
-      if (t === 'firewall') return '<rect x="' + f2(x) + '" y="' + f2(y0 - 2.5) + '" width="' + f2(w) + '" height="5" fill="' + col + '"/>';
-      return '<line x1="' + f2(x) + '" y1="' + f2(y0) + '" x2="' + f2(x + w) + '" y2="' + f2(y0) + '" stroke="' + col + '" stroke-width="' + (t.indexOf('fibre') === 0 ? 2.5 : 3) + '"/>';
+    function ln(x1, y1, x2, y2, col) { return '<line x1="' + f2(x1) + '" y1="' + f2(y1) + '" x2="' + f2(x2) + '" y2="' + f2(y2) + '" stroke="' + (col || K.INK) + '" stroke-width="' + f2(Math.max(1.4, fs / 10)) + '"/>'; }
+    function camFor(i) {
+      var c = (narrow && STEPS[i].camN) || STEPS[i].cam, k = Math.min(VW * 0.94 / (c[1] - c[0]), (BOT - TOP) / (HMAX - HMIN));
+      var hm = (c[2] != null ? c[2] : HMIN), hx = (c[3] != null ? c[3] : HMAX); k = Math.min(VW * 0.94 / (c[1] - c[0]), (BOT - TOP) / (hx - hm));
+      return { k: k, tx: VW / 2 - k * (c[0] + c[1]) / 2, y0: BOT - (BOT - TOP - (hx - hm) * k) / 2 + hm * k };
     }
-    
-    
-    function layoutStep(i) {
-      var NUM = narrow || !!SC.numbered;
-      var c = camFor(i), items = SC.labels.filter(function (L) { return L.steps.indexOf(i) >= 0; });
+    function capFor(i) {                
+      var cs = fs * (narrow ? 1.25 : 1.45), maxc = Math.floor((VW - 60) / (cs * 0.54)), L = wrapT(STEPS[i].caption, maxc), s = '';
+      L.forEach(function (l, j) { s += txt(30, 30 + cs + j * cs * 1.3, l, 'start', 600, K.INK, cs); });
+      return { svg: s, h: 30 + cs * 0.4 + L.length * cs * 1.3 };
+    }
+    function layoutStep(i) {            
+      var c = CAMS[i], s = '', items = SC.labels.filter(function (L) { return L.steps.indexOf(i) >= 0; });
       function X(u) { return c.tx + c.k * u; } function Y(h) { return c.y0 - c.k * h; }
-      var s = '', keyItems = [], bottom = Y(HMIN), top = Y(HMAX);
-      var rows = { b: [], t: [] }, used = { b: 0, t: 0 };
-      items.forEach(function (L, j) { L._n = j + 1; });
-      ['b', 't'].forEach(function (side) {
-        var list = items.filter(function (L) { return L.side === side; }).sort(function (a, b) { return X(b.at[0]) - X(a.at[0]); });
-        list.forEach(function (L) {
-          var x = X(L.at[0]), lab = NUM ? String(L._n) : L.name, w = tw(lab), x0 = NUM ? x - w / 2 : Math.min(Math.max(x, 8), VW - 10 - w), r = 0;
-          rows[side].forEach(function (p) { if (p.x > x0 - fs * 0.4 && p.x < x0 + w + fs * 0.4) r = Math.max(r, p.r + 1); });
-          while (rows[side].some(function (p) { return p.r === r && x0 < p.x1 + fs * 0.8 && x0 + w > p.x0 - fs * 0.8; })) r++;
-          rows[side].push({ r: r, x0: x0, x1: x0 + w, x: x, L: L, lab: lab }); used[side] = Math.max(used[side], r + 1);
-        });
+      items.forEach(function (L) {
+        var x = X(L.at[0]), y = Y(L.at[1]), len = L.lenM ? L.lenM * c.k : fs * (L.len || 1.3), col = L.col || K.INK, tc = L.tcol || K.INK, wt = L.big ? 600 : 500; if (narrow && L.nname) L = Object.assign({}, L, { name: L.nname });
+        if (L.side === 'r') s += ln(x, y, x + len, y, col) + txt(x + len + fs * 0.35, y + fs * 0.36, L.name, 'start', wt, tc);
+        else if (L.side === 'l') s += ln(x - len, y, x, y, col) + txt(x - len - fs * 0.35, y + fs * 0.36, L.name, 'end', wt, tc);
+        else if (L.side === 't') s += ln(x, y - len, x, y, col) + txt(x, y - len - fs * 0.4, L.name, 'middle', wt, tc);
+        else if (L.side === 'on') s += txt(x, y + fs * 0.36, L.name, L.anchor || 'middle', wt, tc);
       });
-      rows.b.forEach(function (p) {
-        var y = bottom + fs * 1.9 + p.r * fs * (narrow ? 1.6 : 1.75);
-        s += ln(p.x, Y(p.L.at[1]) + 2, p.x, y - fs * 0.95, p.L.col) + txt(NUM ? p.x : p.x0, y, p.lab, NUM ? 'middle' : 'start', 500, p.L.tcol);
-      });
-      rows.t.forEach(function (p) {
-        var y = top - fs * 0.9 - p.r * fs * 1.6;
-        s += ln(p.x, Y(p.L.at[1]) - 2, p.x, y + fs * 0.35, p.L.col) + txt(NUM ? p.x : p.x0, y, p.lab, NUM ? 'middle' : 'start', 500, p.L.tcol);
-      });
-      items.filter(function (L) { return L.side === 'l' || L.side === 'r'; }).forEach(function (L) {
-        var y = Y(L.at[1]), lab = NUM ? String(L._n) : L.name, x = X(L.at[0]);
-        if (L.side === 'r') { var xr = X(L.to != null ? L.to : SC.cams_r || STEPS[i].cam[1]) + fs * 0.6; xr = Math.min(xr, VW - 10 - tw(lab)); s += ln(x + 2, y, xr - fs * 0.35, y, L.col) + txt(xr, y + fs * 0.35, lab, 'start', 500, L.tcol); }
-        else { var xl = X(L.to != null ? L.to : STEPS[i].cam[0]) - fs * 0.6; xl = Math.max(xl, 10 + tw(lab)); s += ln(xl + fs * 0.35, y, x - 2, y, L.col) + txt(xl, y + fs * 0.35, lab, 'end', 500, L.tcol); }
-      });
-      var yb = bottom + fs * 1.9 + Math.max(0, used.b - 1) * fs * (narrow ? 1.6 : 1.75) + fs * 1.2;
-      
-      var ks = '', y = yb + fs * 1.4;
-      if (NUM) {
-        var cols = narrow ? 2 : 3, cw = (VW - 60) / cols, per = Math.ceil(items.length / cols), maxc = Math.floor((cw - fs * 1.8) / (fs * 0.56)), yk = []; for (var cc = 0; cc < cols; cc++) yk.push(y);
-        items.forEach(function (L, j) {
-          var col = Math.floor(j / per), x = 30 + col * cw + fs * 1.4, words = L.name.split(' '), lines = [''], li = 0;
-          words.forEach(function (w) { if ((lines[li] + ' ' + w).trim().length > maxc) { li++; lines[li] = ''; } lines[li] = (lines[li] + ' ' + w).trim(); });
-          ks += txt(x, yk[col], String(L._n), 'end', 600);
-          lines.forEach(function (l2, q) { ks += txt(x + fs * 0.5, yk[col] + q * fs * 1.25, l2, 'start', 500, L.tcol); });
-          yk[col] += lines.length * fs * 1.25 + fs * 0.3;
-        });
-        y = Math.max.apply(null, yk) + fs * 0.6;
-      }
-      var media = (STEPS[i].key || SC.key || []), kx = 30, ky = y;
+      return s;
+    }
+    function keyFor(i) {
+      var media = (STEPS[i].key || SC.key || []), kx = 30, ky = BOT + fs * 1.8, ks = '';
       media.forEach(function (m) {
-        var w = fs * 2.2 + tw(MEDIA[m][0]);
-        if (kx + w > VW - 20) { kx = 30; ky += fs * 1.6; }
-        ks += swatch(kx, ky, m) + txt(kx + fs * 2.0, ky, MEDIA[m][0], 'start', 500); kx += w + fs * 1.4;
+        var w = fs * 2.2 + tw(MEDIA[m][0]); if (kx + w > VW - 20) { kx = 30; ky += fs * 1.6; }
+        var col = { band: K.POWER, firewall: K.FIRE, fuel: K.FUEL, airC: K.COLD, airH: K.HOT, pipeC: K.CHILLED, pipeW: K.WARM, pipeR: K.REUSE, fibre: K.FIBRE, sprink: K.SPRINK, smoke: K.SMOKE, mains: '#5FB3E8', drain: K.GREY, fibreA: '#E2B93B', fibreB: '#2BA39B' }[MEDIA[m][1]] || K.INK;
+        ks += '<rect x="' + f2(kx) + '" y="' + f2(ky - fs * 0.38 - 3) + '" width="' + f2(fs * 1.6) + '" height="6" fill="' + col + '"/>' + txt(kx + fs * 2.0, ky, MEDIA[m][0], 'start', 500); kx += w + fs * 1.4;
       });
-      return { svg: s, key: ks, bottom: ky + fs * 1.2 };
+      return { svg: ks, bottom: ky + fs * 1.0 };
     }
     function build() {
       var cw = Math.max(1, el.clientWidth || 1200);
-      narrow = cw < 960; VW = 1200; fs = narrow ? Math.max(26, 12 * VW / cw) : Math.max(15, 12 * VW / cw);
+      narrow = cw < 700; VW = 1200; fs = narrow ? Math.max(30, 13 * VW / cw) : Math.max(17, 13 * VW / cw);
+      CAP = STEPS.map(function (s, i) { return capFor(i); });
+      TOP = Math.max.apply(null, CAP.map(function (c) { return c.h; })) + fs * 2.6;
+      BOT = TOP + (narrow ? (SC.areaN || 620) : (SC.area || 470));
       CAMS = STEPS.map(function (s, i) { return camFor(i); });
+      var KEYS = STEPS.map(function (s, i) { return keyFor(i); });
+      VH = Math.ceil(Math.max.apply(null, KEYS.map(function (k) { return k.bottom; })) + fs * 0.8);
       svg = document.createElementNS(NS, 'svg');
       svg.setAttribute('width', '100%'); svg.style.display = 'block'; svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', SC.aria);
-      var uid = 'hk' + Math.floor(Math.random() * 1e6);
-      svg.innerHTML = '<defs><clipPath id="' + uid + '"><rect width="' + VW + '" height="4000"/></clipPath></defs><rect width="' + VW + '" height="4000" fill="#FFFFFF"/>' +
-        '<g clip-path="url(#' + uid + ')"><rect x="0" y="0" width="' + VW + '" height="4000" fill="' + K.SKY + '"/><g class="world">' + SC.base(W, EQ, K) + '<g class="dyn"></g></g><rect class="under" x="0" width="' + VW + '" height="4000" fill="#FFFFFF"/><g class="lab"></g><g class="key"></g></g>';
-      el.appendChild(svg);
-      worldG = svg.querySelector('.world'); dynG = svg.querySelector('.dyn'); labG = svg.querySelector('.lab'); keyG = svg.querySelector('.key');
-      LAB = STEPS.map(function (s, i) { return layoutStep(i); });
-      VH = Math.max(0, Math.ceil(Math.max.apply(null, LAB.map(function (l) { return l.bottom; })) + fs * 0.6));
       svg.setAttribute('viewBox', '0 0 ' + VW + ' ' + VH);
-      labG.innerHTML = LAB.map(function (l, i) { return '<g data-i="' + i + '" opacity="0">' + l.svg + '</g>'; }).join('');
-      keyG.innerHTML = LAB.map(function (l, i) { return '<g data-i="' + i + '" opacity="0">' + l.key + '</g>'; }).join('');
+      var uid = 'hf' + Math.floor(Math.random() * 1e6);
+      svg.innerHTML = '<defs><clipPath id="' + uid + '"><rect y="' + f2(TOP - fs * 1.2) + '" width="' + VW + '" height="' + f2(BOT - TOP + fs * 1.2) + '"/></clipPath></defs><rect width="' + VW + '" height="' + VH + '" fill="#FFFFFF"/>' +
+        '<g clip-path="url(#' + uid + ')"><rect x="0" y="0" width="' + VW + '" height="' + VH + '" fill="' + K.SKY + '"/><g class="world"><g class="dyn"></g></g></g><g class="lab"></g><g class="ov"></g><g class="cap"></g><g class="key"></g>';
+      el.appendChild(svg);
+      worldG = svg.querySelector('.world'); dynG = svg.querySelector('.dyn'); labG = svg.querySelector('.lab'); capG = svg.querySelector('.cap'); keyG = svg.querySelector('.key'); ovG = svg.querySelector('.ov');
+      labG.innerHTML = STEPS.map(function (s, i) { return '<g opacity="0">' + layoutStep(i) + '</g>'; }).join('');
+      capG.innerHTML = CAP.map(function (c) { return '<g opacity="0">' + c.svg + '</g>'; }).join('');
+      keyG.innerHTML = KEYS.map(function (k) { return '<g opacity="0">' + k.svg + '</g>'; }).join('');
     }
     function at(T) {
       T = +T || 0; if (!(T > 0)) T = 0;
@@ -216,14 +208,25 @@
       draw(T, i); tNow = T;
     }
     function draw(t, i) {
-      var a = CAMS[Math.max(0, i - 1)], b = CAMS[i], u = i === 0 ? 1 : ease((t - STEPS[i].t) / 1.6);
+      var a = CAMS[Math.max(0, i - 1)], b = CAMS[i], u = i === 0 ? 1 : ease((t - STEPS[i].t) / 1.4);
       var k = lerp(a.k, b.k, u), tx = lerp(a.tx, b.tx, u), y0 = lerp(a.y0, b.y0, u);
       worldG.setAttribute('transform', 'translate(' + f2(tx) + ' ' + f2(y0) + ') scale(' + f2(k) + ')');
-      svg.querySelector('.under').setAttribute('y', f2(b.bottom));
-      dynG.innerHTML = SC.dyn(W, EQ, K, t, i, t - STEPS[i].t);
-      var la = clamp((t - STEPS[i].t - (i === 0 ? 0.3 : 1.5)) / 0.5);
-      Array.prototype.forEach.call(labG.children, function (g, j) { g.setAttribute('opacity', j === i ? f2(la) : '0'); });
-      Array.prototype.forEach.call(keyG.children, function (g, j) { g.setAttribute('opacity', j === i ? f2(Math.max(la, i === 0 ? 1 : 0)) : '0'); });
+      var lit = STEPS[i].lit || [], all = lit.indexOf('all') >= 0, fade = i === 0 ? 1 : clamp((t - STEPS[i].t) / 0.8), s = SC.context ? SC.context(W, EQ, K, t, i) : '';
+      Object.keys(SC.parts).forEach(function (id) {
+        var on = all || lit.indexOf(id) >= 0, wasOn = i > 0 && ((STEPS[i - 1].lit || []).indexOf(id) >= 0 || (STEPS[i - 1].lit || []).indexOf('all') >= 0);
+        var op = on ? lerp(wasOn ? 1 : 0.2, 1, fade) : lerp(wasOn ? 1 : 0.2, 0.2, fade);
+        if (i === 0 && !all) op = SC.zeroOpacity != null ? SC.zeroOpacity : 0.55;
+        s += '<g opacity="' + f2(op) + '">' + SC.parts[id](W, EQ, K, t, on, i) + '</g>';
+      });
+      if (SC.intro && i === 0 && !reduced) {      
+        var ip = ease((t - SC.intro.from) / (SC.intro.to - SC.intro.from)), cy = -SC.intro.cy;
+        s = '<g opacity="' + f2(1 - ip) + '" transform="translate(0 ' + f2(cy) + ') scale(1 ' + f2(1 - 0.75 * ip) + ') translate(0 ' + f2(-cy) + ')">' + SC.intro.cut(W, EQ, K, t) + '</g>' +
+            '<g opacity="' + f2(ip) + '" transform="translate(0 ' + f2(cy) + ') scale(1 ' + f2(0.25 + 0.75 * ip) + ') translate(0 ' + f2(-cy) + ')">' + s + '</g>';
+      }
+      dynG.innerHTML = s;
+      if (SC.overlay) ovG.innerHTML = SC.overlay(i, t, { narrow: narrow, VW: VW, TOP: TOP, BOT: BOT, fs: fs, txt: txt, W: W, K: K, EQ: EQ, f2: f2, reduced: reduced });
+      var la = clamp((t - STEPS[i].t - (i === 0 ? (SC.intro && !reduced ? SC.intro.to : 0.2) : 1.2)) / 0.5);
+      [labG, capG, keyG].forEach(function (G, n) { Array.prototype.forEach.call(G.children, function (g, j) { g.setAttribute('opacity', j === i ? f2(n === 0 ? la : 1) : '0'); }); });
     }
     function loop(ts) { if (!playing) return; var t = (ts - t0) / 1000; if (t >= DUR) { at(DUR); playing = false; return; } at(t); raf = requestAnimationFrame(loop); }
     return {
@@ -241,63 +244,57 @@
 
 
 
-var FRONT = 2.0, DEPTH = 1.2, SLOTS = [];
-for (var h = 0.25; h < 1.95; h += 0.1) SLOTS.push(h);
-var FILLED = 9;                                   
-function srv(W, K, u, h) { return W.B(u, h, 0.85, 0.085, '#5C6C96') + W.B(u, h + 0.02, 0.05, 0.045, '#9BE0A0'); }
+var RU = 0.0445, X0 = 1.86, W0 = 0.6, H0 = 2.0, SLOT = 1.1, BX = 12.0;
+var FULL = [0, 0.62, 1.24, 2.48, 3.10];
+function srv(W, K, u, h, back) { return W.B(u, h, 0.48, 2 * RU - 0.006, back ? '#4A5468' : '#5C6C96') + (back ? '' : W.B(u + 0.02, h + 0.025, 0.04, 0.03, '#9BE0A0') + W.B(u + 0.3, h + 0.02, 0.14, 0.045, '#4A5A84')); }
+function frame(W, K, u) { return W.B(u, 0, 0.05, H0, K.DCB) + W.B(u + W0 - 0.05, 0, 0.05, H0, K.DCB) + W.B(u, H0 - 0.05, W0, 0.05, K.DCB) + W.B(u, 0, W0, 0.06, K.DCB); }
 return {
-  toprows: 2, dur: 30, hmin: -0.4, hmax: 2.9,
-  aria: 'A side section through an open server rack. A technician lifts a server off a cart and slides it into the rack rails with both hands, the server moving with the hands; a second technician holds the next server ready. The rack fills slot by slot.',
-  key: ['power'],
-  base: function (W, EQ, K) {
-    var s = W.B(-4, -0.4, 9, 0.4, K.CUT) + W.B(-4, 0, 9, 2.9, '#F4F6FA');
-    s += W.B(-0.2, 0, 1.2, 0.9, '#D5D8DD', ' fill-opacity="0.7"') + W.B(-0.2, 0.86, 1.2, 0.06, K.GREY2) + W.C(-0.05, 0.08, 0.08, K.GREY) + W.C(0.85, 0.08, 0.08, K.GREY);   
-    return s;
+  dur: 42, hmin: -0.4, hmax: 2.9, area: 470,
+  aria: 'A row of tall metal racks in the data hall, one of them empty, seen from the front. A server, a flat computer about the size of a pizza box, waits on a cart. Rails inside the rack hold each server. The server is shown on the cart, then in its slot. Beside it, the back of the same rack shows a power cable and a network cable plugged into the server. Then the rack fills slot by slot.',
+  key: ['power', 'fibre'],
+  context: function (W, EQ, K) {
+    var s = W.B(-3, -0.4, 22, 0.4, K.CUT) + W.B(-3, 0, 22, 2.9, '#F4F6FA');
+    FULL.forEach(function (u) { s += EQ.rack(u, 0); });
+    return s + W.fig(5.5, 0, 0);
   },
-  dyn: function (W, EQ, K, t, i, ts) {
-    var s = '';
-    
-    s += W.B(FRONT, 0, 0.05, 2.0, K.DCB) + W.B(FRONT + DEPTH - 0.05, 0, 0.05, 2.0, K.DCB) + W.B(FRONT, 1.97, DEPTH, 0.05, K.DCB) + W.B(FRONT, 0, DEPTH, 0.08, K.DCB);
-    SLOTS.forEach(function (h) { s += W.B(FRONT + 0.05, h - 0.012, DEPTH - 0.1, 0.012, '#B8C2D6'); });
-    s += W.B(FRONT - 0.04, 0.1, 0.03, 1.85, '#2C3A63', ' fill-opacity="0.35"');                                       
-    var done = FILLED + (i >= 3 ? 1 : 0) + (i >= 5 ? 1 : 0);
-    for (var k = 0; k < done; k++) s += srv(W, K, FRONT + 0.15, SLOTS[k]);
-    if (i >= 5) for (var j = done; j < SLOTS.length; j++) s += srv(W, K, FRONT + 0.15, SLOTS[j]);
-    s += W.power([[FRONT + DEPTH - 0.1, 2.9], [FRONT + DEPTH - 0.1, 0.2]], t, true);
-    
-    var slot = SLOTS[FILLED + (i >= 3 ? 1 : 0)], cart = [0.0, 0.95], held = [1.05, 1.18];
-    var p = null, sx;
-    if (i === 1) { var a = Math.min(1, ts / 3.5); p = [lerp(cart[0], held[0], a), lerp(cart[1], held[1], a)]; }
-    else if (i === 2 || i === 4) { var b = Math.min(1, ts / 4); p = [lerp(held[0], FRONT + 0.15, b), lerp(held[1], slot, b)]; }
-    else if (i === 0 || i === 3) p = i === 0 ? cart : null;
-    if (i === 0) s += srv(W, K, cart[0], cart[1]) + srv(W, K, cart[0], cart[1] + 0.1);
-    if (i === 1 || i === 2) s += srv(W, K, cart[0], cart[1] + 0.1);
-    if (p) s += srv(W, K, p[0], p[1]);
-    var tech = p && i >= 1 ? p[0] - 0.62 : -0.9;           
-    if (p || i === 0) s += W.fig(i === 0 ? -0.9 : tech, 0, 0, i === 0 ? '' : 'reach');
-    if (i === 3) s += W.fig(1.35, 0, 0, 'reach') + W.fig(-1.6, 0, 0, 'reach') + srv(W, K, -1.05, 1.18);
-    if (i === 4 || i === 5) s += W.fig(-1.6, 0, 0);
-    return s;
+  parts: {
+    empty: function (W, EQ, K, t, on, i) { var s = frame(W, K, X0); if (i < 6) s += W.B(X0 + 0.05, 0.06, W0 - 0.1, H0 - 0.11, '#E6E9EF'); return s; },
+    rails: function (W, EQ, K) { var s = ''; for (var h = 0.1; h < H0 - 0.08; h += 2 * RU) s += W.B(X0 + 0.05, h, 0.03, 0.012, K.GREY2) + W.B(X0 + W0 - 0.08, h, 0.03, 0.012, K.GREY2); return s; },
+    cart: function (W, EQ, K, t, on, i) {
+      var s = W.B(3.95, 0.82, 0.9, 0.05, K.GREY2) + W.B(4.0, 0.1, 0.04, 0.72, K.GREY2) + W.B(4.76, 0.1, 0.04, 0.72, K.GREY2) + W.C(4.05, 0.06, 0.06, K.GREY) + W.C(4.75, 0.06, 0.06, K.GREY);
+      if (i < 4) s += srv(W, K, 4.16, 0.87);
+      return s; },
+    server: function (W, EQ, K, t, on, i) { return i >= 4 ? srv(W, K, X0 + 0.06, SLOT) : ''; },
+    back: function (W, EQ, K, t, on, i) {
+      if (i < 5) return '';
+      var s = frame(W, K, BX) + W.B(BX + 0.05, 0.06, W0 - 0.1, H0 - 0.11, '#E6E9EF') + srv(W, K, BX + 0.06, SLOT, true);
+      s += W.B(BX + W0 - 0.12, 0.2, 0.05, 1.6, '#2C3A63');                    
+      s += W.power([[BX + W0 - 0.095, 2.9], [BX + W0 - 0.095, 0.3]], t, true);   
+      s += W.line([[BX + W0 - 0.12, SLOT + 0.045], [BX + 0.42, SLOT + 0.045]], K.POWER, 0.03);   
+      s += W.fibre([[BX + 0.15, 2.9], [BX + 0.15, SLOT + 0.045], [BX + 0.2, SLOT + 0.045]], t);  
+      return s; },
+    fill: function (W, EQ, K, t, on, i) { var s = ''; if (i < 6) return s; for (var h = 0.1; h + 2 * RU < H0 - 0.08; h += 2 * RU) s += srv(W, K, X0 + 0.06, h); return s; }
   },
   steps: [
-    { t: 0, cam: [-2.5, 3.8], caption: 'A rack in the data hall, half full, with its front door open. Beside it, a cart of new servers.' },
-    { t: 5, cam: [-2.5, 3.8], caption: 'A technician lifts a server off the cart with both hands.' },
-    { t: 10, cam: [-1.5, 3.8], caption: 'She slides it into the rails, pushing it all the way in.' },
-    { t: 15, cam: [-2.5, 3.8], caption: 'A second technician holds the next server ready.' },
-    { t: 20, cam: [-1.5, 3.8], caption: 'Slot by slot the rack fills, each server fully inside the frame.' },
-    { t: 25, cam: [-1.5, 3.8], caption: 'A full rack draws about 7 to 8 kW on average, through the power drop at the back.' }
+    { t: 0, cam: [-0.6, 6.4], lit: [], key: [], caption: 'A row of tall metal racks in the data hall.' },
+    { t: 6, cam: [0.6, 3.7, -0.3, 2.6], lit: ['empty'], key: [], caption: 'A rack is a tall metal frame that holds computers stacked like trays in an oven.' },
+    { t: 12, cam: [2.8, 6.4, -0.3, 2.4], lit: ['cart'], key: [], caption: 'A server is a flat computer about the size of a pizza box, but heavy. It arrives on a cart.' },
+    { t: 18, cam: [1.1, 3.2, 0.2, 2.4], lit: ['rails'], key: [], caption: 'Rails inside the rack hold each server.' },
+    { t: 24, cam: [0.8, 5.4, -0.3, 2.6], lit: ['server', 'cart'], key: [], caption: 'The server slides in on its rails and is screwed in place.' },
+    { t: 30, cam: [11.0, 13.8, -0.3, 2.9], lit: ['back'], key: ['power', 'fibre'], caption: 'At the back, a power cable and a network cable plug in.' },
+    { t: 36, cam: [-0.6, 6.4], lit: ['fill', 'empty'], key: [], caption: 'Slot by slot the rack fills up.' }
   ],
   labels: [
-    { name: 'Server rack, 600 x 1200 mm (side view)', at: [2.6, 2.02], side: 't', steps: [0, 4] },
-    { name: 'Rails, one per slot', at: [3.05, 1.6], side: 'r', to: 3.4, steps: [0] },
-    { name: 'Mesh front door, open', at: [1.97, 1.0], side: 'b', steps: [0] },
-    { name: 'Cart of new servers', at: [0.4, 0.0], side: 'b', steps: [0] },
-    { name: 'Server, about 2 rack units tall', at: [0.4, 1.03], side: 't', steps: [0] },
-    { name: 'Both hands on the server', at: [0.55, 1.27], side: 't', steps: [1] },
-    { name: 'Hands push it along the rails', at: [2.3, 1.25], side: 't', steps: [2] },
-    { name: 'Next server, held ready', at: [-0.6, 1.27], side: 't', steps: [3] },
-    { name: 'The next server goes in the same way', at: [2.3, 1.35], side: 't', steps: [4] },
-    { name: 'Power drop: about 7 to 8 kW per rack on average', at: [3.1, 2.6], side: 't', steps: [5] }
+    { name: 'Racks', at: [0.9, 2.2], side: 't', len: 1.0, steps: [0] },
+    { name: 'Empty rack', at: [X0 + 0.3, H0], side: 't', len: 1.0, steps: [0] },
+    { name: 'About 600 mm wide, 1200 mm deep', nname: '600 x 1200 mm', at: [X0 + 0.3, H0], side: 't', lenM: 0.3, steps: [1] },
+    { name: 'Server', at: [4.64, 0.92], side: 'r', len: 1.0, steps: [2] },
+    { name: 'Cart', at: [4.4, 0.4], side: 'on', steps: [2] },
+    { name: 'Rails', at: [X0 + W0 - 0.065, 1.33], side: 't', lenM: 1.0, steps: [3] },
+    { name: 'Server in its slot', nname: 'In its slot', at: [X0 + 0.3, SLOT + 0.09], side: 't', lenM: 1.15, steps: [4] },
+    { name: 'Back of the same rack', nname: 'Back view', at: [BX + W0, 1.9], side: 'r', len: 0.8, steps: [5] },
+    { name: 'Power, about 7 to 8 kW a rack on average', nname: 'Power', at: [BX + W0 + 0.0, 0.7], side: 'r', len: 0.8, steps: [5] },
+    { name: 'Network cable', nname: 'Network', at: [BX + 0.15, 1.5], side: 'l', len: 0.8, steps: [5] }
   ]
 };
 

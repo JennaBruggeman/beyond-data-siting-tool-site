@@ -49,6 +49,32 @@
       return W.P([[u + c * sz, h + s * sz], [u - c * sz * 0.6 - s * sz * 0.55, h - s * sz * 0.6 + c * sz * 0.55], [u - c * sz * 0.6 + s * sz * 0.55, h - s * sz * 0.6 - c * sz * 0.55]], col);
     },
     
+    ribbon: function (pts, col, t, o) {
+      o = o || {}; var w = o.w || 0.34, r = o.r != null ? o.r : 0.45, op = o.op != null ? o.op : 1, P = pts.map(function (p) { return [p[0], p[1]]; });
+      var n = P.length, a = P[n - 2], b = P[n - 1], dx = b[0] - a[0], dy = b[1] - a[1], L0 = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / L0, uy = dy / L0;
+      var al = o.noArrow ? 0 : w * 1.0, tip = [b[0], b[1]]; P[n - 1] = [b[0] - ux * al * 0.7, b[1] - uy * al * 0.7];
+      var d = 'M' + f2(P[0][0]) + ' ' + f2(-P[0][1]);
+      for (var i = 1; i < n - 1; i++) {
+        var p0 = P[i - 1], p1 = P[i], p2 = P[i + 1], l1 = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), l2 = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]), rr = Math.min(r, l1 / 2, l2 / 2);
+        var q1 = [p1[0] - (p1[0] - p0[0]) / l1 * rr, p1[1] - (p1[1] - p0[1]) / l1 * rr], q2 = [p1[0] + (p2[0] - p1[0]) / l2 * rr, p1[1] + (p2[1] - p1[1]) / l2 * rr];
+        d += ' L' + f2(q1[0]) + ' ' + f2(-q1[1]) + ' Q' + f2(p1[0]) + ' ' + f2(-p1[1]) + ' ' + f2(q2[0]) + ' ' + f2(-q2[1]);
+      }
+      d += ' L' + f2(P[n - 1][0]) + ' ' + f2(-P[n - 1][1]);
+      var s = '<g opacity="' + f2(op) + '"><path d="' + d + '" stroke="' + col + '" stroke-opacity="' + f2(o.bo || 0.32) + '" stroke-width="' + f2(w) + '" fill="none" stroke-linejoin="round" stroke-linecap="butt"/>';
+      s += '<path d="' + d + '" stroke="' + col + '" stroke-opacity="0.35" stroke-width="' + f2(w * 0.38) + '" fill="none" stroke-linejoin="round"/>';
+      
+      var segs = [], tot = 0; for (var k = 1; k < n; k++) { var sl = Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]); segs.push(sl); tot += sl; }
+      var gap = o.gap || 0.7, off = ((t || 0) * (o.speed || 0.45)) % gap;
+      for (var q = off; q < tot - 0.05; q += gap) {
+        var acc = 0, j = 0; while (j < segs.length - 1 && acc + segs[j] < q) { acc += segs[j]; j++; }
+        var fr = (q - acc) / segs[j], px = lerp(P[j][0], P[j + 1][0], fr), py = lerp(P[j][1], P[j + 1][1], fr), fade = Math.min(1, q / 0.4, (tot - q) / 0.4);
+        s += '<circle cx="' + f2(px) + '" cy="' + f2(-py) + '" r="' + f2(w * 0.13) + '" fill="#FFFFFF" fill-opacity="' + f2(0.85 * fade) + '"/>';
+      }
+      if (al) { var bx = tip[0] - ux * al, by = tip[1] - uy * al, nx = -uy, ny = ux, hw = w * 0.78;
+        s += '<polygon points="' + f2(tip[0]) + ',' + f2(-tip[1]) + ' ' + f2(bx + nx * hw) + ',' + f2(-(by + ny * hw)) + ' ' + f2(bx - nx * hw) + ',' + f2(-(by - ny * hw)) + '" fill="' + col + '" fill-opacity="0.8"/>'; }
+      return s + '</g>';
+    },
+    
     fig: function (u, h, w, pose) {
       var y = -h, x = u, R = W.R, s = '', lg = 0.12 * Math.sin(w || 0);
       if (pose === 'reach') {
@@ -110,103 +136,69 @@
   };
 
   function make(SC) {
+    
+    
     var STEPS = SC.steps, DUR = SC.dur || STEPS.length * 6;
-    var el, svg, worldG, dynG, labG, keyG, raf = 0, t0 = 0, playing = false, tNow = 0, reduced = false, stepNow = -1, onStepCb = null,
-        narrow = false, VW = 1200, VH = 675, fs = 15, CAMS = [], LAB = [], HMIN = SC.hmin, HMAX = SC.hmax;
-    function camFor(i) {               
-      
-      
-      var kw = Infinity; for (var jj = 0; jj < STEPS.length; jj++) { var cc = STEPS[jj].cam; kw = Math.min(kw, VW * 0.9 / (cc[1] - cc[0])); }
-      function kOf(j) { var c = STEPS[j].cam; return Math.min(VW * 0.9 / (c[1] - c[0]), (narrow ? 700 : 470) / (HMAX - HMIN), kw * 1.8); }
-      var c = STEPS[i].cam, top = (SC.toprows || 2) * fs * (narrow ? 1.7 : 1.6) + fs * 1.2, kmax = 0;
-      for (var j = 0; j < STEPS.length; j++) kmax = Math.max(kmax, kOf(j));
-      var k = kOf(i), bottom = top + (HMAX - HMIN) * kmax;
-      return { k: k, tx: VW / 2 - k * (c[0] + c[1]) / 2, y0: bottom + HMIN * k, bottom: bottom };
-    }
+    var ovG, el, svg, worldG, dynG, labG, capG, keyG, raf = 0, t0 = 0, playing = false, tNow = 0, reduced = false, stepNow = -1, onStepCb = null,
+        narrow = false, VW = 1200, VH = 675, fs = 15, CAMS = [], LAB = [], CAP = [], HMIN = SC.hmin, HMAX = SC.hmax, TOP = 0, BOT = 0;
+    function wrapT(s, maxc) { var w = String(s).split(' '), L = [''], i = 0; w.forEach(function (x) { if ((L[i] + ' ' + x).trim().length > maxc) { i++; L[i] = ''; } L[i] = (L[i] + ' ' + x).trim(); }); return L; }
     function tw(s) { return String(s).length * fs * 0.56; }
-    function txt(x, y, s, anchor, w, col) {
-      return '<text x="' + f2(x) + '" y="' + f2(y) + '" font-size="' + f2(fs) + '" font-weight="' + (w || 500) + '" font-family="' + FONT + '" fill="' + (col || K.INK) + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') + '>' + esc(s) + '</text>';
+    function txt(x, y, s, anchor, w, col, size) {
+      return '<text x="' + f2(x) + '" y="' + f2(y) + '" font-size="' + f2(size || fs) + '" font-weight="' + (w || 500) + '" font-family="' + FONT + '" fill="' + (col || K.INK) + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') +
+        ' stroke="#FFFFFF" stroke-width="' + f2((size || fs) * 0.25) + '" stroke-linejoin="round" paint-order="stroke">' + esc(s) + '</text>';
     }
-    function ln(x1, y1, x2, y2, col) { return '<line x1="' + f2(x1) + '" y1="' + f2(y1) + '" x2="' + f2(x2) + '" y2="' + f2(y2) + '" stroke="' + (col || K.INK) + '" stroke-width="' + f2(Math.max(1.2, fs / 12)) + '"/>'; }
-    function swatch(x, y, m) {        
-      var t = MEDIA[m][1], w = fs * 1.6, y0 = y - fs * 0.38;
-      if (t === 'band') return '<rect x="' + f2(x) + '" y="' + f2(y0 - 3) + '" width="' + f2(w) + '" height="6" fill="' + K.POWER + '"/><rect x="' + f2(x + w * 0.4) + '" y="' + f2(y0 - 1.5) + '" width="' + f2(w * 0.2) + '" height="3" fill="' + K.PULSE + '"/>';
-      var col = { fibre: K.FIBRE, pipeC: K.CHILLED, pipeW: K.WARM, pipeR: K.REUSE, airC: K.COLD, airH: K.HOT, fuel: K.FUEL, sprink: K.SPRINK, firewall: K.FIRE, fibreA: '#E2B93B', fibreB: '#2BA39B', mains: '#5FB3E8', drain: K.GREY, smoke: K.SMOKE }[t];
-      if (t === 'smoke') return '<circle cx="' + f2(x + w / 2) + '" cy="' + f2(y0) + '" r="6" fill="' + col + '" fill-opacity="0.6"/>';
-      if (t.indexOf('pipe') === 0) return '<line x1="' + f2(x + 4) + '" y1="' + f2(y0) + '" x2="' + f2(x + w - 4) + '" y2="' + f2(y0) + '" stroke="' + col + '" stroke-width="8" stroke-linecap="round"/><line x1="' + f2(x + 4) + '" y1="' + f2(y0 - 1.5) + '" x2="' + f2(x + w - 4) + '" y2="' + f2(y0 - 1.5) + '" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round"/>';
-      if (t.indexOf('air') === 0) return '<line x1="' + f2(x) + '" y1="' + f2(y0) + '" x2="' + f2(x + w) + '" y2="' + f2(y0) + '" stroke="' + col + '" stroke-width="2" stroke-dasharray="5 3"/>';
-      if (t === 'firewall') return '<rect x="' + f2(x) + '" y="' + f2(y0 - 2.5) + '" width="' + f2(w) + '" height="5" fill="' + col + '"/>';
-      return '<line x1="' + f2(x) + '" y1="' + f2(y0) + '" x2="' + f2(x + w) + '" y2="' + f2(y0) + '" stroke="' + col + '" stroke-width="' + (t.indexOf('fibre') === 0 ? 2.5 : 3) + '"/>';
+    function ln(x1, y1, x2, y2, col) { return '<line x1="' + f2(x1) + '" y1="' + f2(y1) + '" x2="' + f2(x2) + '" y2="' + f2(y2) + '" stroke="' + (col || K.INK) + '" stroke-width="' + f2(Math.max(1.4, fs / 10)) + '"/>'; }
+    function camFor(i) {
+      var c = (narrow && STEPS[i].camN) || STEPS[i].cam, k = Math.min(VW * 0.94 / (c[1] - c[0]), (BOT - TOP) / (HMAX - HMIN));
+      var hm = (c[2] != null ? c[2] : HMIN), hx = (c[3] != null ? c[3] : HMAX); k = Math.min(VW * 0.94 / (c[1] - c[0]), (BOT - TOP) / (hx - hm));
+      return { k: k, tx: VW / 2 - k * (c[0] + c[1]) / 2, y0: BOT - (BOT - TOP - (hx - hm) * k) / 2 + hm * k };
     }
-    
-    
-    function layoutStep(i) {
-      var NUM = narrow || !!SC.numbered;
-      var c = camFor(i), items = SC.labels.filter(function (L) { return L.steps.indexOf(i) >= 0; });
+    function capFor(i) {                
+      var cs = fs * (narrow ? 1.25 : 1.45), maxc = Math.floor((VW - 60) / (cs * 0.54)), L = wrapT(STEPS[i].caption, maxc), s = '';
+      L.forEach(function (l, j) { s += txt(30, 30 + cs + j * cs * 1.3, l, 'start', 600, K.INK, cs); });
+      return { svg: s, h: 30 + cs * 0.4 + L.length * cs * 1.3 };
+    }
+    function layoutStep(i) {            
+      var c = CAMS[i], s = '', items = SC.labels.filter(function (L) { return L.steps.indexOf(i) >= 0; });
       function X(u) { return c.tx + c.k * u; } function Y(h) { return c.y0 - c.k * h; }
-      var s = '', keyItems = [], bottom = Y(HMIN), top = Y(HMAX);
-      var rows = { b: [], t: [] }, used = { b: 0, t: 0 };
-      items.forEach(function (L, j) { L._n = j + 1; });
-      ['b', 't'].forEach(function (side) {
-        var list = items.filter(function (L) { return L.side === side; }).sort(function (a, b) { return X(b.at[0]) - X(a.at[0]); });
-        list.forEach(function (L) {
-          var x = X(L.at[0]), lab = NUM ? String(L._n) : L.name, w = tw(lab), x0 = NUM ? x - w / 2 : Math.min(Math.max(x, 8), VW - 10 - w), r = 0;
-          rows[side].forEach(function (p) { if (p.x > x0 - fs * 0.4 && p.x < x0 + w + fs * 0.4) r = Math.max(r, p.r + 1); });
-          while (rows[side].some(function (p) { return p.r === r && x0 < p.x1 + fs * 0.8 && x0 + w > p.x0 - fs * 0.8; })) r++;
-          rows[side].push({ r: r, x0: x0, x1: x0 + w, x: x, L: L, lab: lab }); used[side] = Math.max(used[side], r + 1);
-        });
+      items.forEach(function (L) {
+        var x = X(L.at[0]), y = Y(L.at[1]), len = L.lenM ? L.lenM * c.k : fs * (L.len || 1.3), col = L.col || K.INK, tc = L.tcol || K.INK, wt = L.big ? 600 : 500; if (narrow && L.nname) L = Object.assign({}, L, { name: L.nname });
+        if (L.side === 'r') s += ln(x, y, x + len, y, col) + txt(x + len + fs * 0.35, y + fs * 0.36, L.name, 'start', wt, tc);
+        else if (L.side === 'l') s += ln(x - len, y, x, y, col) + txt(x - len - fs * 0.35, y + fs * 0.36, L.name, 'end', wt, tc);
+        else if (L.side === 't') s += ln(x, y - len, x, y, col) + txt(x, y - len - fs * 0.4, L.name, 'middle', wt, tc);
+        else if (L.side === 'on') s += txt(x, y + fs * 0.36, L.name, L.anchor || 'middle', wt, tc);
       });
-      rows.b.forEach(function (p) {
-        var y = bottom + fs * 1.9 + p.r * fs * (narrow ? 1.6 : 1.75);
-        s += ln(p.x, Y(p.L.at[1]) + 2, p.x, y - fs * 0.95, p.L.col) + txt(NUM ? p.x : p.x0, y, p.lab, NUM ? 'middle' : 'start', 500, p.L.tcol);
-      });
-      rows.t.forEach(function (p) {
-        var y = top - fs * 0.9 - p.r * fs * 1.6;
-        s += ln(p.x, Y(p.L.at[1]) - 2, p.x, y + fs * 0.35, p.L.col) + txt(NUM ? p.x : p.x0, y, p.lab, NUM ? 'middle' : 'start', 500, p.L.tcol);
-      });
-      items.filter(function (L) { return L.side === 'l' || L.side === 'r'; }).forEach(function (L) {
-        var y = Y(L.at[1]), lab = NUM ? String(L._n) : L.name, x = X(L.at[0]);
-        if (L.side === 'r') { var xr = X(L.to != null ? L.to : SC.cams_r || STEPS[i].cam[1]) + fs * 0.6; xr = Math.min(xr, VW - 10 - tw(lab)); s += ln(x + 2, y, xr - fs * 0.35, y, L.col) + txt(xr, y + fs * 0.35, lab, 'start', 500, L.tcol); }
-        else { var xl = X(L.to != null ? L.to : STEPS[i].cam[0]) - fs * 0.6; xl = Math.max(xl, 10 + tw(lab)); s += ln(xl + fs * 0.35, y, x - 2, y, L.col) + txt(xl, y + fs * 0.35, lab, 'end', 500, L.tcol); }
-      });
-      var yb = bottom + fs * 1.9 + Math.max(0, used.b - 1) * fs * (narrow ? 1.6 : 1.75) + fs * 1.2;
-      
-      var ks = '', y = yb + fs * 1.4;
-      if (NUM) {
-        var cols = narrow ? 2 : 3, cw = (VW - 60) / cols, per = Math.ceil(items.length / cols), maxc = Math.floor((cw - fs * 1.8) / (fs * 0.56)), yk = []; for (var cc = 0; cc < cols; cc++) yk.push(y);
-        items.forEach(function (L, j) {
-          var col = Math.floor(j / per), x = 30 + col * cw + fs * 1.4, words = L.name.split(' '), lines = [''], li = 0;
-          words.forEach(function (w) { if ((lines[li] + ' ' + w).trim().length > maxc) { li++; lines[li] = ''; } lines[li] = (lines[li] + ' ' + w).trim(); });
-          ks += txt(x, yk[col], String(L._n), 'end', 600);
-          lines.forEach(function (l2, q) { ks += txt(x + fs * 0.5, yk[col] + q * fs * 1.25, l2, 'start', 500, L.tcol); });
-          yk[col] += lines.length * fs * 1.25 + fs * 0.3;
-        });
-        y = Math.max.apply(null, yk) + fs * 0.6;
-      }
-      var media = (STEPS[i].key || SC.key || []), kx = 30, ky = y;
+      return s;
+    }
+    function keyFor(i) {
+      var media = (STEPS[i].key || SC.key || []), kx = 30, ky = BOT + fs * 1.8, ks = '';
       media.forEach(function (m) {
-        var w = fs * 2.2 + tw(MEDIA[m][0]);
-        if (kx + w > VW - 20) { kx = 30; ky += fs * 1.6; }
-        ks += swatch(kx, ky, m) + txt(kx + fs * 2.0, ky, MEDIA[m][0], 'start', 500); kx += w + fs * 1.4;
+        var w = fs * 2.2 + tw(MEDIA[m][0]); if (kx + w > VW - 20) { kx = 30; ky += fs * 1.6; }
+        var col = { band: K.POWER, firewall: K.FIRE, fuel: K.FUEL, airC: K.COLD, airH: K.HOT, pipeC: K.CHILLED, pipeW: K.WARM, pipeR: K.REUSE, fibre: K.FIBRE, sprink: K.SPRINK, smoke: K.SMOKE, mains: '#5FB3E8', drain: K.GREY, fibreA: '#E2B93B', fibreB: '#2BA39B' }[MEDIA[m][1]] || K.INK;
+        ks += '<rect x="' + f2(kx) + '" y="' + f2(ky - fs * 0.38 - 3) + '" width="' + f2(fs * 1.6) + '" height="6" fill="' + col + '"/>' + txt(kx + fs * 2.0, ky, MEDIA[m][0], 'start', 500); kx += w + fs * 1.4;
       });
-      return { svg: s, key: ks, bottom: ky + fs * 1.2 };
+      return { svg: ks, bottom: ky + fs * 1.0 };
     }
     function build() {
       var cw = Math.max(1, el.clientWidth || 1200);
-      narrow = cw < 960; VW = 1200; fs = narrow ? Math.max(26, 12 * VW / cw) : Math.max(15, 12 * VW / cw);
+      narrow = cw < 700; VW = 1200; fs = narrow ? Math.max(30, 13 * VW / cw) : Math.max(17, 13 * VW / cw);
+      CAP = STEPS.map(function (s, i) { return capFor(i); });
+      TOP = Math.max.apply(null, CAP.map(function (c) { return c.h; })) + fs * 2.6;
+      BOT = TOP + (narrow ? (SC.areaN || 620) : (SC.area || 470));
       CAMS = STEPS.map(function (s, i) { return camFor(i); });
+      var KEYS = STEPS.map(function (s, i) { return keyFor(i); });
+      VH = Math.ceil(Math.max.apply(null, KEYS.map(function (k) { return k.bottom; })) + fs * 0.8);
       svg = document.createElementNS(NS, 'svg');
       svg.setAttribute('width', '100%'); svg.style.display = 'block'; svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', SC.aria);
-      var uid = 'hk' + Math.floor(Math.random() * 1e6);
-      svg.innerHTML = '<defs><clipPath id="' + uid + '"><rect width="' + VW + '" height="4000"/></clipPath></defs><rect width="' + VW + '" height="4000" fill="#FFFFFF"/>' +
-        '<g clip-path="url(#' + uid + ')"><rect x="0" y="0" width="' + VW + '" height="4000" fill="' + K.SKY + '"/><g class="world">' + SC.base(W, EQ, K) + '<g class="dyn"></g></g><rect class="under" x="0" width="' + VW + '" height="4000" fill="#FFFFFF"/><g class="lab"></g><g class="key"></g></g>';
-      el.appendChild(svg);
-      worldG = svg.querySelector('.world'); dynG = svg.querySelector('.dyn'); labG = svg.querySelector('.lab'); keyG = svg.querySelector('.key');
-      LAB = STEPS.map(function (s, i) { return layoutStep(i); });
-      VH = Math.max(0, Math.ceil(Math.max.apply(null, LAB.map(function (l) { return l.bottom; })) + fs * 0.6));
       svg.setAttribute('viewBox', '0 0 ' + VW + ' ' + VH);
-      labG.innerHTML = LAB.map(function (l, i) { return '<g data-i="' + i + '" opacity="0">' + l.svg + '</g>'; }).join('');
-      keyG.innerHTML = LAB.map(function (l, i) { return '<g data-i="' + i + '" opacity="0">' + l.key + '</g>'; }).join('');
+      var uid = 'hf' + Math.floor(Math.random() * 1e6);
+      svg.innerHTML = '<defs><clipPath id="' + uid + '"><rect y="' + f2(TOP - fs * 1.2) + '" width="' + VW + '" height="' + f2(BOT - TOP + fs * 1.2) + '"/></clipPath></defs><rect width="' + VW + '" height="' + VH + '" fill="#FFFFFF"/>' +
+        '<g clip-path="url(#' + uid + ')"><rect x="0" y="0" width="' + VW + '" height="' + VH + '" fill="' + K.SKY + '"/><g class="world"><g class="dyn"></g></g></g><g class="lab"></g><g class="ov"></g><g class="cap"></g><g class="key"></g>';
+      el.appendChild(svg);
+      worldG = svg.querySelector('.world'); dynG = svg.querySelector('.dyn'); labG = svg.querySelector('.lab'); capG = svg.querySelector('.cap'); keyG = svg.querySelector('.key'); ovG = svg.querySelector('.ov');
+      labG.innerHTML = STEPS.map(function (s, i) { return '<g opacity="0">' + layoutStep(i) + '</g>'; }).join('');
+      capG.innerHTML = CAP.map(function (c) { return '<g opacity="0">' + c.svg + '</g>'; }).join('');
+      keyG.innerHTML = KEYS.map(function (k) { return '<g opacity="0">' + k.svg + '</g>'; }).join('');
     }
     function at(T) {
       T = +T || 0; if (!(T > 0)) T = 0;
@@ -216,14 +208,25 @@
       draw(T, i); tNow = T;
     }
     function draw(t, i) {
-      var a = CAMS[Math.max(0, i - 1)], b = CAMS[i], u = i === 0 ? 1 : ease((t - STEPS[i].t) / 1.6);
+      var a = CAMS[Math.max(0, i - 1)], b = CAMS[i], u = i === 0 ? 1 : ease((t - STEPS[i].t) / 1.4);
       var k = lerp(a.k, b.k, u), tx = lerp(a.tx, b.tx, u), y0 = lerp(a.y0, b.y0, u);
       worldG.setAttribute('transform', 'translate(' + f2(tx) + ' ' + f2(y0) + ') scale(' + f2(k) + ')');
-      svg.querySelector('.under').setAttribute('y', f2(b.bottom));
-      dynG.innerHTML = SC.dyn(W, EQ, K, t, i, t - STEPS[i].t);
-      var la = clamp((t - STEPS[i].t - (i === 0 ? 0.3 : 1.5)) / 0.5);
-      Array.prototype.forEach.call(labG.children, function (g, j) { g.setAttribute('opacity', j === i ? f2(la) : '0'); });
-      Array.prototype.forEach.call(keyG.children, function (g, j) { g.setAttribute('opacity', j === i ? f2(Math.max(la, i === 0 ? 1 : 0)) : '0'); });
+      var lit = STEPS[i].lit || [], all = lit.indexOf('all') >= 0, fade = i === 0 ? 1 : clamp((t - STEPS[i].t) / 0.8), s = SC.context ? SC.context(W, EQ, K, t, i) : '';
+      Object.keys(SC.parts).forEach(function (id) {
+        var on = all || lit.indexOf(id) >= 0, wasOn = i > 0 && ((STEPS[i - 1].lit || []).indexOf(id) >= 0 || (STEPS[i - 1].lit || []).indexOf('all') >= 0);
+        var op = on ? lerp(wasOn ? 1 : 0.2, 1, fade) : lerp(wasOn ? 1 : 0.2, 0.2, fade);
+        if (i === 0 && !all) op = SC.zeroOpacity != null ? SC.zeroOpacity : 0.55;
+        s += '<g opacity="' + f2(op) + '">' + SC.parts[id](W, EQ, K, t, on, i) + '</g>';
+      });
+      if (SC.intro && i === 0 && !reduced) {      
+        var ip = ease((t - SC.intro.from) / (SC.intro.to - SC.intro.from)), cy = -SC.intro.cy;
+        s = '<g opacity="' + f2(1 - ip) + '" transform="translate(0 ' + f2(cy) + ') scale(1 ' + f2(1 - 0.75 * ip) + ') translate(0 ' + f2(-cy) + ')">' + SC.intro.cut(W, EQ, K, t) + '</g>' +
+            '<g opacity="' + f2(ip) + '" transform="translate(0 ' + f2(cy) + ') scale(1 ' + f2(0.25 + 0.75 * ip) + ') translate(0 ' + f2(-cy) + ')">' + s + '</g>';
+      }
+      dynG.innerHTML = s;
+      if (SC.overlay) ovG.innerHTML = SC.overlay(i, t, { narrow: narrow, VW: VW, TOP: TOP, BOT: BOT, fs: fs, txt: txt, W: W, K: K, EQ: EQ, f2: f2, reduced: reduced });
+      var la = clamp((t - STEPS[i].t - (i === 0 ? (SC.intro && !reduced ? SC.intro.to : 0.2) : 1.2)) / 0.5);
+      [labG, capG, keyG].forEach(function (G, n) { Array.prototype.forEach.call(G.children, function (g, j) { g.setAttribute('opacity', j === i ? f2(n === 0 ? la : 1) : '0'); }); });
     }
     function loop(ts) { if (!playing) return; var t = (ts - t0) / 1000; if (t >= DUR) { at(DUR); playing = false; return; } at(t); raf = requestAnimationFrame(loop); }
     return {
@@ -240,57 +243,69 @@
   var SCENE = (function () {
 
 
-var RACKS = []; for (var x = 1.0; x + 0.6 <= 13.2; x += 0.62) RACKS.push(x);
-var HOT = 5.96;   
+
+var RACKS = []; for (var x = 1.0; x + 0.6 <= 13.4; x += 0.62) RACKS.push(x);
+var HOT = 5.96, HEAD = 6.2, SAMP = 4.7, SPR = 5.3;
 return {
-  toprows: 3, dur: 36, hmin: -0.6, hmax: 6.2,
-  aria: 'A section along a row of racks in the data hall. Along the ceiling run an air-sampling pipe with small holes and a dry sprinkler pipe with heads. A server overheats and smoke rises; the sampling pipe draws it to a detector on the wall and an alarm sounds; the sprinkler pipe fills with water; only the head over the fire opens and sprays that rack.',
+  dur: 54, hmin: -1.4, hmax: 6.9, area: 470,
+  aria: 'A cut along a row of racks in the data hall. Under the ceiling run a thin air-sampling pipe and an empty sprinkler pipe with heads. One computer overheats and smokes; the sampling pipe catches the smoke and sets off the alarm. Only then does water flow into the sprinkler pipe, and only the head above the hot spot opens and sprays that rack. The hall has its own fire-resistant walls. Two things must happen before water flows: smoke found, and a sprinkler opened.',
   key: ['smoke', 'sprink', 'fire'],
-  base: function (W, EQ, K) {
-    var s = W.B(-0.3, -0.35, 15.6, 0.35, K.CUT) + W.B(-0.3, 5.6, 15.6, 0.35, K.CUT) + W.B(-0.3, 0, 0.3, 5.6, K.CUT) + W.B(15.0, 0, 0.3, 5.6, K.FIRE) + W.B(0, 0, 15, 5.6, '#F4F6FA');
-    s += W.B(14.0, 1.6, 0.8, 1.0, '#E3E5E8') + W.B(14.1, 2.2, 0.4, 0.25, '#9BE0A0');                         
-    s += W.B(14.2, 3.4, 0.5, 0.3, K.GREY2);                                                                     
-    s += W.fig(14.2, 0, 0);
-    return s;
-  },
-  dyn: function (W, EQ, K, t, i, ts) {
-    var s = '', burning = i >= 1, detected = i >= 2, filled = i >= 3, open = i >= 4;
+  context: function (W, EQ, K) {
+    var s = W.B(-0.3, -0.35, 15.6, 0.35, K.CUT) + W.B(-0.3, 5.6, 15.6, 0.35, K.CUT) + W.B(-0.3, 0, 0.3, 5.6, K.CUT) + W.B(0, 0, 15, 5.6, '#F4F6FA');
     RACKS.forEach(function (u) { s += EQ.rack(u, 0); });
-    if (burning) { s += W.B(HOT + 0.08, 0.9, 0.44, 0.5, '#F28C38') + W.B(HOT + 0.15, 1.0, 0.3, 0.3, '#C0262D', ' fill-opacity="0.8"');
-      var grow = open ? Math.max(0.2, 1 - (t - 24) / 6) : 1;
-      for (var p = 0; p < 5; p++) { var a = ((t * 0.3 + p / 5) % 1); s += W.C(HOT + 0.3 + Math.sin(p) * 0.3, 2.3 + a * 2.6, (0.25 + a * 0.6) * grow, K.SMOKE, ' fill-opacity="' + f2(0.5 * (1 - a) * grow) + '"'); } }
-    
-    s += W.line([[0.5, 4.7], [14.4, 4.7], [14.4, 2.6]], '#E9E5DA', 0.1);
-    for (var h = 1.0; h < 14; h += 1.5) { s += W.C(h, 4.62, 0.04, K.GREY); if (detected) s += W.air([[h, 4.1], [h, 4.6]], K.SMOKE, t); }
-    
-    s += W.sprink([[0.5, 5.4], [15.0, 5.4]], t, filled);
-    for (var k = 1.2; k < 14; k += 2.5) s += W.B(k - 0.08, 5.05, 0.16, 0.3, K.GREY) + W.B(k - 0.15, 5.0, 0.3, 0.06, K.GREY);
-    if (open) for (var d = 0; d < 21; d++) { var q = ((t * 1.1 + d / 21) % 1), dx = (d % 7 - 3) * 0.1; s += W.C(6.2 + dx * (0.3 + q * 4), 4.95 - q * 2.5, 0.05, '#5FB3E8'); }
-    if (detected) { var on = Math.floor(t * 3) % 2 === 0; s += W.B(14.2, 3.4, 0.5, 0.3, on ? '#C0262D' : K.GREY2); }
-    return s;
+    return s + W.fig(14.3, 0, 0);
+  },
+  parts: {
+    wall: function (W, EQ, K) { return W.B(15.0, 0, 0.3, 5.6, K.FIRE); },
+    sniff: function (W, EQ, K, t, on, i) {
+      var s = W.line([[0.5, SAMP], [14.4, SAMP], [14.4, 2.6]], '#D8CFB8', 0.1, ' stroke-linecap="round"');
+      for (var h = 1.0; h < 14; h += 1.5) { s += W.C(h, SAMP - 0.07, 0.045, K.GREY);
+        if (i === 1) s += W.ribbon([[h, SAMP - 0.55], [h, SAMP - 0.1]], '#9AA0A8', t, { w: 0.14, gap: 0.3, speed: 0.3 }); }
+      if (i >= 4) s += W.ribbon([[HOT + 0.3, 3.6], [HOT + 0.3, SAMP - 0.1]], K.SMOKE, t, { w: 0.22, gap: 0.35, speed: 0.35 });
+      return s; },
+    sprinkler: function (W, EQ, K, t, on, i) {
+      var full = i >= 5, s = W.line([[0.5, SPR], [15.0, SPR]], full ? K.SPRINK : K.GREY3, 0.12, ' stroke-linecap="round"');
+      if (full) s += W.line([[0.5, SPR], [15.0, SPR]], '#FFFFFF', 0.05, ' stroke-linecap="round" stroke-opacity="0.8" stroke-dasharray="0.12 1.0" stroke-dashoffset="' + f2(-t * 1.2) + '"');
+      for (var k = 1.2; k < 14; k += 2.5) s += W.B(k - 0.07, SPR - 0.3, 0.14, 0.3, K.GREY) + W.B(k - 0.15, SPR - 0.34, 0.3, 0.06, K.GREY);
+      return s; },
+    smoke: function (W, EQ, K, t, on, i) {
+      if (i < 3) return '';
+      var s = W.B(HOT + 0.08, 0.9, 0.44, 0.5, K.ORANGE) + W.B(HOT + 0.15, 1.0, 0.3, 0.3, K.PMID);
+      var grow = i >= 6 ? 0.45 : 1;
+      for (var p = 0; p < 6; p++) { var a = ((t * 0.25 + p / 6) % 1); s += W.C(HOT + 0.3 + Math.sin(p * 1.7) * 0.3, 2.3 + a * 2.2, (0.25 + a * 0.55) * grow, K.SMOKE, ' fill-opacity="' + f2(0.55 * (1 - a) * grow) + '"'); }
+      return s; },
+    detector: function (W, EQ, K, t, on, i) {
+      var s = W.B(14.0, 1.6, 0.8, 1.0, '#E3E5E8') + W.B(14.1, 2.2, 0.4, 0.25, '#9BE0A0');
+      var flash = i >= 4 && Math.floor(t * 3) % 2 === 0;
+      return s + W.B(14.15, 3.4, 0.5, 0.3, flash ? K.ORANGE : K.GREY2); },
+    head: function (W, EQ, K, t, on, i) {
+      if (i < 6) return '';
+      var s = W.B(HEAD - 0.15, SPR - 0.34, 0.3, 0.06, K.SPRINK);
+      for (var d = 0; d < 24; d++) { var q = ((t * 0.9 + d / 24) % 1), dx = (d % 8 - 3.5) * 0.08; s += W.C(HEAD + dx * (0.3 + q * 3.5), SPR - 0.4 - q * 2.6, 0.05, '#5FB3E8'); }
+      return s; }
   },
   steps: [
-    { key: ["fire"], t: 0, cam: [-0.6, 15.6], caption: 'Along the ceiling of the data hall run two pipes: an air-sampling pipe that keeps drawing in air to check it for smoke, and a sprinkler pipe that is kept dry.' },
-    { key: ["smoke", "fire"], t: 6, cam: [-0.6, 15.6], caption: 'A server overheats, and smoke starts to rise from its rack.' },
-    { key: ["smoke", "fire"], t: 12, cam: [3, 15.6], caption: 'The air-sampling pipe draws the smoke to a detector, which sounds the alarm.' },
-    { key: ["smoke", "sprink", "fire"], t: 18, cam: [-0.6, 15.6], caption: 'Only now does the sprinkler pipe fill with water. Until a fire is found it stays dry, so a leak can’t drip onto the servers.' },
-    { key: ["smoke", "sprink"], t: 24, cam: [3, 12], caption: 'Only the head over the fire opens, and it sprays that rack alone.' },
-    { key: ["smoke", "sprink", "fire"], t: 30, cam: [-0.6, 15.6], caption: 'Sites in Vancouver describe this as a dual-interlock pre-action system: it needs both a detected fire and an open head before water flows.' }
+    { t: 0, cam: [-0.6, 15.8], lit: [], key: [], caption: 'A row of racks in the data hall, with the ceiling above.' },
+    { t: 6, cam: [-5.0, 15.8, 2.4, 6.6], camN: [-7.0, 15.8, 2.4, 6.6], lit: ['sniff'], key: [], caption: 'This thin pipe keeps sucking in air from the room to sniff it for smoke.' },
+    { t: 12, cam: [-5.0, 15.8, 2.4, 6.6], camN: [-7.0, 15.8, 2.4, 6.6], lit: ['sprinkler'], key: [], caption: 'This pipe is for sprinklers, but it is kept empty, so a leak can never drip on the computers.' },
+    { t: 18, cam: [1.0, 11.0, -1.4, 6.0], lit: ['smoke'], key: ['smoke'], caption: 'One computer overheats and starts to smoke.' },
+    { t: 24, cam: [5.0, 19.5, -1.4, 6.0], lit: ['smoke', 'sniff', 'detector'], key: ['smoke'], caption: 'The sniffer pipe catches the smoke within moments and sets off the alarm.' },
+    { t: 30, cam: [-0.6, 15.8], lit: ['sprinkler'], key: ['sprink'], caption: 'Only now does water flow into the sprinkler pipe.' },
+    { t: 36, cam: [2.0, 10.5, -1.0, 6.9], lit: ['head', 'smoke'], key: ['sprink', 'smoke'], caption: 'Only the sprinkler right above the hot spot opens, and it sprays just that rack.' },
+    { t: 42, cam: [4.0, 19.5], lit: ['wall'], key: ['fire'], caption: 'The hall has its own fire-resistant walls, so a fire stays in this room.' },
+    { t: 48, cam: [-0.6, 15.8], lit: ['all'], key: ['smoke', 'sprink', 'fire'], caption: 'Two things have to happen before any water flows: smoke found, and a sprinkler opened. (dual interlock, as Vancouver sites describe it)' }
   ],
   labels: [
-    { name: 'Air-sampling pipe: draws in air to check for smoke', at: [3.0, 4.7], side: 't', steps: [0, 2] },
-    { name: 'Sprinkler pipe, kept dry', at: [10.0, 5.4], side: 't', steps: [0] },
-    { name: 'Sprinkler heads', at: [11.2, 5.0], side: 'b', steps: [0, 3] },
-    { name: 'Server racks', at: [3.5, 0], side: 'b', steps: [0, 1] },
-    { name: 'Smoke from an overheating server', at: [6.3, 3.6], side: 't', steps: [1] },
-    { name: 'Hot spot', at: [6.2, 0.9], side: 'b', steps: [1, 4] },
-    { name: 'Sampling holes pull in a little air', at: [8.5, 4.1], side: 'b', steps: [2] },
-    { name: 'Smoke detector', at: [14.4, 1.6], side: 'b', steps: [2, 3, 5] },
-    { name: 'Alarm', at: [14.45, 3.7], side: 't', steps: [2, 3] },
-    { name: 'Sprinkler pipe fills with water', at: [5.0, 5.4], side: 't', steps: [3] },
-    { name: 'Only the head over the fire opens', at: [6.2, 5.45], side: 't', steps: [4] },
-    { name: 'Water spray on that rack', at: [7.4, 2.6], side: 'b', steps: [4] },
-    { name: 'Fire separation', at: [15.15, 5.95], side: 't', steps: [5], col: '#C0262D', tcol: '#C0262D' }
+    { name: 'Row of racks', at: [7.0, -0.95], side: 'on', steps: [0] },
+    { name: 'Ceiling', at: [7.0, 6.4], side: 'on', steps: [0] },
+    { name: 'Air-sampling pipe', nname: 'Sniffer pipe', at: [0.5, SAMP], side: 'l', len: 2.2, steps: [1] },
+    { name: 'Sprinkler pipe, empty', nname: 'Sprinkler pipe', at: [0.5, SPR], side: 'l', len: 2.2, steps: [2] },
+    { name: 'Overheating computer', at: [HOT + 0.3, -0.95], side: 'on', steps: [3] },
+    { name: 'Detector', at: [14.4, -0.95], side: 'on', steps: [4] },
+    { name: 'Alarm', at: [14.65, 3.55], side: 'r', len: 1.2, steps: [4] },
+    { name: 'Water fills the pipe', nname: 'Water in', at: [9.0, SPR], side: 't', len: 2.4, steps: [5] },
+    { name: 'Only this sprinkler opens', nname: 'This one opens', at: [HEAD, SPR], side: 't', len: 2.4, steps: [6] },
+    { name: 'Fire separation', at: [15.15, 5.95], side: 't', len: 0.8, steps: [7], col: '#C0262D', tcol: '#C0262D' }
   ]
 };
 

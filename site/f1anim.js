@@ -22,7 +22,8 @@ async function slot(el){ const n=el.dataset.anim; if(!n||el.dataset.ready) retur
   const live=!reduced(); el.classList.toggle('an-static',!live); if(!live) return;    
   const stage=el.querySelector('.an-stage'), cap=el.querySelector('.an-cap'), rep=el.querySelector('.an-rep');
   let P=null, loading=null, vis=false;
-  const onStep=(i,s)=>{ const t=(s&&s.caption)||(S[i]&&S[i].caption)||''; if(cap.textContent!==t) cap.textContent=t; };
+  const onStep=(i,s)=>{ const t=(s&&s.caption)||(S[i]&&S[i].caption)||''; if(cap.textContent!==t) cap.textContent=t;
+    const norm=x=>String(x||'').replace(/\s+/g,' ').trim(); requestAnimationFrame(()=>{ const inDrawing=!!t&&norm(stage.textContent).includes(norm(t)); cap.classList.toggle('an-cap-sr',inDrawing); }); };    
   const load=()=>loading||(loading=(async()=>{ const F=await piece(n); if(!F) throw new Error('piece '+n+' did not register');
       const uses3d=/THREE|\bkit\b/.test(String(F.mount||''));     const [T,K]=uses3d?await Promise.all([three(),kit()]):[null,null];
       P=F; stage.querySelector('.an-still').style.display='none'; stage.classList.add('an-live'); P.mount(stage,{THREE:T,kit:K,tokens:BD.TOK||{},reduced:false,onStep}); rep.hidden=false; if(S[0]) onStep(0,S[0]); return P; })().catch(e=>{ console.warn('anim',n,e); el.classList.add('an-static'); }));
@@ -37,7 +38,7 @@ const CSS=`.an{margin:0}.an-stage{position:relative;background:var(--bd-ground,#
 .an-still{display:block;width:100%;height:100%;object-fit:contain}
 .an-cap{font-family:var(--bd-font,"IBM Plex Sans",sans-serif);font-size:23px;line-height:1.35;color:var(--bd-ink,#1E2A47);min-height:2.7em;margin:14px 0 6px;max-width:44ch}
 .an-list{display:none;margin:12px 0 0;padding-left:1.4em;font-size:18px;line-height:1.45;color:var(--bd-ink,#1E2A47)}.an-list li{margin:0 0 6px}
-.an-static .an-cap,.an-static .an-bar{display:none}.an-static .an-list{display:block}
+.an-cap.an-cap-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;min-height:0}.an-static .an-cap,.an-static .an-bar{display:none}.an-static .an-list{display:block}
 .an-bar{display:flex;gap:10px}.an-rep{font:inherit;font-size:14px;color:var(--bd-ink,#1E2A47);background:#fff;border:1.5px solid var(--bd-rule,#D6DEEB);border-radius:999px;padding:8px 18px;min-height:40px;cursor:pointer}
 @media (max-width:760px){ .an-cap{font-size:18px} }`;
 (function(){ try{ const s=document.createElement('style'); s.textContent=CSS; document.head.appendChild(s); }catch(e){} })();

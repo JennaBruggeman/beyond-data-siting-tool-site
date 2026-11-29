@@ -207,7 +207,7 @@
     var DS = 0.84, DW = WIDE * DS, DX = BX0 + (WIDE - DW) / 2, DTOP = ST1 + 0.9 + (ROOF - ST1) * DS;
     function T(x, y, s, fsz, col, anchor, wt) {
       return '<text x="' + f2(x) + '" y="' + f2(y) + '" font-family="' + FONT + '" font-size="' + f2(fsz) + '" font-weight="' + (wt || 500) + '" fill="' + (col || INK) + '" text-anchor="' + (anchor || 'start') +
-        '" stroke="' + (col === '#FFFFFF' ? 'none' : '#FFFFFF') + '" stroke-width="' + f2(fsz * 0.22) + '" stroke-linejoin="round" paint-order="stroke">' + esc(s) + '</text>';
+        '" stroke="' + (col === '#FFFFFF' ? '#2A3550' : '#FFFFFF') + '" stroke-width="' + f2(fsz * 0.22) + '" stroke-linejoin="round" paint-order="stroke">' + esc(s) + '</text>';
     }
     function L(x0, y0, y1, fsz) { return R(x0 - fsz * 0.05, Math.min(y0, y1), fsz * 0.1, Math.abs(y1 - y0), INK); }
     function build() {
@@ -225,7 +225,9 @@
       var bx = BX1 - 1.2, by = -ST1 - 0.15, ty = -ST1 - fsz * 1.5;
       lab += R(bx - fsz * 0.05, ty + fsz * 0.25, fsz * 0.1, by - ty - fsz * 0.25, INK) + T(bx + fsz * 0.1, ty, C.cardLabels.building, fsz, INK, 'end', 600);
       lab += T(DX + 2.5, -DTOP + 3.4, C.cardLabels.dc, fsz, INK, 'start', 600);
-      if (C.cardLabels.gen) { var gx = BX0 - 2.7, gy = Math.min(-ST1 - fsz * 0.5, -3.0 - fsz * 1.6); lab += R(gx - fsz * 0.05, gy + fsz * 0.25, fsz * 0.1, -3.0 - gy - fsz * 0.25, LC) + T(gx - 2.3, gy, C.cardLabels.gen, fsz, LC, 'start', 500); }
+      if (C.cardLabels.gen) { var gx = BX0 - 2.7, gy = Math.min(-ST1 - fsz * 0.5, -3.0 - fsz * 1.6), gw = C.cardLabels.gen.split(' '), g1 = narrow ? gw.slice(0, -1).join(' ') : C.cardLabels.gen, g2 = narrow ? gw[gw.length - 1] : '', gt = Math.max(x0 + fsz * 0.3, gx - 2.3);
+        if (narrow) { lab += T(gt, gy - fsz * 1.15, g1, fsz, LC, 'start', 500) + T(gt, gy, g2, fsz, LC, 'start', 500); } else lab += T(gt, gy, g1, fsz, LC, 'start', 500);
+        lab += R(gx - fsz * 0.05, gy + fsz * 0.25, fsz * 0.1, -3.0 - gy - fsz * 0.25, LC); }
       lab += T(x0 + w / 2, 3.2 + fsz * 1.25, C.cardLabels.street || 'The street', fsz, '#FFFFFF', 'middle', 500);
       bot = 3.2 + fsz * 2.0; h = bot - top;
       svg = document.createElementNS(NS, 'svg');

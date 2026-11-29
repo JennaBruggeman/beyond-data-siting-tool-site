@@ -2330,7 +2330,7 @@ function envRows(L, S) { const E = envOf(S); if (!E || !L.rooms) return; const r
   const fsr = E.fsr || [], far = A > 0 ? gross / A : null, perm = fsr[0], cond = /^I-3/.test(E.zone) ? 5.0 : fsr[1];
   L.far = { gross: Math.round(gross), lot: Math.round(A), far: far != null ? r2(far * 100) / 100 : null, permitted: perm, conditional: cond, zone: E.zone };
   if (far != null && perm != null) { L.far.status = far <= perm + 1e-6 ? 'pass' : 'fail';
-    L.flags.push(`FAR ${L.far.far.toFixed(2)} (${L.far.gross.toLocaleString('en-CA')} m² of floor on a ${L.far.lot.toLocaleString('en-CA')} m² lot) against ${perm} permitted in ${E.zone}${cond && cond !== perm ? ` (${cond} with a conditional approval${/^I-3/.test(E.zone) ? '; not for storage uses, so the data centre stays at 3.0' : ''})` : ''} (tool/data/envelope.json; checks/sources/FAR_per_zone_2026-11-15.md)${L.far.status === 'fail' ? ': over (hard)' : ''}`); }
+    L.flags.push(`FAR ${L.far.far.toFixed(2)} (${L.far.gross.toLocaleString('en-CA')} m² of floor on a ${L.far.lot.toLocaleString('en-CA')} m² lot) against ${perm} permitted in ${E.zone}${cond && cond !== perm ? ` (${cond} with a conditional approval${/^I-3/.test(E.zone) ? '; not for storage uses, so the data centre stays at 3.0' : ''})` : ''} (tool/data/envelope.json)${L.far.status === 'fail' ? ': over (hard)' : ''}`); }
   if (S.city === 'van' && A > 0) { const pf = prog / A; L.far.program = r2(pf * 100) / 100; L.flags.push(`Use allocation (I-2, I-3, project chat 15 Nov 20:45): public program floor ${Math.round(prog).toLocaleString('en-CA')} m² = ${L.far.program.toFixed(2)} × the site area, against 1.00 for all other uses combined${pf > 1 + 1e-6 ? ': over (?)' : ''}`); }
   if (/^I[MH]/.test(E.zone)) L.flags.push(`Height: ${E.zone} lowers the height near certain zones (IM 5.4.1, IH 6.1.1); neighbours not read, so not applied (?)`);
   const G = L.grades; if (G && G.height != null && G.hLimit != null && G.height > G.hLimit + 1e-6 && S.city === 'van') { const hx = parseFloat(String(E.hx || '').split(/[–-]/).pop());
@@ -2855,7 +2855,7 @@ function suiteSpare(G) { Object.keys(G.S).forEach(st => { const by = {}; G.S[st]
 function suiteOf(x) { if (x.suite) return x.suite; if (x.core || x.stair || x.lift || x.kind === 'exitpas' || x.kind === 'pcore' || x.kind === 'score' || x.kind === 'shaft') return 'none';
   if (x.block === 'data centre' || x.dcSide || x.g === 'hall' || x.g === 'sup' || x.g === 'load' || x.kind === 'bay' || x.kind === 'dock' || x.kind === 'scor') return 'dc'; return 'program'; }
  
-function suiteEgressRow(L, S, G, loads) { const SRC = 'NBC 2020 / NBC(AE) 2023 / VBBL 2025 3.3.1.5 (suite), Div. A 1.4.1.2; checks/sources/SOURCES_suites_2026-11-17.md';
+function suiteEgressRow(L, S, G, loads) { const SRC = 'NBC 2020 / NBC(AE) 2023 / VBBL 2025 3.3.1.5 (suite), Div. A 1.4.1.2; project notes';
   const parts = [], fails = []; const by = {}; Object.keys(G.S).forEach(st => G.S[st].forEach(x => { by[st + ':' + x.id] = x; }));
   const pubCor = (st, x) => { if (!(x.kind === 'pcor' || x.kind === 'scor' || x.kind === 'ccor' || /cor/.test(x.kind || '') || x.kind === 'lobby')) return false; const su = new Set();
     (G.D || []).forEach(d => { if (String(d[0]) !== String(st)) return; const o = d[1] === x.id ? d[2] : d[2] === x.id ? d[1] : null; if (!o || o === 'OUT') return; const y = by[st + ':' + o]; if (y && y.suite !== 'none') su.add(y.suite); }); return su.size > 1; };
@@ -2886,7 +2886,7 @@ function suiteRows(G) { const out = [], fails = [], parts = []; let pairs = 0;
         if (o === 'OUT') return true; const y = R.find(z => z.id === o); return !!y && (y.suite === 'none' || ((y.kind === 'pcor' || /cor$/.test(y.kind || '')) && suiteServed(G, st, y).size > 1)); });
       (ok ? parts : fails).push(`storey ${st} ${s1}`); }
     R.forEach(x => R.forEach(y => { if (x.suite === 'program' && y.suite === 'dc' && x.r.some(r => y.r.some(q => wallSeg(r, q).some(w => w.len > 0.5)))) pairs++; })); }
-  out.push({ pid: 'SUITE-exits', sw: 'suiteExits', id: 'SUITE-exits', title: 'Suite exits (3.3.1.3.(8)-(9))', status: fails.length ? 'fail' : 'pass', src: 'NBC(AE) 2023 / VBBL 2025 3.3.1.3; checks/sources/SOURCES_suites_2026-11-17.md',
+  out.push({ pid: 'SUITE-exits', sw: 'suiteExits', id: 'SUITE-exits', title: 'Suite exits (3.3.1.3.(8)-(9))', status: fails.length ? 'fail' : 'pass', src: 'NBC(AE) 2023 / VBBL 2025 3.3.1.3; project notes',
     text: (fails.length ? 'FAILS: no exit doorway or public-corridor doorway for ' + fails.join(', ') + ' · ' : '') + (parts.length ? 'reach an exit: ' + parts.join(', ') : 'one suite per storey') + ' [engine; card]' });
   out.push({ pid: 'SUITE-sep', sw: 'suiteSep', id: 'SUITE-sep', title: 'Suite separation (3.3.1.1)', status: 'pass', src: 'NBC(AE) 2023 3.3.1.1; VBBL 2025 3.3.1.1.(5) (2 h at grade); hub rule 8',
     text: `${pairs} program-data centre wall${pairs === 1 ? '' : 's'} drawn on the 2 h line (its position is drawn and checked; rating, closers and glazing: resolved in design development, project decision, 17 Nov) [engine; card]` });

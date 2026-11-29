@@ -49,6 +49,32 @@
       return W.P([[u + c * sz, h + s * sz], [u - c * sz * 0.6 - s * sz * 0.55, h - s * sz * 0.6 + c * sz * 0.55], [u - c * sz * 0.6 + s * sz * 0.55, h - s * sz * 0.6 - c * sz * 0.55]], col);
     },
     
+    ribbon: function (pts, col, t, o) {
+      o = o || {}; var w = o.w || 0.34, r = o.r != null ? o.r : 0.45, op = o.op != null ? o.op : 1, P = pts.map(function (p) { return [p[0], p[1]]; });
+      var n = P.length, a = P[n - 2], b = P[n - 1], dx = b[0] - a[0], dy = b[1] - a[1], L0 = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / L0, uy = dy / L0;
+      var al = o.noArrow ? 0 : w * 1.0, tip = [b[0], b[1]]; P[n - 1] = [b[0] - ux * al * 0.7, b[1] - uy * al * 0.7];
+      var d = 'M' + f2(P[0][0]) + ' ' + f2(-P[0][1]);
+      for (var i = 1; i < n - 1; i++) {
+        var p0 = P[i - 1], p1 = P[i], p2 = P[i + 1], l1 = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), l2 = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]), rr = Math.min(r, l1 / 2, l2 / 2);
+        var q1 = [p1[0] - (p1[0] - p0[0]) / l1 * rr, p1[1] - (p1[1] - p0[1]) / l1 * rr], q2 = [p1[0] + (p2[0] - p1[0]) / l2 * rr, p1[1] + (p2[1] - p1[1]) / l2 * rr];
+        d += ' L' + f2(q1[0]) + ' ' + f2(-q1[1]) + ' Q' + f2(p1[0]) + ' ' + f2(-p1[1]) + ' ' + f2(q2[0]) + ' ' + f2(-q2[1]);
+      }
+      d += ' L' + f2(P[n - 1][0]) + ' ' + f2(-P[n - 1][1]);
+      var s = '<g opacity="' + f2(op) + '"><path d="' + d + '" stroke="' + col + '" stroke-opacity="' + f2(o.bo || 0.32) + '" stroke-width="' + f2(w) + '" fill="none" stroke-linejoin="round" stroke-linecap="butt"/>';
+      s += '<path d="' + d + '" stroke="' + col + '" stroke-opacity="0.35" stroke-width="' + f2(w * 0.38) + '" fill="none" stroke-linejoin="round"/>';
+      
+      var segs = [], tot = 0; for (var k = 1; k < n; k++) { var sl = Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]); segs.push(sl); tot += sl; }
+      var gap = o.gap || 0.7, off = ((t || 0) * (o.speed || 0.45)) % gap;
+      for (var q = off; q < tot - 0.05; q += gap) {
+        var acc = 0, j = 0; while (j < segs.length - 1 && acc + segs[j] < q) { acc += segs[j]; j++; }
+        var fr = (q - acc) / segs[j], px = lerp(P[j][0], P[j + 1][0], fr), py = lerp(P[j][1], P[j + 1][1], fr), fade = Math.min(1, q / 0.4, (tot - q) / 0.4);
+        s += '<circle cx="' + f2(px) + '" cy="' + f2(-py) + '" r="' + f2(w * 0.13) + '" fill="#FFFFFF" fill-opacity="' + f2(0.85 * fade) + '"/>';
+      }
+      if (al) { var bx = tip[0] - ux * al, by = tip[1] - uy * al, nx = -uy, ny = ux, hw = w * 0.78;
+        s += '<polygon points="' + f2(tip[0]) + ',' + f2(-tip[1]) + ' ' + f2(bx + nx * hw) + ',' + f2(-(by + ny * hw)) + ' ' + f2(bx - nx * hw) + ',' + f2(-(by - ny * hw)) + '" fill="' + col + '" fill-opacity="0.8"/>'; }
+      return s + '</g>';
+    },
+    
     fig: function (u, h, w, pose) {
       var y = -h, x = u, R = W.R, s = '', lg = 0.12 * Math.sin(w || 0);
       if (pose === 'reach') {
@@ -110,103 +136,69 @@
   };
 
   function make(SC) {
+    
+    
     var STEPS = SC.steps, DUR = SC.dur || STEPS.length * 6;
-    var el, svg, worldG, dynG, labG, keyG, raf = 0, t0 = 0, playing = false, tNow = 0, reduced = false, stepNow = -1, onStepCb = null,
-        narrow = false, VW = 1200, VH = 675, fs = 15, CAMS = [], LAB = [], HMIN = SC.hmin, HMAX = SC.hmax;
-    function camFor(i) {               
-      
-      
-      var kw = Infinity; for (var jj = 0; jj < STEPS.length; jj++) { var cc = STEPS[jj].cam; kw = Math.min(kw, VW * 0.9 / (cc[1] - cc[0])); }
-      function kOf(j) { var c = STEPS[j].cam; return Math.min(VW * 0.9 / (c[1] - c[0]), (narrow ? 700 : 470) / (HMAX - HMIN), kw * 1.8); }
-      var c = STEPS[i].cam, top = (SC.toprows || 2) * fs * (narrow ? 1.7 : 1.6) + fs * 1.2, kmax = 0;
-      for (var j = 0; j < STEPS.length; j++) kmax = Math.max(kmax, kOf(j));
-      var k = kOf(i), bottom = top + (HMAX - HMIN) * kmax;
-      return { k: k, tx: VW / 2 - k * (c[0] + c[1]) / 2, y0: bottom + HMIN * k, bottom: bottom };
-    }
+    var ovG, el, svg, worldG, dynG, labG, capG, keyG, raf = 0, t0 = 0, playing = false, tNow = 0, reduced = false, stepNow = -1, onStepCb = null,
+        narrow = false, VW = 1200, VH = 675, fs = 15, CAMS = [], LAB = [], CAP = [], HMIN = SC.hmin, HMAX = SC.hmax, TOP = 0, BOT = 0;
+    function wrapT(s, maxc) { var w = String(s).split(' '), L = [''], i = 0; w.forEach(function (x) { if ((L[i] + ' ' + x).trim().length > maxc) { i++; L[i] = ''; } L[i] = (L[i] + ' ' + x).trim(); }); return L; }
     function tw(s) { return String(s).length * fs * 0.56; }
-    function txt(x, y, s, anchor, w, col) {
-      return '<text x="' + f2(x) + '" y="' + f2(y) + '" font-size="' + f2(fs) + '" font-weight="' + (w || 500) + '" font-family="' + FONT + '" fill="' + (col || K.INK) + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') + '>' + esc(s) + '</text>';
+    function txt(x, y, s, anchor, w, col, size) {
+      return '<text x="' + f2(x) + '" y="' + f2(y) + '" font-size="' + f2(size || fs) + '" font-weight="' + (w || 500) + '" font-family="' + FONT + '" fill="' + (col || K.INK) + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') +
+        ' stroke="#FFFFFF" stroke-width="' + f2((size || fs) * 0.25) + '" stroke-linejoin="round" paint-order="stroke">' + esc(s) + '</text>';
     }
-    function ln(x1, y1, x2, y2, col) { return '<line x1="' + f2(x1) + '" y1="' + f2(y1) + '" x2="' + f2(x2) + '" y2="' + f2(y2) + '" stroke="' + (col || K.INK) + '" stroke-width="' + f2(Math.max(1.2, fs / 12)) + '"/>'; }
-    function swatch(x, y, m) {        
-      var t = MEDIA[m][1], w = fs * 1.6, y0 = y - fs * 0.38;
-      if (t === 'band') return '<rect x="' + f2(x) + '" y="' + f2(y0 - 3) + '" width="' + f2(w) + '" height="6" fill="' + K.POWER + '"/><rect x="' + f2(x + w * 0.4) + '" y="' + f2(y0 - 1.5) + '" width="' + f2(w * 0.2) + '" height="3" fill="' + K.PULSE + '"/>';
-      var col = { fibre: K.FIBRE, pipeC: K.CHILLED, pipeW: K.WARM, pipeR: K.REUSE, airC: K.COLD, airH: K.HOT, fuel: K.FUEL, sprink: K.SPRINK, firewall: K.FIRE, fibreA: '#E2B93B', fibreB: '#2BA39B', mains: '#5FB3E8', drain: K.GREY, smoke: K.SMOKE }[t];
-      if (t === 'smoke') return '<circle cx="' + f2(x + w / 2) + '" cy="' + f2(y0) + '" r="6" fill="' + col + '" fill-opacity="0.6"/>';
-      if (t.indexOf('pipe') === 0) return '<line x1="' + f2(x + 4) + '" y1="' + f2(y0) + '" x2="' + f2(x + w - 4) + '" y2="' + f2(y0) + '" stroke="' + col + '" stroke-width="8" stroke-linecap="round"/><line x1="' + f2(x + 4) + '" y1="' + f2(y0 - 1.5) + '" x2="' + f2(x + w - 4) + '" y2="' + f2(y0 - 1.5) + '" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round"/>';
-      if (t.indexOf('air') === 0) return '<line x1="' + f2(x) + '" y1="' + f2(y0) + '" x2="' + f2(x + w) + '" y2="' + f2(y0) + '" stroke="' + col + '" stroke-width="2" stroke-dasharray="5 3"/>';
-      if (t === 'firewall') return '<rect x="' + f2(x) + '" y="' + f2(y0 - 2.5) + '" width="' + f2(w) + '" height="5" fill="' + col + '"/>';
-      return '<line x1="' + f2(x) + '" y1="' + f2(y0) + '" x2="' + f2(x + w) + '" y2="' + f2(y0) + '" stroke="' + col + '" stroke-width="' + (t.indexOf('fibre') === 0 ? 2.5 : 3) + '"/>';
+    function ln(x1, y1, x2, y2, col) { return '<line x1="' + f2(x1) + '" y1="' + f2(y1) + '" x2="' + f2(x2) + '" y2="' + f2(y2) + '" stroke="' + (col || K.INK) + '" stroke-width="' + f2(Math.max(1.4, fs / 10)) + '"/>'; }
+    function camFor(i) {
+      var c = (narrow && STEPS[i].camN) || STEPS[i].cam, k = Math.min(VW * 0.94 / (c[1] - c[0]), (BOT - TOP) / (HMAX - HMIN));
+      var hm = (c[2] != null ? c[2] : HMIN), hx = (c[3] != null ? c[3] : HMAX); k = Math.min(VW * 0.94 / (c[1] - c[0]), (BOT - TOP) / (hx - hm));
+      return { k: k, tx: VW / 2 - k * (c[0] + c[1]) / 2, y0: BOT - (BOT - TOP - (hx - hm) * k) / 2 + hm * k };
     }
-    
-    
-    function layoutStep(i) {
-      var NUM = narrow || !!SC.numbered;
-      var c = camFor(i), items = SC.labels.filter(function (L) { return L.steps.indexOf(i) >= 0; });
+    function capFor(i) {                
+      var cs = fs * (narrow ? 1.25 : 1.45), maxc = Math.floor((VW - 60) / (cs * 0.54)), L = wrapT(STEPS[i].caption, maxc), s = '';
+      L.forEach(function (l, j) { s += txt(30, 30 + cs + j * cs * 1.3, l, 'start', 600, K.INK, cs); });
+      return { svg: s, h: 30 + cs * 0.4 + L.length * cs * 1.3 };
+    }
+    function layoutStep(i) {            
+      var c = CAMS[i], s = '', items = SC.labels.filter(function (L) { return L.steps.indexOf(i) >= 0; });
       function X(u) { return c.tx + c.k * u; } function Y(h) { return c.y0 - c.k * h; }
-      var s = '', keyItems = [], bottom = Y(HMIN), top = Y(HMAX);
-      var rows = { b: [], t: [] }, used = { b: 0, t: 0 };
-      items.forEach(function (L, j) { L._n = j + 1; });
-      ['b', 't'].forEach(function (side) {
-        var list = items.filter(function (L) { return L.side === side; }).sort(function (a, b) { return X(b.at[0]) - X(a.at[0]); });
-        list.forEach(function (L) {
-          var x = X(L.at[0]), lab = NUM ? String(L._n) : L.name, w = tw(lab), x0 = NUM ? x - w / 2 : Math.min(Math.max(x, 8), VW - 10 - w), r = 0;
-          rows[side].forEach(function (p) { if (p.x > x0 - fs * 0.4 && p.x < x0 + w + fs * 0.4) r = Math.max(r, p.r + 1); });
-          while (rows[side].some(function (p) { return p.r === r && x0 < p.x1 + fs * 0.8 && x0 + w > p.x0 - fs * 0.8; })) r++;
-          rows[side].push({ r: r, x0: x0, x1: x0 + w, x: x, L: L, lab: lab }); used[side] = Math.max(used[side], r + 1);
-        });
+      items.forEach(function (L) {
+        var x = X(L.at[0]), y = Y(L.at[1]), len = L.lenM ? L.lenM * c.k : fs * (L.len || 1.3), col = L.col || K.INK, tc = L.tcol || K.INK, wt = L.big ? 600 : 500; if (narrow && L.nname) L = Object.assign({}, L, { name: L.nname });
+        if (L.side === 'r') s += ln(x, y, x + len, y, col) + txt(x + len + fs * 0.35, y + fs * 0.36, L.name, 'start', wt, tc);
+        else if (L.side === 'l') s += ln(x - len, y, x, y, col) + txt(x - len - fs * 0.35, y + fs * 0.36, L.name, 'end', wt, tc);
+        else if (L.side === 't') s += ln(x, y - len, x, y, col) + txt(x, y - len - fs * 0.4, L.name, 'middle', wt, tc);
+        else if (L.side === 'on') s += txt(x, y + fs * 0.36, L.name, L.anchor || 'middle', wt, tc);
       });
-      rows.b.forEach(function (p) {
-        var y = bottom + fs * 1.9 + p.r * fs * (narrow ? 1.6 : 1.75);
-        s += ln(p.x, Y(p.L.at[1]) + 2, p.x, y - fs * 0.95, p.L.col) + txt(NUM ? p.x : p.x0, y, p.lab, NUM ? 'middle' : 'start', 500, p.L.tcol);
-      });
-      rows.t.forEach(function (p) {
-        var y = top - fs * 0.9 - p.r * fs * 1.6;
-        s += ln(p.x, Y(p.L.at[1]) - 2, p.x, y + fs * 0.35, p.L.col) + txt(NUM ? p.x : p.x0, y, p.lab, NUM ? 'middle' : 'start', 500, p.L.tcol);
-      });
-      items.filter(function (L) { return L.side === 'l' || L.side === 'r'; }).forEach(function (L) {
-        var y = Y(L.at[1]), lab = NUM ? String(L._n) : L.name, x = X(L.at[0]);
-        if (L.side === 'r') { var xr = X(L.to != null ? L.to : SC.cams_r || STEPS[i].cam[1]) + fs * 0.6; xr = Math.min(xr, VW - 10 - tw(lab)); s += ln(x + 2, y, xr - fs * 0.35, y, L.col) + txt(xr, y + fs * 0.35, lab, 'start', 500, L.tcol); }
-        else { var xl = X(L.to != null ? L.to : STEPS[i].cam[0]) - fs * 0.6; xl = Math.max(xl, 10 + tw(lab)); s += ln(xl + fs * 0.35, y, x - 2, y, L.col) + txt(xl, y + fs * 0.35, lab, 'end', 500, L.tcol); }
-      });
-      var yb = bottom + fs * 1.9 + Math.max(0, used.b - 1) * fs * (narrow ? 1.6 : 1.75) + fs * 1.2;
-      
-      var ks = '', y = yb + fs * 1.4;
-      if (NUM) {
-        var cols = narrow ? 2 : 3, cw = (VW - 60) / cols, per = Math.ceil(items.length / cols), maxc = Math.floor((cw - fs * 1.8) / (fs * 0.56)), yk = []; for (var cc = 0; cc < cols; cc++) yk.push(y);
-        items.forEach(function (L, j) {
-          var col = Math.floor(j / per), x = 30 + col * cw + fs * 1.4, words = L.name.split(' '), lines = [''], li = 0;
-          words.forEach(function (w) { if ((lines[li] + ' ' + w).trim().length > maxc) { li++; lines[li] = ''; } lines[li] = (lines[li] + ' ' + w).trim(); });
-          ks += txt(x, yk[col], String(L._n), 'end', 600);
-          lines.forEach(function (l2, q) { ks += txt(x + fs * 0.5, yk[col] + q * fs * 1.25, l2, 'start', 500, L.tcol); });
-          yk[col] += lines.length * fs * 1.25 + fs * 0.3;
-        });
-        y = Math.max.apply(null, yk) + fs * 0.6;
-      }
-      var media = (STEPS[i].key || SC.key || []), kx = 30, ky = y;
+      return s;
+    }
+    function keyFor(i) {
+      var media = (STEPS[i].key || SC.key || []), kx = 30, ky = BOT + fs * 1.8, ks = '';
       media.forEach(function (m) {
-        var w = fs * 2.2 + tw(MEDIA[m][0]);
-        if (kx + w > VW - 20) { kx = 30; ky += fs * 1.6; }
-        ks += swatch(kx, ky, m) + txt(kx + fs * 2.0, ky, MEDIA[m][0], 'start', 500); kx += w + fs * 1.4;
+        var w = fs * 2.2 + tw(MEDIA[m][0]); if (kx + w > VW - 20) { kx = 30; ky += fs * 1.6; }
+        var col = { band: K.POWER, firewall: K.FIRE, fuel: K.FUEL, airC: K.COLD, airH: K.HOT, pipeC: K.CHILLED, pipeW: K.WARM, pipeR: K.REUSE, fibre: K.FIBRE, sprink: K.SPRINK, smoke: K.SMOKE, mains: '#5FB3E8', drain: K.GREY, fibreA: '#E2B93B', fibreB: '#2BA39B' }[MEDIA[m][1]] || K.INK;
+        ks += '<rect x="' + f2(kx) + '" y="' + f2(ky - fs * 0.38 - 3) + '" width="' + f2(fs * 1.6) + '" height="6" fill="' + col + '"/>' + txt(kx + fs * 2.0, ky, MEDIA[m][0], 'start', 500); kx += w + fs * 1.4;
       });
-      return { svg: s, key: ks, bottom: ky + fs * 1.2 };
+      return { svg: ks, bottom: ky + fs * 1.0 };
     }
     function build() {
       var cw = Math.max(1, el.clientWidth || 1200);
-      narrow = cw < 960; VW = 1200; fs = narrow ? Math.max(26, 12 * VW / cw) : Math.max(15, 12 * VW / cw);
+      narrow = cw < 700; VW = 1200; fs = narrow ? Math.max(30, 13 * VW / cw) : Math.max(17, 13 * VW / cw);
+      CAP = STEPS.map(function (s, i) { return capFor(i); });
+      TOP = Math.max.apply(null, CAP.map(function (c) { return c.h; })) + fs * 2.6;
+      BOT = TOP + (narrow ? (SC.areaN || 620) : (SC.area || 470));
       CAMS = STEPS.map(function (s, i) { return camFor(i); });
+      var KEYS = STEPS.map(function (s, i) { return keyFor(i); });
+      VH = Math.ceil(Math.max.apply(null, KEYS.map(function (k) { return k.bottom; })) + fs * 0.8);
       svg = document.createElementNS(NS, 'svg');
       svg.setAttribute('width', '100%'); svg.style.display = 'block'; svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', SC.aria);
-      var uid = 'hk' + Math.floor(Math.random() * 1e6);
-      svg.innerHTML = '<defs><clipPath id="' + uid + '"><rect width="' + VW + '" height="4000"/></clipPath></defs><rect width="' + VW + '" height="4000" fill="#FFFFFF"/>' +
-        '<g clip-path="url(#' + uid + ')"><rect x="0" y="0" width="' + VW + '" height="4000" fill="' + K.SKY + '"/><g class="world">' + SC.base(W, EQ, K) + '<g class="dyn"></g></g><rect class="under" x="0" width="' + VW + '" height="4000" fill="#FFFFFF"/><g class="lab"></g><g class="key"></g></g>';
-      el.appendChild(svg);
-      worldG = svg.querySelector('.world'); dynG = svg.querySelector('.dyn'); labG = svg.querySelector('.lab'); keyG = svg.querySelector('.key');
-      LAB = STEPS.map(function (s, i) { return layoutStep(i); });
-      VH = Math.max(0, Math.ceil(Math.max.apply(null, LAB.map(function (l) { return l.bottom; })) + fs * 0.6));
       svg.setAttribute('viewBox', '0 0 ' + VW + ' ' + VH);
-      labG.innerHTML = LAB.map(function (l, i) { return '<g data-i="' + i + '" opacity="0">' + l.svg + '</g>'; }).join('');
-      keyG.innerHTML = LAB.map(function (l, i) { return '<g data-i="' + i + '" opacity="0">' + l.key + '</g>'; }).join('');
+      var uid = 'hf' + Math.floor(Math.random() * 1e6);
+      svg.innerHTML = '<defs><clipPath id="' + uid + '"><rect y="' + f2(TOP - fs * 1.2) + '" width="' + VW + '" height="' + f2(BOT - TOP + fs * 1.2) + '"/></clipPath></defs><rect width="' + VW + '" height="' + VH + '" fill="#FFFFFF"/>' +
+        '<g clip-path="url(#' + uid + ')"><rect x="0" y="0" width="' + VW + '" height="' + VH + '" fill="' + K.SKY + '"/><g class="world"><g class="dyn"></g></g></g><g class="lab"></g><g class="ov"></g><g class="cap"></g><g class="key"></g>';
+      el.appendChild(svg);
+      worldG = svg.querySelector('.world'); dynG = svg.querySelector('.dyn'); labG = svg.querySelector('.lab'); capG = svg.querySelector('.cap'); keyG = svg.querySelector('.key'); ovG = svg.querySelector('.ov');
+      labG.innerHTML = STEPS.map(function (s, i) { return '<g opacity="0">' + layoutStep(i) + '</g>'; }).join('');
+      capG.innerHTML = CAP.map(function (c) { return '<g opacity="0">' + c.svg + '</g>'; }).join('');
+      keyG.innerHTML = KEYS.map(function (k) { return '<g opacity="0">' + k.svg + '</g>'; }).join('');
     }
     function at(T) {
       T = +T || 0; if (!(T > 0)) T = 0;
@@ -216,14 +208,25 @@
       draw(T, i); tNow = T;
     }
     function draw(t, i) {
-      var a = CAMS[Math.max(0, i - 1)], b = CAMS[i], u = i === 0 ? 1 : ease((t - STEPS[i].t) / 1.6);
+      var a = CAMS[Math.max(0, i - 1)], b = CAMS[i], u = i === 0 ? 1 : ease((t - STEPS[i].t) / 1.4);
       var k = lerp(a.k, b.k, u), tx = lerp(a.tx, b.tx, u), y0 = lerp(a.y0, b.y0, u);
       worldG.setAttribute('transform', 'translate(' + f2(tx) + ' ' + f2(y0) + ') scale(' + f2(k) + ')');
-      svg.querySelector('.under').setAttribute('y', f2(b.bottom));
-      dynG.innerHTML = SC.dyn(W, EQ, K, t, i, t - STEPS[i].t);
-      var la = clamp((t - STEPS[i].t - (i === 0 ? 0.3 : 1.5)) / 0.5);
-      Array.prototype.forEach.call(labG.children, function (g, j) { g.setAttribute('opacity', j === i ? f2(la) : '0'); });
-      Array.prototype.forEach.call(keyG.children, function (g, j) { g.setAttribute('opacity', j === i ? f2(Math.max(la, i === 0 ? 1 : 0)) : '0'); });
+      var lit = STEPS[i].lit || [], all = lit.indexOf('all') >= 0, fade = i === 0 ? 1 : clamp((t - STEPS[i].t) / 0.8), s = SC.context ? SC.context(W, EQ, K, t, i) : '';
+      Object.keys(SC.parts).forEach(function (id) {
+        var on = all || lit.indexOf(id) >= 0, wasOn = i > 0 && ((STEPS[i - 1].lit || []).indexOf(id) >= 0 || (STEPS[i - 1].lit || []).indexOf('all') >= 0);
+        var op = on ? lerp(wasOn ? 1 : 0.2, 1, fade) : lerp(wasOn ? 1 : 0.2, 0.2, fade);
+        if (i === 0 && !all) op = SC.zeroOpacity != null ? SC.zeroOpacity : 0.55;
+        s += '<g opacity="' + f2(op) + '">' + SC.parts[id](W, EQ, K, t, on, i) + '</g>';
+      });
+      if (SC.intro && i === 0 && !reduced) {      
+        var ip = ease((t - SC.intro.from) / (SC.intro.to - SC.intro.from)), cy = -SC.intro.cy;
+        s = '<g opacity="' + f2(1 - ip) + '" transform="translate(0 ' + f2(cy) + ') scale(1 ' + f2(1 - 0.75 * ip) + ') translate(0 ' + f2(-cy) + ')">' + SC.intro.cut(W, EQ, K, t) + '</g>' +
+            '<g opacity="' + f2(ip) + '" transform="translate(0 ' + f2(cy) + ') scale(1 ' + f2(0.25 + 0.75 * ip) + ') translate(0 ' + f2(-cy) + ')">' + s + '</g>';
+      }
+      dynG.innerHTML = s;
+      if (SC.overlay) ovG.innerHTML = SC.overlay(i, t, { narrow: narrow, VW: VW, TOP: TOP, BOT: BOT, fs: fs, txt: txt, W: W, K: K, EQ: EQ, f2: f2, reduced: reduced });
+      var la = clamp((t - STEPS[i].t - (i === 0 ? (SC.intro && !reduced ? SC.intro.to : 0.2) : 1.2)) / 0.5);
+      [labG, capG, keyG].forEach(function (G, n) { Array.prototype.forEach.call(G.children, function (g, j) { g.setAttribute('opacity', j === i ? f2(n === 0 ? la : 1) : '0'); }); });
     }
     function loop(ts) { if (!playing) return; var t = (ts - t0) / 1000; if (t >= DUR) { at(DUR); playing = false; return; } at(t); raf = requestAnimationFrame(loop); }
     return {
@@ -241,59 +244,68 @@
 
 
 
-var ROW = []; for (var x = 1.5, n = 0; x < 21.5; n++) { if (n % 4 === 3) { ROW.push(['c', x]); x += 0.32; } else { ROW.push(['r', x]); x += 0.62; } }
-var CH = [6.0, 13.5];
-function chiller(W, K, u, comp) {
-  var s = W.B(u, 5.35, 5.0, 2.3, '#C9CED6') + W.B(u, 7.65, 5.0, 0.12, K.GREY2);
-  for (var k = 0; k < 3; k++) s += W.B(u + 0.4 + k * 1.55, 7.77, 1.2, 0.35, K.GREY) ;                  
-  s += W.B(u + 0.1, 5.6, 0.25, 1.9, '#8DA9C4') + W.B(u + 4.65, 5.6, 0.25, 1.9, '#8DA9C4');                  
-  s += W.B(u + 1.6, 5.45, 1.8, 0.9, comp ? K.ORANGE : K.GREY3) + W.B(u + 1.9, 5.65, 1.2, 0.5, comp ? '#F5A462' : '#D5D8DD');   
-  return s;
-}
+var ROW = []; for (var x = 1.0, n = 0; x < 15.2; n++) { if (n % 4 === 3) { ROW.push(['c', x]); x += 0.32; } else { ROW.push(['r', x]); x += 0.62; } }
+var COOL = ROW.filter(function (r) { return r[0] === 'c'; }).map(function (r) { return r[1]; });
+var U0 = 5.5, CHW = 5.0, RH = 5.35;                          
+var UP = U0 + 3.9, DN = U0 + 1.1;                            
 return {
-  toprows: 3, dur: 36, hmin: -0.6, hmax: 10.5,
-  aria: 'A section through a data hall with air-cooled chillers on the roof: chilled water in blue pipes runs down to the in-row coolers between the racks, warm water in red pipes runs back up, and the chillers throw the heat away to the outside air as red rising air. For most hours of the year the outside air alone is cold enough to cool the water; on the other hours the compressors run.',
-  key: ['chilled', 'warm', 'cold', 'hot'],
-  base: function (W, EQ, K) {
-    var s = W.B(-6, -6, 36, 6, K.EARTH) + W.B(-6, -0.2, 36, 0.2, '#D8D2C2');
-    s += W.B(0, 0, 23, 5, '#F4F6FA') + W.B(-0.3, -0.4, 23.6, 0.4, K.CUT) + W.B(-0.3, 5, 23.6, 0.35, K.CUT) + W.B(-0.3, 0, 0.3, 5, K.CUT) + W.B(23, 0, 0.3, 5, K.CUT);
-    ROW.forEach(function (r) { s += r[0] === 'r' ? EQ.rack(r[1], 0) : EQ.cooler(r[1], 0); });
-    s += W.fig(22.0, 0, 0);
-    return s;
+  dur: 48, hmin: -1.2, hmax: 11.0, area: 500,
+  aria: 'A cut through a data hall with a chiller on the roof. Warm water from the coolers in the hall is pumped up to the chiller in red pipes. The chiller\'s fans blow outside air across it and carry the heat away into the air. On cold days the outside air does all the work; on warmer days a compressor in the chiller switches on. Cold water flows back down to the coolers in blue pipes.',
+  key: ['warm', 'chilled', 'cold', 'hot'],
+  context: function (W, EQ, K) {
+    var s = W.B(-6, -6, 32, 6, K.EARTH) + W.B(-6, -0.2, 32, 0.2, '#D8D2C2');
+    s += W.B(0, 0, 16.2, 5, '#F4F6FA') + W.B(-0.3, -0.4, 16.8, 0.4, K.CUT) + W.B(-0.3, 5, 16.8, 0.35, K.CUT) + W.B(-0.3, 0, 0.3, 5, K.CUT) + W.B(16.2, 0, 0.3, 5, K.CUT);
+    ROW.forEach(function (r) { if (r[0] === 'r') s += EQ.rack(r[1], 0); });
+    return s + W.fig(15.4, 0, 0);
   },
-  dyn: function (W, EQ, K, t, i) {
-    var s = '', winter = (i === 3), summer = (i === 4 || i === 5);
-    CH.forEach(function (u) { s += chiller(W, K, u, !winter && i >= 1); });
-    
-    s += W.pipe([[1.6, 3.6], [21.6, 3.6]], K.CHILLED, t, i >= 1) + W.pipe([[8.0, 5.35], [8.0, 3.6]], K.CHILLED, t, i >= 1);
-    s += W.pipe([[1.6, 4.2], [21.6, 4.2]], K.WARM, t, i >= 1) + W.pipe([[9.0, 5.35], [9.0, 4.2]], K.WARM, t, i >= 1);
-    s += W.pipe([[15.5, 5.35], [15.5, 3.6]], K.CHILLED, t, i >= 1) + W.pipe([[16.5, 5.35], [16.5, 4.2]], K.WARM, t, i >= 1);
-    ROW.forEach(function (r) { if (r[0] === 'c') s += W.pipe([[r[1] + 0.1, 3.6], [r[1] + 0.1, 2.2]], K.CHILLED, t, i >= 1) + W.pipe([[r[1] + 0.22, 4.2], [r[1] + 0.22, 2.2]], K.WARM, t, i >= 1); });
-    if (i >= 2) CH.forEach(function (u) { for (var k = 0; k < 3; k++) { var x = u + 1.0 + k * 1.55; s += W.air([[x, 8.15], [x, 10.2]], K.HOT, t); } });
-    if (winter) CH.forEach(function (u) { [6.0, 6.6, 7.2].forEach(function (y) { s += W.air([[u - 1.6, y], [u + 0.1, y]], K.COLD, t) + W.air([[u + 6.6, y], [u + 4.9, y]], K.COLD, t); }); });
-    return s;
+  parts: {
+    coolers: function (W, EQ, K) { var s = ''; COOL.forEach(function (u) { s += EQ.cooler(u, 0); }); return s; },
+    warm: function (W, EQ, K, t) {
+      var s = W.pipe([[COOL[0] + 0.22, 4.2], [UP, 4.2]], K.WARM, t) + W.pipe([[UP, 4.2], [UP, RH + 0.3]], K.WARM, t);
+      COOL.forEach(function (u) { s += W.pipe([[u + 0.22, 2.2], [u + 0.22, 4.2]], K.WARM, t); });
+      return s; },
+    cold: function (W, EQ, K, t) {
+      var s = W.pipe([[DN, RH + 0.3], [DN, 3.6]], K.CHILLED, t) + W.pipe([[COOL[0] + 0.08, 3.6], [COOL[COOL.length - 1] + 0.08, 3.6]], K.CHILLED, t);
+      COOL.forEach(function (u) { s += W.pipe([[u + 0.08, 3.6], [u + 0.08, 2.2]], K.CHILLED, t); });
+      return s; },
+    chiller: function (W, EQ, K, t, on, i) {
+      var s = W.B(U0, RH, CHW, 2.3, '#C9CED6') + W.B(U0, RH + 2.3, CHW, 0.12, K.GREY2);
+      for (var k = 0; k < 3; k++) s += W.B(U0 + 0.4 + k * 1.55, RH + 2.42, 1.2, 0.35, K.GREY);              
+      s += W.B(U0 + 0.1, RH + 0.25, 0.25, 1.9, '#8DA9C4') + W.B(U0 + CHW - 0.35, RH + 0.25, 0.25, 1.9, '#8DA9C4');   
+      for (var y = RH + 0.35; y < RH + 2.1; y += 0.2) s += W.B(U0 + 0.1, y, 0.25, 0.05, '#6F8BA8') + W.B(U0 + CHW - 0.35, y, 0.25, 0.05, '#6F8BA8');
+      var run = (i === 5);
+      return s + W.B(U0 + 1.6, RH + 0.1, 1.8, 0.9, run ? K.ORANGE : K.GREY3) + W.B(U0 + 1.9, RH + 0.3, 1.2, 0.5, run ? K.PMID : '#D5D8DD');
+    },
+    fanair: function (W, EQ, K, t) { var s = '';
+      for (var k = 0; k < 3; k++) { var x = U0 + 1.0 + k * 1.55; s += W.ribbon([[x, RH + 2.8], [x, 10.4]], K.HOT, t, { w: 0.42 }); }
+      return s; },
+    outside: function (W, EQ, K, t) { var s = '';
+      [6.6, 7.3].forEach(function (y) {
+        s += W.ribbon([[U0 - 2.6, y], [U0 + 0.05, y]], K.COLD, t, { w: 0.36 }) + W.ribbon([[U0 + CHW + 2.6, y], [U0 + CHW - 0.05, y]], K.COLD, t, { w: 0.36 }); });
+      return s; }
   },
   steps: [
-    { key: ["chilled", "warm"], t: 0, cam: [-2, 25], caption: 'The data hall below, with in-row coolers between the racks. On the roof, two air-cooled chillers.' },
-    { key: ["chilled", "warm"], t: 6, cam: [-2, 25], caption: 'The chillers send chilled water down to the coolers. It comes back warm, carrying the heat from the servers.' },
-    { key: ["chilled", "warm", "hot"], t: 12, cam: [4, 21], caption: 'Fans on top of the chillers throw that heat away into the outside air. None of it is used.' },
-    { key: ["chilled", "warm", "cold", "hot"], t: 18, cam: [4, 21], caption: 'For most hours of the year the outside air alone is cold enough to do the cooling, with the servers taking in air at 18 °C: about 7,100 hours a year in Vancouver and 7,600 in Edmonton.' },
-    { key: ["chilled", "warm", "hot"], t: 24, cam: [4, 21], caption: 'On the other hours, about 1,650 a year in Vancouver and 1,150 in Edmonton, the compressors run to make the water cold enough.' },
-    { key: ["chilled", "warm", "hot"], t: 30, cam: [-2, 25], caption: 'The whole loop: chilled water down, warm water up, heat out to the air.' }
+    { t: 0, cam: [-3, 19], lit: [], key: [], caption: 'The data hall below, the roof above, the outside air all around.' },
+    { t: 6, cam: [-0.6, 16.8, -1.0, 5.8], lit: ['coolers'], key: [], caption: 'The coolers in the hall have taken the heat out of the air. Now that heat is in water.' },
+    { t: 12, cam: [-0.6, 16.8, -0.6, 8.2], lit: ['warm'], key: ['warm'], caption: 'The warm water is pumped up to the roof, at about 18 °C.' },
+    { t: 18, cam: [1.4, 14.6, 4.4, 11.0], lit: ['chiller', 'fanair'], key: ['hot'], caption: 'On the roof sits a big machine called a chiller. Its fans blow outside air across the warm water and carry the heat away.' },
+    { t: 24, cam: [1.4, 14.6, 4.4, 11.0], lit: ['outside', 'fanair', 'chiller'], key: ['cold', 'hot'], caption: 'Most of the year, Vancouver and Edmonton are cool enough that the outside air does all the work: about 7,100 hours a year in Vancouver, 7,600 in Edmonton.' },
+    { t: 30, cam: [1.4, 14.6, 4.4, 11.0], lit: ['chiller', 'fanair'], key: ['hot'], caption: "On warmer days the chiller switches on a compressor, like a fridge's, to make the water cold enough: about 1,650 hours a year in Vancouver, 1,150 in Edmonton." },
+    { t: 36, cam: [-0.6, 16.8, -0.6, 8.2], lit: ['cold'], key: ['chilled'], caption: 'The cold water flows back down to the coolers, ready to pick up more heat.' },
+    { t: 42, cam: [-3, 19], lit: ['all'], key: ['warm', 'chilled', 'cold', 'hot'], caption: 'Here the heat is just thrown away into the air. The next piece shows how it can be used instead.' }
   ],
   labels: [
-    { name: 'Air-cooled chillers (roof)', at: [8.5, 8.12], side: 't', steps: [0, 1, 5] },
-    { name: 'In-row coolers between the racks', at: [3.86, 0], side: 'b', steps: [0, 1, 5] },
-    { name: 'Air-cooled chiller', at: [16.0, 5.35], side: 'b', steps: [2, 3] },
-    { name: 'Server racks', at: [7.0, 0], side: 'b', steps: [0] },
-    { name: 'Chilled water to the coolers: at least 13 °C', at: [12, 3.6], side: 'b', steps: [1, 5] },
-    { name: 'Warm water back to the chillers: about 18 °C', at: [19, 4.2], side: 't', steps: [1, 5] },
-    { name: 'Fans', at: [7.6, 8.12], side: 'b', steps: [2] },
-    { name: 'Heat thrown away to the outside air', at: [16.5, 10.0], side: 't', steps: [2, 5] },
-    { name: 'Compressor: off', at: [8.5, 5.45], side: 'b', steps: [3] },
-    { name: 'Cold outside air does the cooling', at: [4.6, 7.2], side: 't', steps: [3] },
-    { name: 'Compressor: running', at: [8.5, 5.45], side: 'b', steps: [4] },
-    { name: 'Chiller rated about 1,490 kW at 35 °C outside (maker figure)', at: [16.0, 7.77], side: 't', steps: [4] }
+    { name: 'Chiller on the roof', nname: 'Chiller', at: [U0 + CHW, RH + 1.2], side: 'r', len: 1.2, steps: [0] },
+    { name: 'Data hall', at: [16.5, 2.5], side: 'r', len: 1.0, steps: [0] },
+    { name: 'Coolers between the racks', nname: 'Coolers', at: [8.0, -0.75], side: 'on', anchor: 'middle', steps: [1] },
+    { name: 'Warm water up, about 18 °C', nname: 'Warm water up', at: [UP, 4.8], side: 'r', len: 1.6, steps: [2], tcol: '#D64534' },
+    { name: 'Chiller', at: [U0, RH + 1.6], side: 'l', len: 1.2, steps: [3] },
+    { name: 'Fans', at: [U0 + 0.4, RH + 2.6], side: 'l', len: 1.6, steps: [3] },
+    { name: 'Heat carried away', nname: 'Heat out', at: [U0 + 4.36, 9.6], side: 'r', len: 1.0, steps: [3, 7] },
+    { name: 'Cold outside air', nname: 'Outside air', at: [U0 + CHW + 2.6, 7.3], side: 'r', len: 0.8, steps: [4] },
+    { name: 'Compressor: off', nname: 'Compressor off', at: [U0 + 1.6, RH + 0.4], side: 'l', len: 2.6, steps: [4] },
+    { name: 'Compressor: running', nname: 'Compressor on', at: [U0 + 1.6, RH + 0.4], side: 'l', len: 2.6, steps: [5] },
+    { name: 'Cold water down', at: [DN, 4.8], side: 'l', len: 1.6, steps: [6], tcol: '#2F7FD1' }
   ]
 };
 

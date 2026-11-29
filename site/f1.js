@@ -173,7 +173,8 @@ function draw(){ const W=document.getElementById('f1v'); if(!W||!V.t) return;
   if(spec&&V.ready){ const tok=V.tok=(V.tok||0)+1, dr=W.querySelector('.f1v-draw'), pb=W.querySelector('.f1c-body'), se=W.querySelector('.f1v-src');
     new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0))).then(async()=>{ if(tok!==V.tok) return; const x=BD.f1cards.ctx(V.city);      
        
-      if(window.BD_PUBLIC&&V.city==='edm'){ const need={municipal:['Yards by edge','Noise limits around the lot'],engineering:['Your parcel','What fits','Backup power','Noise','Heat offered','Who could take it','Water','What fits here','Cooling and water','When the power fails','Noise next door','Heat for the neighbours']}, ip=V.t.cards.findIndex(k=>k.t==='Pick a typology');
+      if(window.BD_PUBLIC&&V.city==='edm'){ const need=EDM_NEED, ip=V.t.cards.findIndex(k=>k.t==='Pick a typology');
+        if((need[V.t.id]||[]).includes(c.t)&&BD.f1edm&&BD.f1edm.publicCard){ const pc=await BD.f1edm.publicCard(c.t,x); if(pc) return pc; }    
         if((need[V.t.id]||[]).includes(c.t)||(V.t.id==='architecture'&&ip>=0&&V.i>=ip&&c.t!=='Report')) return {lead:'Edmonton lot outlines aren’t published as open data (the City stopped in Nov 2021); shown in the full version.',
           draw:V.t.id==='architecture'?(window.BD_PUBLIC?'<p class="f1v-empty">Edmonton test fits: in the full version.</p>':'<p class="f1v-empty">The seven Edmonton test fits are shown as images, with their checked figures, on <a href="edm-test-fits.html">Edmonton test fits</a>.</p>')    :'<p class="f1v-empty">This card draws on the lot outline, which isn’t open data for Edmonton: shown in the full version.</p>', hero:[], rows:[], src:['City of Edmonton Open Data notice: “As of November 1st, 2021, the City will no longer provide datasets with land parcel boundary polygon geometry” (data.edmonton.ca, stt5-pzaa). See Sources and licences.'], noZoneFlag:true}; }
       if(await needsLayout(V)) return await noLayoutCard(V.city);    
@@ -183,7 +184,7 @@ function draw(){ const W=document.getElementById('f1v'); if(!W||!V.t) return;
         if(nf&&V.t.cards[V.i].t==='Who approves it') nf=null;    
         if(nf) return nf;
         let lbE=null; try{ lbE=BD.f1best?await BD.f1best.forLot(x):null; }catch(e){} const es=!(lbE&&lbE.source!=='rough')&&BD.f1archEstimate&&await BD.f1archEstimate(x); if(es){     const r=await spec.build(x); if(r){ r.hero=(r.hero||[]).map(h=>Object.assign({},h,{v:h.u&&/MW/.test(h.u)&&/^[\d.]+$/.test(String(h.v))?(+h.v).toFixed(1):h.v,l:(h.l||'')+(es.basis&&es.basis.k==='borrowed'?' (borrowed, not checked here)':' (first pass, not checked)')}));     r.estimate=es; } return r; } }    
-      const r0=await spec.build(x); if(r0&&window.BD_PUBLIC&&V.city==='van'&&['Heat receivers nearby','Who could take it'].includes(c.t)) r0.lead=(r0.lead||'')+' The full version also counts commercial and apartment buildings from a licensed assessment list.'; return r0; }).then(res=>{ if(tok!==V.tok||!res) return; BD.f1cardIndex=V.i; BD.f1cards.render(res,dr,pb,se,V.t.id); if(V.t.id==='engineering'&&c.t==='Cooling and water'&&BD.f1best&&BD.f1best.basisBlock){ const tk=tok; BD.f1best.basisBlock(BD.f1cards.ctx(V.city)).then(h=>{ if(h&&dr.isConnected&&tk===V.tok&&!dr.querySelector('.f1-basis')) dr.insertAdjacentHTML('afterbegin',h); }).catch(()=>{}); }     svgLabels(dr,c.t); svgMin(dr); trustTags(pb,c.t,V.t.tab,res); if(V.t.id==='architecture'&&/^(Rooms|Separations|Exits|Plant and site)$/.test(c.t)) planViews(dr);    
+      const r0=await spec.build(x); if(r0&&window.BD_PUBLIC&&V.city==='edm'&&/No lot loaded/.test(r0.draw||'')&&BD.f1edm&&BD.f1edm.publicCard){ const pc=await BD.f1edm.publicCard(c.t,x); if(pc) return pc; }     if(r0&&window.BD_PUBLIC&&V.city==='van'&&['Heat receivers nearby','Who could take it'].includes(c.t)) r0.lead=(r0.lead||'')+' The full version also counts commercial and apartment buildings from a licensed assessment list.'; return r0; }).then(res=>{ if(tok!==V.tok||!res) return; BD.f1cardIndex=V.i; BD.f1cards.render(res,dr,pb,se,V.t.id); if(V.t.id==='engineering'&&c.t==='Cooling and water'&&BD.f1best&&BD.f1best.basisBlock){ const tk=tok; BD.f1best.basisBlock(BD.f1cards.ctx(V.city)).then(h=>{ if(h&&dr.isConnected&&tk===V.tok&&!dr.querySelector('.f1-basis')) dr.insertAdjacentHTML('afterbegin',h); }).catch(()=>{}); }     svgLabels(dr,c.t); svgMin(dr); trustTags(pb,c.t,V.t.tab,res); if(V.t.id==='architecture'&&/^(Rooms|Separations|Exits|Plant and site)$/.test(c.t)) planViews(dr);    
       if(V.t.id==='architecture'&&V.i>V.t.cards.findIndex(k=>k.t==='Pick a typology')&&c.t!=='Report') needsLayout(V).then(no=>{ if(!no) variantBadge(pb,V.city); });         W.dataset.built=c.t; })
       .catch(e=>{ if(tok!==V.tok) return; dr.innerHTML=`<p class="f1v-empty">This card isn’t available for this lot yet: some of the figures it needs are missing. The other cards still apply.</p>`; console.error('f1 card',c.t,e); }); } }
 
@@ -202,7 +203,9 @@ async function noLayoutCard(city){ const PD=await predrawn(city), ids=Object.key
 async function needsLayout(V){ if(V.t.id!=='architecture') return false; const ip=V.t.cards.findIndex(k=>k.t==='Pick a typology'); if(ip<0||V.i<=ip) return false;
   const PD=await predrawn(V.city), s=BD.S.sel, own=s&&PD[String(s.id)], typ=(BD.arch&&BD.arch.typology)||'emergency_hub'; return !(own&&(own.typologies||[]).includes(typ)); }
  
-async function tileOf(city,id,addr){ try{ const r=await BD.addrHits(city,addr||'',{all:true}); const h=(r.hits||[]).find(q=>String(q[2])===String(id)); if(h) return h[1]; }catch(e){}
+const EDM_NEED={municipal:['Yards by edge','Noise limits around the lot'],engineering:['Your parcel','What fits','Backup power','Noise','Heat offered','Who could take it','Water','What fits here','Cooling and water','When the power fails','Noise next door','Heat for the neighbours']};    
+let LADDR=null;
+async function tileOf(city,id,addr){ if(!addr&&city==='edm'){ try{ if(!LADDR) LADDR=await BD.getJSON('f1/lotaddr_edm.json'); addr=(LADDR&&LADDR.addr&&LADDR.addr[String(id)])||''; }catch(e){ LADDR={addr:{}}; } }     try{ const r=await BD.addrHits(city,addr||'',{all:true}); const h=(r.hits||[]).find(q=>String(q[2])===String(id)); if(h) return h[1]; }catch(e){}
   try{ const m=await BD.getJSON(`tiles/${city}/meta.json`); if(BD.S&&BD.S.meta&&!BD.S.meta[city]) BD.S.meta[city]=m;    
     const has=T=>T&&(T.par||[]).some(q=>String(q.id)===String(id)||(q.ids||[]).map(String).includes(String(id)));
     if(city==='edm'&&BD.f1edm&&BD.f1edm.outlines&&m.T){ try{ const O=await BD.f1edm.outlines(), F=O&&O.lots&&O.lots[String(id)]&&O.lots[String(id)].F;    
@@ -310,6 +313,7 @@ function boot(){ if(!BD||!BD.S||!BD.select) return setTimeout(boot,200); let ski
   if(skip||/[?&]old\b/.test(location.search)||BD.S.sel) return; landing(); }
  
 async function openLot(tpl,city,id,addr){ const tile=(LOTS[city]&&LOTS[city].id===String(id)?LOTS[city].tile:null)||await tileOf(city,id,addr); if(!tile) return false;     viewer(tpl,{noLoad:true}); V.own={city,tile,id:String(id),label:addr||id}; V.city=city; V.pick=false; draw(); await loadLot(city); return true; }
-BD.f1={landing,viewer,openLot,TPL,redraw:()=>draw(),cur:()=>(document.getElementById('f1v')&&V.t)?V.t.id:null};    
+const EDM_OUT=(tpl,t)=>!!(window.BD_PUBLIC&&(EDM_NEED[tpl]||[]).includes(t));    
+BD.f1={landing,viewer,openLot,TPL,edmOutline:EDM_OUT,redraw:()=>draw(),cur:()=>(document.getElementById('f1v')&&V.t)?V.t.id:null};    
 boot();
 })();

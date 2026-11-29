@@ -182,7 +182,7 @@
   
   
   
-  const TIGHT = { m: 0.5, rel: 0.05, label: 'tight: check in design', basis: 'within 0.5 m (or 5 %) of the limit: tight, check in design, not a fail (project decision, 9 Nov 2026, CODE_LEVEL_RULE_2026-11-09.md)' };
+  const TIGHT = { m: 0.5, rel: 0.05, label: 'tight: check in design', basis: 'within 0.5 m (or 5 %) of the limit: tight, check in design, not a fail (project decision, 9 Nov 2026, project notes)' };
   function judge(v, lim, dir, unit) {   
     if (v == null || lim == null || !Number.isFinite(v)) return 'fail';
     const margin = dir === 'max' ? lim - v : v - lim, tol = unit === 'm' ? TIGHT.m : TIGHT.rel * Math.abs(lim);
@@ -351,7 +351,7 @@
   
   
   
-  const SPEC = 'room_minimums_rule_2026-11-08.md, Minimum widths';
+  const SPEC = 'Minimum widths';
   const WRULES = [
     { rx: /^unassigned/, none: true },
     { rx: /loading space/, sev: 'fail', min: G => (G.city === 'edm' ? 3.3 : 3.4),

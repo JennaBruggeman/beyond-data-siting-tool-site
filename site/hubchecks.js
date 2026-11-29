@@ -1957,7 +1957,7 @@ P['VG'] = (function (module) {
 'use strict';
 function vgNeed(load, partial) { return load <= 200 ? 0 : 1 + (partial ? Math.ceil((load - 200) / 100) : Math.floor((load - 200) / 100)); }
 function vgRow(G, cfg, opt = {}) {
-  const src = 'VBBL 2025 3.7.2.9, read 16 Nov (checks/sources/SOURCES_vbbl_confirm_2026-11-16.md)';
+  const src = 'VBBL 2025 3.7.2.9, read 16 Nov (project notes)';
   if ((cfg && cfg.city) !== 'van') return { id: 'VG', title: 'Gender-neutral washrooms (Vancouver)', status: 'n/a', text: 'Edmonton: NBC 2023 (AE) has no such article', src };
   const load = opt.load != null ? opt.load : (G.m && G.m.load_hub);
   if (load == null) return { id: 'VG', title: 'Gender-neutral washrooms (Vancouver)', status: '?', text: 'public occupant load not available', src };
@@ -2229,8 +2229,8 @@ function nearestOnPoly(p, P) {
 }
 
 const SRC = {
-  AE: 'NBC 2023 (AE) 3.2.5.4-3.2.5.6, 3.2.5.15 (read 16 Nov, main pass 9: SOURCES_nbcae_pass9); Edmonton Fire Rescue Services Fire Access Plan (Dec 2021) adds no dimensions (SOURCES_edm_fire_access_2026-11-16); hydrants: City of Edmonton open data (EPCOR), 16 Nov 2026',
-  VBBL: 'VBBL 2025 3.2.5.4-3.2.5.6, 3.2.5.15 (read 16 Nov by the hub: SOURCES_vbbl_confirm_2026-11-16, 3.2.5 section)'
+  AE: 'NBC 2023 (AE) 3.2.5.4-3.2.5.6, 3.2.5.15 (read 16 Nov, main pass 9: SOURCES_nbcae_pass9); Edmonton Fire Rescue Services Fire Access Plan (Dec 2021) adds no dimensions (project notes); hydrants: City of Edmonton open data (EPCOR), 16 Nov 2026',
+  VBBL: 'VBBL 2025 3.2.5.4-3.2.5.6, 3.2.5.15 (read 16 Nov by the hub: project notes, 3.2.5 section)'
 };
 
 function fireAccessRow(G, opts) {
@@ -3300,7 +3300,7 @@ P['PG'] = (function (module) {
       if (city === 'edm') { const any = uni || ch.some(x => (fx(x, 'showerBF') || 0) > 0); status = any ? 'pass' : 'fail'; text = any ? (uni ? 'universal dressing and shower room drawn (one accessible shower in the building)' : 'accessible shower in a change room') : 'no accessible shower'; }
       else { const miss = ch.filter(x => !((fx(x, 'showerBF') || 0) > 0)); status = !ch.length ? '?' : miss.length ? (miss.some(x => fx(x, 'showerBF') === 0) ? 'fail' : '?') : 'pass';
         text = !ch.length ? 'no change rooms drawn' : miss.length ? `${miss.map(x => x.id).join(', ')}: accessible shower not written (fx.showerBF)` : `each change room carries an accessible shower (${ch.map(x => x.id).join(', ')})`; }
-      out.push({ id: 'PG-shower-bf', title: 'Accessible shower', status, text, src: city === 'edm' ? 'NBC(AE) 3.8.2.8.(12)' : 'VBBL 2025 3.8.2.8.(12) (one in each group of showers; checks/VBBL_vs_AE_pool_2026-11-17.md)' }); }
+      out.push({ id: 'PG-shower-bf', title: 'Accessible shower', status, text, src: city === 'edm' ? 'NBC(AE) 3.8.2.8.(12)' : 'VBBL 2025 3.8.2.8.(12) (one in each group of showers)' }); }
      
     { const L = opt.load, has = S1.some(x => x.id === 'changing_places' || /changing places|change space/.test(nm(x)) || (fx(x, 'changeSpace') || 0) > 0);
       out.push({ id: 'PG-change-space', title: 'Accessible change space (assembly load over 500)', status: L == null ? '?' : L <= 500 ? 'n/a' : has ? 'pass' : 'fail',
@@ -3425,7 +3425,7 @@ function row(o) {
   const status = fits && mwOk ? 'pass' : 'fail';
   const why = !fits ? `buildable ${f1(W)} x ${f1(D)} m: the learner hall needs 15.6 m (hall 10.6 + corridor 2.0 + stair 3.0) on the short side` : !mwOk ? `data centre left ${o.mwLeft} MW, under the ${floor} MW floor: doesn't fit` : `learner pool 13 x 7 m = 91 m² water, hall 16.6 x 10.6 m = 176 m², "smaller program"; ${bathers} bathers`;
   return { id: 'P2', title: 'Learner pool fallback (ladder step 8)', status, text: why, detail: { bathers, narrow, mwOk },
-    src: 'community_pool.md rule 15 (project decision, 9 Nov); mwFloor 0.3 (typ_community_pool_CODE_2026-11-15.json); Sport England DGN pp. 44-45 (benchmark); project decision, 13 Nov: step not built in the engine' };
+    src: 'community_pool.md rule 15 (project decision, 9 Nov); mwFloor 0.3; Sport England DGN pp. 44-45 (benchmark); project decision, 13 Nov: step not built in the engine' };
 }
 const api = { row, toHubRow: r => [r.status, r.title, r.src, r.text], version: 'P2 patch 17 Nov' };
 if (typeof module === 'object' && module.exports) module.exports = api; else (root.BD = root.BD || {}).P2 = api;
@@ -3445,7 +3445,7 @@ function fill(o) {
   if (total >= PKG.minNoLaundry) {
     const laundry = lg >= PKG.laundryMin && total >= PKG.min, a = Math.min(PKG.max, left);
     rows.push({ id: 'P3.pkg', title: 'Treatment package (rooms, linen, laundry)', status: laundry ? 'pass' : 'tight', detail: { area: a, laundry },
-      src: ' 15 Nov l, m (project decision, 15 Nov 18:25); SOURCES_spa_rooms_2026-11-15.md (trade and maker sources, trust 30-50); laundry wet, ground only, never under the hall (rule 8)',
+      src: ' 15 Nov l, m (project decision, 15 Nov 18:25); project notes (trade and maker sources, trust 30-50); laundry wet, ground only, never under the hall (rule 8)',
       text: `package ${f1(a)} m² (minimum ${laundry ? PKG.min : PKG.minNoLaundry}, maximum ${PKG.max}); ${laundry ? 'laundry drawn at grade' : 'laundry skipped: the only spare floor is under the hall or too small (flagged)'}` });
     left -= a; lg = Math.max(0, lg - a);
   } else rows.push({ id: 'P3.pkg', title: 'Treatment package', status: 'flag', detail: { area: 0 }, src: 'spec P3', text: `spare floor ${f1(total)} m² is under the package minimum ${PKG.minNoLaundry} m²: package not drawn` });
@@ -3628,7 +3628,7 @@ P['USE-PATH'] = (function (module) {
  
 (function (root) {
 'use strict';
-const SRC = 'checks/sources/USE_TABLE_2026-11-17.md (Van I-2 Mar 2025, I-3 Jun 2026, I-1C Mar 2023; Edmonton Bylaw 20001 BE); project decision, 17 Nov 16:54-16:55 (never hard)';
+const SRC = '(Van I-2 Mar 2025, I-3 Jun 2026, I-1C Mar 2023; Edmonton Bylaw 20001 BE); project decision, 17 Nov 16:54-16:55 (never hard)';
  
 const RANK = { O: 0, C: 1, V: 1, R: 2, '?': 3 }, WORD = { O: 'permitted', C: 'conditional (City approval)', V: 'conditional (City approval)', R: 'needs a rezoning', '?': 'not read' };
  
@@ -4464,7 +4464,7 @@ P['F5'] = (function (module) {
 'use strict';
 function lineD(p, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; return Math.abs((p[0] - a[0]) * dy - (p[1] - a[1]) * dx) / L; }
 function f5StepBackRow(G, cfg, opt = {}) {
-  const src = 'Vancouver I-3 District Schedule (June 2026) 3.1.2.3, 3.1.2.5, 3.1.2.15; checks/sources/van_I-3_district_schedule_2026-06.pdf';
+  const src = 'Vancouver I-3 District Schedule (June 2026) 3.1.2.3, 3.1.2.5, 3.1.2.15';
   const zone = opt.zone || (cfg && cfg.zone) || '';
   if (!/I-3/.test(zone)) return { id: 'F5', title: 'I-3 step-backs above 18.3 m', status: 'n/a', text: `zone ${zone || 'not I-3'}: no I-3 step-back`, src };
   const P = G.LOTPOLY, fronts = (G.STREET_EDGES || []).map(([a, b]) => [a, b]); if (!P) return { id: 'F5', title: 'I-3 step-backs above 18.3 m', status: '?', text: 'lot outline not in the plan', src };

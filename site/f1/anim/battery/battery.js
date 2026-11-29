@@ -49,6 +49,32 @@
       return W.P([[u + c * sz, h + s * sz], [u - c * sz * 0.6 - s * sz * 0.55, h - s * sz * 0.6 + c * sz * 0.55], [u - c * sz * 0.6 + s * sz * 0.55, h - s * sz * 0.6 - c * sz * 0.55]], col);
     },
     
+    ribbon: function (pts, col, t, o) {
+      o = o || {}; var w = o.w || 0.34, r = o.r != null ? o.r : 0.45, op = o.op != null ? o.op : 1, P = pts.map(function (p) { return [p[0], p[1]]; });
+      var n = P.length, a = P[n - 2], b = P[n - 1], dx = b[0] - a[0], dy = b[1] - a[1], L0 = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / L0, uy = dy / L0;
+      var al = o.noArrow ? 0 : w * 1.0, tip = [b[0], b[1]]; P[n - 1] = [b[0] - ux * al * 0.7, b[1] - uy * al * 0.7];
+      var d = 'M' + f2(P[0][0]) + ' ' + f2(-P[0][1]);
+      for (var i = 1; i < n - 1; i++) {
+        var p0 = P[i - 1], p1 = P[i], p2 = P[i + 1], l1 = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), l2 = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]), rr = Math.min(r, l1 / 2, l2 / 2);
+        var q1 = [p1[0] - (p1[0] - p0[0]) / l1 * rr, p1[1] - (p1[1] - p0[1]) / l1 * rr], q2 = [p1[0] + (p2[0] - p1[0]) / l2 * rr, p1[1] + (p2[1] - p1[1]) / l2 * rr];
+        d += ' L' + f2(q1[0]) + ' ' + f2(-q1[1]) + ' Q' + f2(p1[0]) + ' ' + f2(-p1[1]) + ' ' + f2(q2[0]) + ' ' + f2(-q2[1]);
+      }
+      d += ' L' + f2(P[n - 1][0]) + ' ' + f2(-P[n - 1][1]);
+      var s = '<g opacity="' + f2(op) + '"><path d="' + d + '" stroke="' + col + '" stroke-opacity="' + f2(o.bo || 0.32) + '" stroke-width="' + f2(w) + '" fill="none" stroke-linejoin="round" stroke-linecap="butt"/>';
+      s += '<path d="' + d + '" stroke="' + col + '" stroke-opacity="0.35" stroke-width="' + f2(w * 0.38) + '" fill="none" stroke-linejoin="round"/>';
+      
+      var segs = [], tot = 0; for (var k = 1; k < n; k++) { var sl = Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]); segs.push(sl); tot += sl; }
+      var gap = o.gap || 0.7, off = ((t || 0) * (o.speed || 0.45)) % gap;
+      for (var q = off; q < tot - 0.05; q += gap) {
+        var acc = 0, j = 0; while (j < segs.length - 1 && acc + segs[j] < q) { acc += segs[j]; j++; }
+        var fr = (q - acc) / segs[j], px = lerp(P[j][0], P[j + 1][0], fr), py = lerp(P[j][1], P[j + 1][1], fr), fade = Math.min(1, q / 0.4, (tot - q) / 0.4);
+        s += '<circle cx="' + f2(px) + '" cy="' + f2(-py) + '" r="' + f2(w * 0.13) + '" fill="#FFFFFF" fill-opacity="' + f2(0.85 * fade) + '"/>';
+      }
+      if (al) { var bx = tip[0] - ux * al, by = tip[1] - uy * al, nx = -uy, ny = ux, hw = w * 0.78;
+        s += '<polygon points="' + f2(tip[0]) + ',' + f2(-tip[1]) + ' ' + f2(bx + nx * hw) + ',' + f2(-(by + ny * hw)) + ' ' + f2(bx - nx * hw) + ',' + f2(-(by - ny * hw)) + '" fill="' + col + '" fill-opacity="0.8"/>'; }
+      return s + '</g>';
+    },
+    
     fig: function (u, h, w, pose) {
       var y = -h, x = u, R = W.R, s = '', lg = 0.12 * Math.sin(w || 0);
       if (pose === 'reach') {
@@ -110,103 +136,69 @@
   };
 
   function make(SC) {
+    
+    
     var STEPS = SC.steps, DUR = SC.dur || STEPS.length * 6;
-    var el, svg, worldG, dynG, labG, keyG, raf = 0, t0 = 0, playing = false, tNow = 0, reduced = false, stepNow = -1, onStepCb = null,
-        narrow = false, VW = 1200, VH = 675, fs = 15, CAMS = [], LAB = [], HMIN = SC.hmin, HMAX = SC.hmax;
-    function camFor(i) {               
-      
-      
-      var kw = Infinity; for (var jj = 0; jj < STEPS.length; jj++) { var cc = STEPS[jj].cam; kw = Math.min(kw, VW * 0.9 / (cc[1] - cc[0])); }
-      function kOf(j) { var c = STEPS[j].cam; return Math.min(VW * 0.9 / (c[1] - c[0]), (narrow ? 700 : 470) / (HMAX - HMIN), kw * 1.8); }
-      var c = STEPS[i].cam, top = (SC.toprows || 2) * fs * (narrow ? 1.7 : 1.6) + fs * 1.2, kmax = 0;
-      for (var j = 0; j < STEPS.length; j++) kmax = Math.max(kmax, kOf(j));
-      var k = kOf(i), bottom = top + (HMAX - HMIN) * kmax;
-      return { k: k, tx: VW / 2 - k * (c[0] + c[1]) / 2, y0: bottom + HMIN * k, bottom: bottom };
-    }
+    var ovG, el, svg, worldG, dynG, labG, capG, keyG, raf = 0, t0 = 0, playing = false, tNow = 0, reduced = false, stepNow = -1, onStepCb = null,
+        narrow = false, VW = 1200, VH = 675, fs = 15, CAMS = [], LAB = [], CAP = [], HMIN = SC.hmin, HMAX = SC.hmax, TOP = 0, BOT = 0;
+    function wrapT(s, maxc) { var w = String(s).split(' '), L = [''], i = 0; w.forEach(function (x) { if ((L[i] + ' ' + x).trim().length > maxc) { i++; L[i] = ''; } L[i] = (L[i] + ' ' + x).trim(); }); return L; }
     function tw(s) { return String(s).length * fs * 0.56; }
-    function txt(x, y, s, anchor, w, col) {
-      return '<text x="' + f2(x) + '" y="' + f2(y) + '" font-size="' + f2(fs) + '" font-weight="' + (w || 500) + '" font-family="' + FONT + '" fill="' + (col || K.INK) + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') + '>' + esc(s) + '</text>';
+    function txt(x, y, s, anchor, w, col, size) {
+      return '<text x="' + f2(x) + '" y="' + f2(y) + '" font-size="' + f2(size || fs) + '" font-weight="' + (w || 500) + '" font-family="' + FONT + '" fill="' + (col || K.INK) + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') +
+        ' stroke="#FFFFFF" stroke-width="' + f2((size || fs) * 0.25) + '" stroke-linejoin="round" paint-order="stroke">' + esc(s) + '</text>';
     }
-    function ln(x1, y1, x2, y2, col) { return '<line x1="' + f2(x1) + '" y1="' + f2(y1) + '" x2="' + f2(x2) + '" y2="' + f2(y2) + '" stroke="' + (col || K.INK) + '" stroke-width="' + f2(Math.max(1.2, fs / 12)) + '"/>'; }
-    function swatch(x, y, m) {        
-      var t = MEDIA[m][1], w = fs * 1.6, y0 = y - fs * 0.38;
-      if (t === 'band') return '<rect x="' + f2(x) + '" y="' + f2(y0 - 3) + '" width="' + f2(w) + '" height="6" fill="' + K.POWER + '"/><rect x="' + f2(x + w * 0.4) + '" y="' + f2(y0 - 1.5) + '" width="' + f2(w * 0.2) + '" height="3" fill="' + K.PULSE + '"/>';
-      var col = { fibre: K.FIBRE, pipeC: K.CHILLED, pipeW: K.WARM, pipeR: K.REUSE, airC: K.COLD, airH: K.HOT, fuel: K.FUEL, sprink: K.SPRINK, firewall: K.FIRE, fibreA: '#E2B93B', fibreB: '#2BA39B', mains: '#5FB3E8', drain: K.GREY, smoke: K.SMOKE }[t];
-      if (t === 'smoke') return '<circle cx="' + f2(x + w / 2) + '" cy="' + f2(y0) + '" r="6" fill="' + col + '" fill-opacity="0.6"/>';
-      if (t.indexOf('pipe') === 0) return '<line x1="' + f2(x + 4) + '" y1="' + f2(y0) + '" x2="' + f2(x + w - 4) + '" y2="' + f2(y0) + '" stroke="' + col + '" stroke-width="8" stroke-linecap="round"/><line x1="' + f2(x + 4) + '" y1="' + f2(y0 - 1.5) + '" x2="' + f2(x + w - 4) + '" y2="' + f2(y0 - 1.5) + '" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round"/>';
-      if (t.indexOf('air') === 0) return '<line x1="' + f2(x) + '" y1="' + f2(y0) + '" x2="' + f2(x + w) + '" y2="' + f2(y0) + '" stroke="' + col + '" stroke-width="2" stroke-dasharray="5 3"/>';
-      if (t === 'firewall') return '<rect x="' + f2(x) + '" y="' + f2(y0 - 2.5) + '" width="' + f2(w) + '" height="5" fill="' + col + '"/>';
-      return '<line x1="' + f2(x) + '" y1="' + f2(y0) + '" x2="' + f2(x + w) + '" y2="' + f2(y0) + '" stroke="' + col + '" stroke-width="' + (t.indexOf('fibre') === 0 ? 2.5 : 3) + '"/>';
+    function ln(x1, y1, x2, y2, col) { return '<line x1="' + f2(x1) + '" y1="' + f2(y1) + '" x2="' + f2(x2) + '" y2="' + f2(y2) + '" stroke="' + (col || K.INK) + '" stroke-width="' + f2(Math.max(1.4, fs / 10)) + '"/>'; }
+    function camFor(i) {
+      var c = (narrow && STEPS[i].camN) || STEPS[i].cam, k = Math.min(VW * 0.94 / (c[1] - c[0]), (BOT - TOP) / (HMAX - HMIN));
+      var hm = (c[2] != null ? c[2] : HMIN), hx = (c[3] != null ? c[3] : HMAX); k = Math.min(VW * 0.94 / (c[1] - c[0]), (BOT - TOP) / (hx - hm));
+      return { k: k, tx: VW / 2 - k * (c[0] + c[1]) / 2, y0: BOT - (BOT - TOP - (hx - hm) * k) / 2 + hm * k };
     }
-    
-    
-    function layoutStep(i) {
-      var NUM = narrow || !!SC.numbered;
-      var c = camFor(i), items = SC.labels.filter(function (L) { return L.steps.indexOf(i) >= 0; });
+    function capFor(i) {                
+      var cs = fs * (narrow ? 1.25 : 1.45), maxc = Math.floor((VW - 60) / (cs * 0.54)), L = wrapT(STEPS[i].caption, maxc), s = '';
+      L.forEach(function (l, j) { s += txt(30, 30 + cs + j * cs * 1.3, l, 'start', 600, K.INK, cs); });
+      return { svg: s, h: 30 + cs * 0.4 + L.length * cs * 1.3 };
+    }
+    function layoutStep(i) {            
+      var c = CAMS[i], s = '', items = SC.labels.filter(function (L) { return L.steps.indexOf(i) >= 0; });
       function X(u) { return c.tx + c.k * u; } function Y(h) { return c.y0 - c.k * h; }
-      var s = '', keyItems = [], bottom = Y(HMIN), top = Y(HMAX);
-      var rows = { b: [], t: [] }, used = { b: 0, t: 0 };
-      items.forEach(function (L, j) { L._n = j + 1; });
-      ['b', 't'].forEach(function (side) {
-        var list = items.filter(function (L) { return L.side === side; }).sort(function (a, b) { return X(b.at[0]) - X(a.at[0]); });
-        list.forEach(function (L) {
-          var x = X(L.at[0]), lab = NUM ? String(L._n) : L.name, w = tw(lab), x0 = NUM ? x - w / 2 : Math.min(Math.max(x, 8), VW - 10 - w), r = 0;
-          rows[side].forEach(function (p) { if (p.x > x0 - fs * 0.4 && p.x < x0 + w + fs * 0.4) r = Math.max(r, p.r + 1); });
-          while (rows[side].some(function (p) { return p.r === r && x0 < p.x1 + fs * 0.8 && x0 + w > p.x0 - fs * 0.8; })) r++;
-          rows[side].push({ r: r, x0: x0, x1: x0 + w, x: x, L: L, lab: lab }); used[side] = Math.max(used[side], r + 1);
-        });
+      items.forEach(function (L) {
+        var x = X(L.at[0]), y = Y(L.at[1]), len = L.lenM ? L.lenM * c.k : fs * (L.len || 1.3), col = L.col || K.INK, tc = L.tcol || K.INK, wt = L.big ? 600 : 500; if (narrow && L.nname) L = Object.assign({}, L, { name: L.nname });
+        if (L.side === 'r') s += ln(x, y, x + len, y, col) + txt(x + len + fs * 0.35, y + fs * 0.36, L.name, 'start', wt, tc);
+        else if (L.side === 'l') s += ln(x - len, y, x, y, col) + txt(x - len - fs * 0.35, y + fs * 0.36, L.name, 'end', wt, tc);
+        else if (L.side === 't') s += ln(x, y - len, x, y, col) + txt(x, y - len - fs * 0.4, L.name, 'middle', wt, tc);
+        else if (L.side === 'on') s += txt(x, y + fs * 0.36, L.name, L.anchor || 'middle', wt, tc);
       });
-      rows.b.forEach(function (p) {
-        var y = bottom + fs * 1.9 + p.r * fs * (narrow ? 1.6 : 1.75);
-        s += ln(p.x, Y(p.L.at[1]) + 2, p.x, y - fs * 0.95, p.L.col) + txt(NUM ? p.x : p.x0, y, p.lab, NUM ? 'middle' : 'start', 500, p.L.tcol);
-      });
-      rows.t.forEach(function (p) {
-        var y = top - fs * 0.9 - p.r * fs * 1.6;
-        s += ln(p.x, Y(p.L.at[1]) - 2, p.x, y + fs * 0.35, p.L.col) + txt(NUM ? p.x : p.x0, y, p.lab, NUM ? 'middle' : 'start', 500, p.L.tcol);
-      });
-      items.filter(function (L) { return L.side === 'l' || L.side === 'r'; }).forEach(function (L) {
-        var y = Y(L.at[1]), lab = NUM ? String(L._n) : L.name, x = X(L.at[0]);
-        if (L.side === 'r') { var xr = X(L.to != null ? L.to : SC.cams_r || STEPS[i].cam[1]) + fs * 0.6; xr = Math.min(xr, VW - 10 - tw(lab)); s += ln(x + 2, y, xr - fs * 0.35, y, L.col) + txt(xr, y + fs * 0.35, lab, 'start', 500, L.tcol); }
-        else { var xl = X(L.to != null ? L.to : STEPS[i].cam[0]) - fs * 0.6; xl = Math.max(xl, 10 + tw(lab)); s += ln(xl + fs * 0.35, y, x - 2, y, L.col) + txt(xl, y + fs * 0.35, lab, 'end', 500, L.tcol); }
-      });
-      var yb = bottom + fs * 1.9 + Math.max(0, used.b - 1) * fs * (narrow ? 1.6 : 1.75) + fs * 1.2;
-      
-      var ks = '', y = yb + fs * 1.4;
-      if (NUM) {
-        var cols = narrow ? 2 : 3, cw = (VW - 60) / cols, per = Math.ceil(items.length / cols), maxc = Math.floor((cw - fs * 1.8) / (fs * 0.56)), yk = []; for (var cc = 0; cc < cols; cc++) yk.push(y);
-        items.forEach(function (L, j) {
-          var col = Math.floor(j / per), x = 30 + col * cw + fs * 1.4, words = L.name.split(' '), lines = [''], li = 0;
-          words.forEach(function (w) { if ((lines[li] + ' ' + w).trim().length > maxc) { li++; lines[li] = ''; } lines[li] = (lines[li] + ' ' + w).trim(); });
-          ks += txt(x, yk[col], String(L._n), 'end', 600);
-          lines.forEach(function (l2, q) { ks += txt(x + fs * 0.5, yk[col] + q * fs * 1.25, l2, 'start', 500, L.tcol); });
-          yk[col] += lines.length * fs * 1.25 + fs * 0.3;
-        });
-        y = Math.max.apply(null, yk) + fs * 0.6;
-      }
-      var media = (STEPS[i].key || SC.key || []), kx = 30, ky = y;
+      return s;
+    }
+    function keyFor(i) {
+      var media = (STEPS[i].key || SC.key || []), kx = 30, ky = BOT + fs * 1.8, ks = '';
       media.forEach(function (m) {
-        var w = fs * 2.2 + tw(MEDIA[m][0]);
-        if (kx + w > VW - 20) { kx = 30; ky += fs * 1.6; }
-        ks += swatch(kx, ky, m) + txt(kx + fs * 2.0, ky, MEDIA[m][0], 'start', 500); kx += w + fs * 1.4;
+        var w = fs * 2.2 + tw(MEDIA[m][0]); if (kx + w > VW - 20) { kx = 30; ky += fs * 1.6; }
+        var col = { band: K.POWER, firewall: K.FIRE, fuel: K.FUEL, airC: K.COLD, airH: K.HOT, pipeC: K.CHILLED, pipeW: K.WARM, pipeR: K.REUSE, fibre: K.FIBRE, sprink: K.SPRINK, smoke: K.SMOKE, mains: '#5FB3E8', drain: K.GREY, fibreA: '#E2B93B', fibreB: '#2BA39B' }[MEDIA[m][1]] || K.INK;
+        ks += '<rect x="' + f2(kx) + '" y="' + f2(ky - fs * 0.38 - 3) + '" width="' + f2(fs * 1.6) + '" height="6" fill="' + col + '"/>' + txt(kx + fs * 2.0, ky, MEDIA[m][0], 'start', 500); kx += w + fs * 1.4;
       });
-      return { svg: s, key: ks, bottom: ky + fs * 1.2 };
+      return { svg: ks, bottom: ky + fs * 1.0 };
     }
     function build() {
       var cw = Math.max(1, el.clientWidth || 1200);
-      narrow = cw < 960; VW = 1200; fs = narrow ? Math.max(26, 12 * VW / cw) : Math.max(15, 12 * VW / cw);
+      narrow = cw < 700; VW = 1200; fs = narrow ? Math.max(30, 13 * VW / cw) : Math.max(17, 13 * VW / cw);
+      CAP = STEPS.map(function (s, i) { return capFor(i); });
+      TOP = Math.max.apply(null, CAP.map(function (c) { return c.h; })) + fs * 2.6;
+      BOT = TOP + (narrow ? (SC.areaN || 620) : (SC.area || 470));
       CAMS = STEPS.map(function (s, i) { return camFor(i); });
+      var KEYS = STEPS.map(function (s, i) { return keyFor(i); });
+      VH = Math.ceil(Math.max.apply(null, KEYS.map(function (k) { return k.bottom; })) + fs * 0.8);
       svg = document.createElementNS(NS, 'svg');
       svg.setAttribute('width', '100%'); svg.style.display = 'block'; svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', SC.aria);
-      var uid = 'hk' + Math.floor(Math.random() * 1e6);
-      svg.innerHTML = '<defs><clipPath id="' + uid + '"><rect width="' + VW + '" height="4000"/></clipPath></defs><rect width="' + VW + '" height="4000" fill="#FFFFFF"/>' +
-        '<g clip-path="url(#' + uid + ')"><rect x="0" y="0" width="' + VW + '" height="4000" fill="' + K.SKY + '"/><g class="world">' + SC.base(W, EQ, K) + '<g class="dyn"></g></g><rect class="under" x="0" width="' + VW + '" height="4000" fill="#FFFFFF"/><g class="lab"></g><g class="key"></g></g>';
-      el.appendChild(svg);
-      worldG = svg.querySelector('.world'); dynG = svg.querySelector('.dyn'); labG = svg.querySelector('.lab'); keyG = svg.querySelector('.key');
-      LAB = STEPS.map(function (s, i) { return layoutStep(i); });
-      VH = Math.max(0, Math.ceil(Math.max.apply(null, LAB.map(function (l) { return l.bottom; })) + fs * 0.6));
       svg.setAttribute('viewBox', '0 0 ' + VW + ' ' + VH);
-      labG.innerHTML = LAB.map(function (l, i) { return '<g data-i="' + i + '" opacity="0">' + l.svg + '</g>'; }).join('');
-      keyG.innerHTML = LAB.map(function (l, i) { return '<g data-i="' + i + '" opacity="0">' + l.key + '</g>'; }).join('');
+      var uid = 'hf' + Math.floor(Math.random() * 1e6);
+      svg.innerHTML = '<defs><clipPath id="' + uid + '"><rect y="' + f2(TOP - fs * 1.2) + '" width="' + VW + '" height="' + f2(BOT - TOP + fs * 1.2) + '"/></clipPath></defs><rect width="' + VW + '" height="' + VH + '" fill="#FFFFFF"/>' +
+        '<g clip-path="url(#' + uid + ')"><rect x="0" y="0" width="' + VW + '" height="' + VH + '" fill="' + K.SKY + '"/><g class="world"><g class="dyn"></g></g></g><g class="lab"></g><g class="ov"></g><g class="cap"></g><g class="key"></g>';
+      el.appendChild(svg);
+      worldG = svg.querySelector('.world'); dynG = svg.querySelector('.dyn'); labG = svg.querySelector('.lab'); capG = svg.querySelector('.cap'); keyG = svg.querySelector('.key'); ovG = svg.querySelector('.ov');
+      labG.innerHTML = STEPS.map(function (s, i) { return '<g opacity="0">' + layoutStep(i) + '</g>'; }).join('');
+      capG.innerHTML = CAP.map(function (c) { return '<g opacity="0">' + c.svg + '</g>'; }).join('');
+      keyG.innerHTML = KEYS.map(function (k) { return '<g opacity="0">' + k.svg + '</g>'; }).join('');
     }
     function at(T) {
       T = +T || 0; if (!(T > 0)) T = 0;
@@ -216,14 +208,25 @@
       draw(T, i); tNow = T;
     }
     function draw(t, i) {
-      var a = CAMS[Math.max(0, i - 1)], b = CAMS[i], u = i === 0 ? 1 : ease((t - STEPS[i].t) / 1.6);
+      var a = CAMS[Math.max(0, i - 1)], b = CAMS[i], u = i === 0 ? 1 : ease((t - STEPS[i].t) / 1.4);
       var k = lerp(a.k, b.k, u), tx = lerp(a.tx, b.tx, u), y0 = lerp(a.y0, b.y0, u);
       worldG.setAttribute('transform', 'translate(' + f2(tx) + ' ' + f2(y0) + ') scale(' + f2(k) + ')');
-      svg.querySelector('.under').setAttribute('y', f2(b.bottom));
-      dynG.innerHTML = SC.dyn(W, EQ, K, t, i, t - STEPS[i].t);
-      var la = clamp((t - STEPS[i].t - (i === 0 ? 0.3 : 1.5)) / 0.5);
-      Array.prototype.forEach.call(labG.children, function (g, j) { g.setAttribute('opacity', j === i ? f2(la) : '0'); });
-      Array.prototype.forEach.call(keyG.children, function (g, j) { g.setAttribute('opacity', j === i ? f2(Math.max(la, i === 0 ? 1 : 0)) : '0'); });
+      var lit = STEPS[i].lit || [], all = lit.indexOf('all') >= 0, fade = i === 0 ? 1 : clamp((t - STEPS[i].t) / 0.8), s = SC.context ? SC.context(W, EQ, K, t, i) : '';
+      Object.keys(SC.parts).forEach(function (id) {
+        var on = all || lit.indexOf(id) >= 0, wasOn = i > 0 && ((STEPS[i - 1].lit || []).indexOf(id) >= 0 || (STEPS[i - 1].lit || []).indexOf('all') >= 0);
+        var op = on ? lerp(wasOn ? 1 : 0.2, 1, fade) : lerp(wasOn ? 1 : 0.2, 0.2, fade);
+        if (i === 0 && !all) op = SC.zeroOpacity != null ? SC.zeroOpacity : 0.55;
+        s += '<g opacity="' + f2(op) + '">' + SC.parts[id](W, EQ, K, t, on, i) + '</g>';
+      });
+      if (SC.intro && i === 0 && !reduced) {      
+        var ip = ease((t - SC.intro.from) / (SC.intro.to - SC.intro.from)), cy = -SC.intro.cy;
+        s = '<g opacity="' + f2(1 - ip) + '" transform="translate(0 ' + f2(cy) + ') scale(1 ' + f2(1 - 0.75 * ip) + ') translate(0 ' + f2(-cy) + ')">' + SC.intro.cut(W, EQ, K, t) + '</g>' +
+            '<g opacity="' + f2(ip) + '" transform="translate(0 ' + f2(cy) + ') scale(1 ' + f2(0.25 + 0.75 * ip) + ') translate(0 ' + f2(-cy) + ')">' + s + '</g>';
+      }
+      dynG.innerHTML = s;
+      if (SC.overlay) ovG.innerHTML = SC.overlay(i, t, { narrow: narrow, VW: VW, TOP: TOP, BOT: BOT, fs: fs, txt: txt, W: W, K: K, EQ: EQ, f2: f2, reduced: reduced });
+      var la = clamp((t - STEPS[i].t - (i === 0 ? (SC.intro && !reduced ? SC.intro.to : 0.2) : 1.2)) / 0.5);
+      [labG, capG, keyG].forEach(function (G, n) { Array.prototype.forEach.call(G.children, function (g, j) { g.setAttribute('opacity', j === i ? f2(n === 0 ? la : 1) : '0'); }); });
     }
     function loop(ts) { if (!playing) return; var t = (ts - t0) / 1000; if (t >= DUR) { at(DUR); playing = false; return; } at(t); raf = requestAnimationFrame(loop); }
     return {
@@ -239,77 +242,59 @@
   BD.anim = BD.anim || { _reg: {}, register: function (n, f) { this._reg[n] = f; } };
   var SCENE = (function () {
 
-
 var RACKS = []; for (var x = 25.2; x + 0.6 <= 39.4; x += 0.62) RACKS.push(x);
-function lightsOn(i, ts) { if (i !== 1) return true; return !(ts > 0.2 && ts < 1.6 && Math.floor(ts * 7) % 2 === 0); }
+function grid(i) { return i <= 1 || i === 7; }
+function genFeeds(i) { return i === 5 || i === 6; }
 return {
-  toprows: 2, dur: 42, hmin: -3.2, hmax: 7.6,
-  aria: 'A section from the street to the data hall. The grid fails at the street vault; the lights flicker but the racks stay on, carried by the batteries through the UPS. The standby generator in the yard starts and takes over through the switchgear. The batteries recharge, and when the grid is back the switchgear hands back to it.',
-  key: ['power', 'fuel', 'fire'],
-  base: function (W, EQ, K) {
-    var s = '';
-    s += W.B(-30, -6, 80, 6, K.EARTH) + W.B(-30, -0.4, 29.7, 0.25, K.ROAD);
+  dur: 48, hmin: -3.4, hmax: 7.6, zeroOpacity: 0.85,
+  aria: 'When the grid fails, step by step: power from the City, the City cable going dead, the batteries taking over, the generator starting, the power cabinet switching to the generator, the batteries recharging, and the City power coming back.',
+  key: ['power'],
+  context: function (W, EQ, K, t, i) {
+    var s = W.B(-30, -6, 80, 6, K.EARTH) + W.B(-30, -0.4, 29.7, 0.25, K.ROAD);
     for (var u = -27; u < -1; u += 3) s += W.B(u, -0.16, 1.4, 0.04, '#FFFFFF');
     s += W.B(-0.3, -0.4, 0.3, 0.4, K.GREY2) + W.B(0, -0.2, 3.4, 0.2, K.WALK) + W.B(3.4, -0.2, 10.6, 0.2, '#D8D2C2');
-    s += EQ.vault(0.5, -0.2, 2.6, 2.3) + EQ.transformer(4.6, 0) + EQ.genset(9.4, 0);
     s += W.B(14, 0, 26, 6, K.ROOM) + W.B(24, 0, 16, 6, '#EEF1F6');
-    s += W.B(13.7, -0.35, 26.6, 0.35, K.CUT) + W.B(13.7, 6, 26.6, 0.35, K.CUT) + W.B(13.7, 0, 0.3, 6, K.CUT) + W.B(40, 0, 0.3, 6, K.CUT) + W.B(23.88, 0, 0.25, 6, K.FIRE);
-    s += EQ.switchgear(15.0, 0, 3) + EQ.ups(18.0, 0, 2.4);
-    [21.0, 21.7, 22.4].forEach(function (u) { s += EQ.battery(u, 0); });
+    s += W.B(13.7, -0.35, 26.6, 0.35, K.CUT) + W.B(13.7, 6, 26.6, 0.35, K.CUT) + W.B(13.7, 0, 0.3, 6, K.CUT) + W.B(40, 0, 0.3, 6, K.CUT);
+    [17, 21, 27, 31, 35, 38].forEach(function (u) { s += EQ.light(u, 5.4); });
     s += W.fig(30.6, 0, 0);
     return s;
   },
-  dyn: function (W, EQ, K, t, i, ts) {
-    var s = '', grid = (i === 0 || i === 6), gen = (i >= 3 && i <= 5), genFeeds = (i === 4 || i === 5), batt = (i === 1 || i === 2 || i === 3);
-    var lit = lightsOn(i, ts);
-    s += W.power([[-30, -1.6], [0.5, -1.6]], t, grid);
-    s += W.power([[3.1, -1.4], [5.2, -1.4], [5.2, 0.2]], t, grid);
-    s += W.power([[6.4, 0.2], [6.4, -1.0], [15.3, -1.0], [15.3, 0.2]], t, grid);
-    s += W.power([[12.8, 0.2], [12.8, -0.6], [15.9, -0.6], [15.9, 0.2]], t, genFeeds);                  
-    s += W.power([[16.9, 2.3], [16.9, 3.0], [19.2, 3.0], [19.2, 2.0]], t, grid || genFeeds);            
-    if (batt) s += W.power([[22.7, 2.0], [22.7, 2.7], [20.2, 2.7], [20.2, 2.0]], t, true);              
-    else s += W.power([[20.2, 2.0], [20.2, 2.7], [22.7, 2.7], [22.7, 2.0]], t, i === 5 || i === 6 || i === 4);   
-    s += W.power([[19.6, 2.0], [19.6, 3.6], [39.6, 3.6]], t, true);
-    RACKS.forEach(function (u) { s += EQ.rack(u, 0, true) + W.power([[u + 0.3, 3.6], [u + 0.3, 2.22]], t, true); });
-    [17, 21, 27, 31, 35, 38].forEach(function (u) { s += lit ? EQ.light(u, 5.4) : W.B(u - 0.4, 5.4, 0.8, 0.08, K.GREY2) + W.B(u - 0.02, 5.48, 0.04, 0.4, K.GREY2); });
-    if (!grid) s += W.line([[0.9, -0.9], [2.7, -2.3]], K.INK, 0.14) + W.line([[0.9, -2.3], [2.7, -0.9]], K.INK, 0.14);   
-    s += W.fuel([[10.4, -0.4], [10.4, 0.9]], t);
-    if (gen) {                                                                                      
-      for (var k = 0; k < 3; k++) { var a = ((t * 0.6 + k / 3) % 1); s += W.C(12.4 + a * 1.2, 3.95 + a * 2.2, 0.25 + a * 0.5, K.SMOKE, ' fill-opacity="' + f2(0.45 * (1 - a)) + '"'); }
-      for (var r = 0; r < 3; r++) { var q = ((t * 0.5 + r / 3) % 1), R = 2.2 + q * 3.5; s += '<path d="M' + f2(11.2 - R) + ' ' + f2(-1.2) + ' A' + f2(R) + ' ' + f2(R) + ' 0 0 1 ' + f2(11.2 + R) + ' ' + f2(-1.2) + '" stroke="' + K.GREY2 + '" stroke-width="0.06" fill="none" opacity="' + f2(0.7 * (1 - q)) + '"/>'; }
-    }
-    return s;
+  parts: {
+    city: function (W, EQ, K, t, on, i) { var g = grid(i);
+      return W.power([[-30, -1.6], [0.5, -1.6]], t, g) + W.power([[3.1, -1.4], [5.2, -1.4], [5.2, 0.2]], t, g) + W.power([[6.4, 0.2], [6.4, -1.0], [15.3, -1.0], [15.3, 0.2]], t, g) + EQ.vault(0.5, -0.2, 2.6, 2.3) + EQ.transformer(4.6, 0); },
+    gen: function (W, EQ, K, t, on, i) { var run = i >= 4 && i <= 6, s = EQ.genset(9.4, 0) + W.fuel([[10.4, -0.4], [10.4, 0.9]], t) + W.power([[12.8, 0.2], [12.8, -0.6], [15.9, -0.6], [15.9, 0.2]], t, genFeeds(i));
+      if (run) for (var k = 0; k < 3; k++) { var a = ((t * 0.6 + k / 3) % 1); s += W.C(12.4, 3.95 + a * 2.2, 0.25 + a * 0.5, K.SMOKE, ' fill-opacity="' + (0.45 * (1 - a)).toFixed(2) + '"'); }
+      return s; },
+    swg: function (W, EQ, K, t, on, i) { return EQ.switchgear(15.0, 0, 3) + W.power([[16.9, 2.3], [16.9, 3.0], [19.2, 3.0], [19.2, 2.0]], t, grid(i) || genFeeds(i)); },
+    ups: function (W, EQ, K, t) { return EQ.ups(18.0, 0, 2.4); },
+    bat: function (W, EQ, K, t, on, i) { var s = '', feeding = i >= 2 && i <= 4;
+      s += feeding ? W.power([[22.7, 2.0], [22.7, 2.7], [20.2, 2.7], [20.2, 2.0]], t, true) : W.power([[20.2, 2.0], [20.2, 2.7], [22.7, 2.7], [22.7, 2.0]], t, i >= 5);
+      [21.0, 21.7, 22.4].forEach(function (u) { s += EQ.battery(u, 0); }); return s; },
+    wall: function (W, EQ, K) { return W.B(23.88, 0, 0.25, 6, K.FIRE); },
+    bus: function (W, EQ, K, t) { var s = W.power([[19.6, 2.0], [19.6, 3.6], [39.6, 3.6]], t, true); RACKS.forEach(function (u) { s += EQ.rack(u, 0, true) + W.power([[u + 0.3, 3.6], [u + 0.3, 2.22]], t, true); }); return s; }
   },
   steps: [
-    { key: ["power", "fuel", "fire"], t: 0, cam: [-4, 41], caption: 'On a normal day the grid feeds the racks through the switchgear and the UPS. The batteries stay charged, and the standby generator waits in the yard.' },
-    { key: ["power", "fuel", "fire"], t: 6, cam: [-4, 41], caption: 'The grid fails. The cable from the street goes dead. The lights flicker, but the racks stay on.' },
-    { key: ["power", "fire"], t: 12, cam: [11, 27], caption: 'The batteries take over at once. Through the UPS they carry the racks with no break, for 10 to 15 minutes if needed.' },
-    { key: ["power", "fuel", "fire"], t: 18, cam: [3, 27], caption: 'The standby generator starts in the yard. It is ready to take the load in about 10 to 20 seconds.' },
-    { key: ["power", "fuel", "fire"], t: 24, cam: [3, 27], caption: 'The switchgear hands the load to the generator. Its power now runs through the UPS to the racks.' },
-    { key: ["power", "fire"], t: 30, cam: [11, 27], caption: 'The UPS recharges the batteries from the generator.' },
-    { key: ["power", "fuel", "fire"], t: 36, cam: [-4, 41], caption: 'When the grid is back, the switchgear hands back to it, and the generator stops.' }
+    { t: 0, cam: [-14, 41], lit: [], key: [], caption: 'The street, the yard with a generator, the room where the power comes in, and the data hall.' },
+    { t: 6, cam: [-12, 17, -3.4, 4.6], lit: ['city'], caption: 'On a normal day, power flows in from the City to the computers.' },
+    { t: 12, cam: [-12, 17, -3.4, 4.6], lit: ['city'], caption: "Then the City's power cuts out. The cable from the street goes dead." },
+    { t: 18, cam: [14, 28, -1.2, 6.8], lit: ['bat'], caption: "The batteries take over at once, with no gap at all. The computers don't even notice. They can do this for 10 to 15 minutes." },
+    { t: 24, cam: [5, 18, -1.6, 7.0], lit: ['gen'], caption: "Out in the yard, a diesel generator starts up. Its makers say it needs about 10 to 20 seconds to get going. That's why the batteries go first." },
+    { t: 30, cam: [8, 22, -1.4, 6.8], lit: ['swg'], caption: 'The power cabinet switches over to the generator. Now the generator runs the computers.' },
+    { t: 36, cam: [14, 28, -1.2, 6.8], lit: ['bat'], caption: 'The generator also recharges the batteries, so they are ready for next time.' },
+    { t: 42, cam: [-14, 41], lit: ['city', 'swg'], caption: "When the City's power comes back, the cabinet switches back and the generator stops." }
   ],
   labels: [
-    { name: 'Street vault', at: [1.8, -2.5], side: 'b', steps: [0, 6] },
-    { name: 'Grid power lost', at: [1.8, -2.5], side: 'b', steps: [1], col: '#C0262D', tcol: '#C0262D' },
-    { name: 'Transformer', at: [5.7, 2.1], side: 't', steps: [0, 1, 3, 4, 6] },
-    { name: 'Standby generator (off)', at: [11.2, 2.45], side: 't', steps: [0, 1, 2, 6] },
-    { name: 'Standby generator: takes the load in about 10 to 20 s', at: [11.2, 2.45], side: 't', steps: [3] },
-    { name: 'Standby generator, running', at: [11.2, 2.45], side: 't', steps: [4, 5] },
-    { name: 'Exhaust', at: [12.8, 4.6], side: 't', steps: [3] },
-    { name: 'Engine noise', at: [7.4, 2.6], side: 't', steps: [3] },
-    { name: 'Fuel from the belly tank', at: [10.4, -0.8], side: 'b', steps: [3] },
-    { name: 'Generator cable to the switchgear', at: [14.2, -0.68], side: 'b', steps: [4] },
-    { name: 'Switchgear', at: [15.8, 2.3], side: 't', steps: [0, 1, 2, 3, 4, 5, 6] },
-    { name: 'UPS', at: [18.6, 2.0], side: 'b', steps: [0, 1, 2, 3, 4, 5, 6] },
-    { name: 'Batteries, standing by', at: [22.0, 2.0], side: 'b', steps: [0, 6] },
-    { name: 'Batteries, feeding the racks', at: [22.0, 2.0], side: 'b', steps: [1] },
-    { name: 'Batteries: 10 to 15 min of power', at: [22.0, 2.0], side: 'b', steps: [2, 3] },
-    { name: 'Batteries, recharging', at: [22.0, 2.0], side: 'b', steps: [4, 5] },
-    { name: 'Busway to the racks', at: [26, 3.68], side: 't', steps: [1, 2] },
-    { name: 'Server racks, still on', at: [33, 0], side: 'b', steps: [1] },
-    { name: 'Server racks', at: [33, 0], side: 'b', steps: [0, 6] },
-    { name: '1 h fire separation', at: [24, 6.35], side: 't', steps: [2, 5], col: '#C0262D', tcol: '#C0262D' }
+    { name: 'Street', at: [-9, 0.6], side: 'on', steps: [0], big: true },
+    { name: 'Yard', at: [6.5, 4.6], side: 'on', steps: [0], big: true },
+    { name: 'Room where the power comes in', nname: 'Power room', at: [19, 6.35], side: 't', len: 2.4, steps: [0], big: true },
+    { name: 'Data hall (computers)', nname: 'Data hall', at: [32, 6.35], side: 't', len: 0.8, steps: [0], big: true },
+    { name: 'Generator', at: [11.2, 3.9], side: 't', len: 0.8, steps: [0, 4] },
+    { name: 'City power cable', at: [-7, -2.2], side: 'on', steps: [1] },
+    { name: 'No power from the City', at: [-6, -2.2], side: 'on', steps: [2], tcol: '#C0262D' },
+    { name: 'Batteries', at: [21.7, 2.0], side: 't', len: 1.0, steps: [3] },
+    { name: 'Batteries, charging', at: [21.7, 2.0], side: 't', len: 1.0, steps: [6] },
+    { name: 'Power cabinet', at: [15.9, 2.4], side: 't', steps: [5] },
+    { name: 'City power back', at: [-7, -2.2], side: 'on', steps: [7] }
   ]
 };
 
