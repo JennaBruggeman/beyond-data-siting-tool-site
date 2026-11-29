@@ -4,8 +4,8 @@
 const BD=window.BD;
 const RULES={  
   corridor:{w:2.0,why:'drawing choice: 2.0 m public corridor (the code minimum is 1.1 m, Table 3.4.3.2.-A, arch_nbc3432)'},  
-  stair:{a:3.0,b:6.0,why:'drawing choice: 3.0 × 6.0 m exit stair (two 1.1 m flights and a landing; stair width ≥ 1.1 m, Table 3.4.3.2.-A); stair geometry not checked (left out on purpose, WORKLIST 5)'},  
-  lift:{a:2.5,b:2.5,why:'drawing choice: 2.5 × 2.5 m lift shaft; a lift to every storey in Vancouver (VBBL 3.8.2.3, WORKLIST 5; text not in the repo ?)'},  
+  stair:{a:3.0,b:6.0,why:'drawing choice: 3.0 × 6.0 m exit stair (two 1.1 m flights and a landing; stair width ≥ 1.1 m, Table 3.4.3.2.-A); stair geometry not checked (left out on purpose)'},  
+  lift:{a:2.5,b:2.5,why:'drawing choice: 2.5 × 2.5 m lift shaft; a lift to every storey in Vancouver (VBBL 3.8.2.3; text not in the repo ?)'},  
   door:{w:0.9,why:'0.9 m doors (doorway ≥ 850 mm, Table 3.4.3.2.-A, arch_nbc3432); widths from occupant load are check 10, not done here'},  
   bigRoom:{m2:150,why:'drawing choice: rooms of 150 m² or more get two doors, at a quarter and three quarters of the corridor wall'},  
   front:{w:1.8,why:'drawing choice: a 1.8 m pair of doors on the street front of a public block'},  

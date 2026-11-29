@@ -244,12 +244,12 @@
 var RACKS = []; for (var x = 1.0; x + 0.6 <= 9.6; x += 0.62) RACKS.push(x);
 return {
   toprows: 3, dur: 36, hmin: -2.8, hmax: 6.6,
-  aria: 'A section from the data hall through the heat-recovery room to the pool hall: warm water from the in-row coolers runs in a violet pipe to a plate heat exchanger and a heat pump, the pool heating loop carries the heat on to the pool inlet, cooled water returns to the hall in a blue pipe, and warmth rises off the pool water around the swimmers.',
+  aria: 'A section from the data hall through the heat-recovery room to the pool hall: warm water from the in-row coolers runs in a violet pipe to a plate heat exchanger and a heat pump, the pool heating loop carries the heat through the pool plant to the pool inlet, cooled water returns to the hall in a blue pipe, and warmth rises off the pool water around the swimmers.',
   key: ['reuse', 'cooled', 'fire'],
   base: function (W, EQ, K) {
     var s = W.B(-4, -6, 50, 6, K.EARTH);
     s += W.B(0, 0, 40, 5.4, '#F4F6FA') + W.B(-0.3, -0.35, 40.6, 0.35, K.CUT) + W.B(-0.3, 5.4, 40.6, 0.35, K.CUT) + W.B(-0.3, 0, 0.3, 5.4, K.CUT) + W.B(40, 0, 0.3, 5.4, K.CUT);
-    s += W.B(13.88, 0, 0.25, 5.4, K.FIRE) + W.B(20.0, 0, 0.2, 5.4, K.WALL);
+    s += W.B(13.9, 0, 0.2, 5.4, K.WALL) + W.B(19.98, 0, 0.25, 5.4, K.FIRE);
     RACKS.forEach(function (u, k) { s += k % 4 === 3 ? EQ.cooler(u, 0) : EQ.rack(u, 0); });
     s += W.B(10.4, 0, 1.6, 2.0, '#4F5F7A') + W.B(10.6, 1.4, 0.5, 0.3, '#CFE8F7');                         
     
@@ -261,7 +261,8 @@ return {
     s += W.B(22.9, -2.3, 0.3, 2.3, K.CUT) + W.B(37.0, -2.3, 0.3, 2.3, K.CUT) + W.B(22.9, -2.6, 14.4, 0.3, K.CUT);
     s += W.B(23.2, -2.3, 13.8, 2.15, K.POOL) + W.B(23.2, -0.25, 13.8, 0.1, '#FFFFFF', ' fill-opacity="0.5"');
     s += W.B(20.4, 0, 2.5, 0.05, '#D9D3C7') + W.B(37.3, 0, 2.5, 0.05, '#D9D3C7');
-    s += W.fig(6.5, 0, 0) + W.fig(21.4, 0, 0) + W.fig(38.5, 0, 0);
+    s += W.B(20.5, 0, 2.2, 1.7, '#9AA6B8') + W.B(20.65, 0.15, 0.7, 1.3, '#69A7DC', ' rx="0.25"') + W.C(21.85, 0.45, 0.3, '#F28C38') + W.B(21.55, 1.2, 1.0, 0.3, '#CFE8F7');   
+    s += W.fig(6.5, 0, 0) + W.fig(38.5, 0, 0);
     return s;
   },
   dyn: function (W, EQ, K, t, i) {
@@ -272,8 +273,10 @@ return {
     s += W.pipe([[15.7, 2.4], [15.7, 3.3], [13.0, 3.3], [13.0, 1.6], [12.0, 1.6]], K.CHILLED, t, i >= 2);
     
     s += W.pipe([[16.1, 1.6], [16.9, 1.6]], K.REUSE, t, i >= 2);
-    s += W.pipe([[19.3, 1.4], [19.7, 1.4], [19.7, -1.2], [23.2, -1.2]], K.REUSE, t, i >= 3);
-    s += W.pipe([[23.2, -1.9], [19.4, -1.9], [19.4, 0.4], [19.3, 0.4]], K.CHILLED, t, i >= 3);
+    s += W.pipe([[19.3, 1.4], [19.7, 1.4], [19.7, -0.6], [20.8, -0.6], [20.8, 0]], K.REUSE, t, i >= 3);
+    s += W.pipe([[22.4, 0], [22.4, -1.0], [23.2, -1.0]], K.REUSE, t, i >= 3);
+    s += W.pipe([[23.2, -1.8], [21.9, -1.8], [21.9, 0]], K.CHILLED, t, i >= 3);
+    s += W.pipe([[21.3, 0], [21.3, -1.5], [19.4, -1.5], [19.4, 0.4], [19.3, 0.4]], K.CHILLED, t, i >= 3);
     
     [25.5, 28.5, 31.5, 34.5].forEach(function (u, k) { var x = u + Math.sin(t * 0.6 + k) * 0.6; s += W.B(x - 0.25, -0.3, 0.5, 0.35, '#FFFFFF') + W.C(x, 0.2, 0.16, '#FFFFFF'); });
     s += W.line([[23.2, -0.15], [24.5, -0.1], [26, -0.17], [27.5, -0.1], [29, -0.17], [30.5, -0.1], [32, -0.17], [33.5, -0.1], [35, -0.17], [37, -0.12]], '#FFFFFF', 0.05, ' stroke-opacity="0.8"');
@@ -284,7 +287,7 @@ return {
     { key: ["reuse", "cooled", "fire"], t: 0, cam: [-1, 41], caption: 'Three rooms in a row: the data hall, the heat-recovery room, and the pool hall next door.' },
     { key: ["reuse", "cooled", "fire"], t: 6, cam: [-1, 21], caption: 'In the hall, the in-row coolers pick up the servers’ heat in water. A coolant distribution unit sends that warm water out of the hall.' },
     { key: ["reuse", "cooled", "fire"], t: 12, cam: [9, 21], caption: 'In the heat-recovery room, a plate heat exchanger passes the heat to another loop of water without mixing the two. A heat pump raises its temperature. The cooled water goes back to the hall.' },
-    { key: ["reuse", "cooled", "fire"], t: 18, cam: [12, 41], caption: 'The pool’s own heating loop carries the heat to the pool inlet.' },
+    { key: ["reuse", "cooled", "fire"], t: 18, cam: [12, 41], caption: 'The pool’s own heating loop carries the heat through the pool plant, where filters, pumps and a heat exchanger warm the pool water, to the pool inlet.' },
     { key: ["reuse", "cooled"], t: 24, cam: [19, 41], caption: 'The pool water stays warm. This pool centre uses about 455 to 663 MWh of heat a year.' },
     { key: ["reuse", "cooled", "fire"], t: 30, cam: [-1, 41], caption: 'The whole path: heat from the servers, through the heat-recovery room, into the pool, and cooled water back to the hall.' }
   ],
@@ -292,7 +295,7 @@ return {
     { name: 'Data hall', at: [5, 0], side: 'b', steps: [0] },
     { name: 'Heat-recovery room', at: [17, 0], side: 'b', steps: [0] },
     { name: 'Pool hall', at: [30, -2.6], side: 'b', steps: [0] },
-    { name: '2 h fire separation', at: [14, 5.75], side: 't', steps: [0], col: '#C0262D', tcol: '#C0262D' },
+    { name: '2 h fire separation to the public side', at: [20.1, 5.75], side: 't', steps: [0], col: '#C0262D', tcol: '#C0262D' },
     { name: 'In-row coolers pick up the heat', at: [2.9, 2.2], side: 'b', steps: [1] },
     { name: 'Coolant distribution unit', at: [11.2, 0], side: 'b', steps: [1] },
     { name: 'Warm water out of the data hall: about 18 °C', at: [8, 3.9], side: 't', steps: [1, 5] },
@@ -301,9 +304,10 @@ return {
     { name: 'Heat pump: raises it to about 70 °C (maker figure)', at: [18.1, 1.9], side: 't', steps: [2] },
     { name: 'Heat pump', at: [18.1, 1.9], side: 't', steps: [3, 4, 5] },
     { name: 'Cooled water back to the hall', at: [13.0, 2.4], side: 't', steps: [2, 5] },
-    { name: 'The pool’s heating loop', at: [21.5, -1.2], side: 'b', steps: [3] },
-    { name: 'Pool inlet', at: [23.2, -1.2], side: 't', steps: [3] },
-    { name: 'Cooled pool loop back', at: [21.0, -1.9], side: 'b', steps: [3] },
+    { name: 'The pool’s heating loop', at: [20.2, -0.6], side: 'b', steps: [3] },
+    { name: 'Pool plant: filters, pumps, heat exchanger', at: [21.6, 1.7], side: 't', steps: [3, 4, 5] },
+    { name: 'Pool inlet', at: [23.2, -1.0], side: 'b', steps: [3] },
+    { name: 'Cooled pool loop back', at: [22.6, -1.8], side: 'b', steps: [3] },
     { name: 'Pool deck', at: [38.6, 0], side: 'b', steps: [4] },
     { name: 'Water surface', at: [33, -0.12], side: 'b', steps: [4] },
     { name: 'Warm pool water', at: [27, 2.3], side: 't', steps: [4, 5] }

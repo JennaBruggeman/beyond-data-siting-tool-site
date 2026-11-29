@@ -143,7 +143,7 @@ function pub(t){ let s=noWork(String(t==null?'':t).replace(/&quot;/g,'"').replac
   s=s.replace(/\bLeftover floor\b/g,'Flexible shell (data-centre side)').replace(/\bleftover floor\b/g,'flexible shell (data-centre side)').replace(/\bDC support\b/g,'Data-centre support').replace(/\bseparate entries\b/g,'separate entrances').replace(/\bshared entry\b/g,'shared entrance');    
   s=s.replace(/[;,]?\s*\bOBS\s+note_field_01\b(?:,?\s*\d{1,2}\s+[A-Z][a-z]{2}(?:\s+\d{4})?)?/g,'').replace(/[;,]?\s*\bnote_field_01\b(?:,?\s*\d{1,2}\s+[A-Z][a-z]{2}(?:\s+\d{4})?)?/g,'').replace(/[;,]?\s*J\.B\.[’']s (?:own )?site\svisit[^;,)]*/g,'').replace(/[;,]?\s*\bsite\svisit \(author\)[^;,)]*/gi,'');    
   s=s.replace(/J\.B\.[’']s (?:final )?gate/g,'the author’s review').replace(/\bJ\.B\.,?\s+(\d{1,2}\s+[A-Z][a-z]{2}(?:\s+\d{4})?)/g,'decision of the author, $1').replace(/\bJ\.B\.[’']s\b/g,'the author’s').replace(/\bJ\.B\.(?=[\s,;:)])/g,'the author');
-  s=s.replace(/\(?\bEH-FREEZE-2026-11-11[a-z]\)?/g,'the checked hub test fits');    
+  s=s.replace(/\(?\bEH-FREEZE-2026-11-11[a-z]\)?/g,'the checked test fits');    
   s=s.replace(/\s*\bvia\s+sources\/\d+\s*§\s*[\w.]+/g,'').replace(/\bsources\/\d+(?:\s*§\s*[\w.]+)?/g,'the source file');    
   s=s.replace(/\s*\(?\b(?:the test-fit study|the project)(?:[’']s)?,?\s*(?:\d{1,2}\s+[A-Z][a-z]{2}(?:\s+\d{4})?)?\)?/g,'');
   s=s.replace(/(?:project files\/)?(?:[\w.\-]+\/)*specs\/([\w\-]+)\.md/g,(m,n)=>'the '+n.replace(/_/g,' ').replace(/^\w/,c=>c.toUpperCase())+' specification');

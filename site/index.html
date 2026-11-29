@@ -776,12 +776,14 @@ const ABBR={AVENUE:'AVE',STREET:'ST',WEST:'W',EAST:'E',NORTH:'N',SOUTH:'S',NORTH
 const normTok=t=>ABBR[t]||t;
 const toks=s=>s.toUpperCase().replace(/[.,#]/g,' ').split(/\s+/).filter(Boolean).map(normTok);
  
-async function addrHits(city,v){ const q=toks(v); const k=/^\d/.test(q[0])?q[0][0]:'x'; const rows=await shard(city,k);
+ 
+function addrLabel(hits,i){ const a=hits[i][0], same=hits.filter(h=>h[0]===a); return same.length>1?a+' · parcel '+(same.indexOf(hits[i])+1)+' of '+same.length:a; }
+async function addrHits(city,v,o){ o=o||{}; const q=toks(v);     const k=/^\d/.test(q[0])?q[0][0]:'x'; const rows=await shard(city,k);
   const num=/^\d/.test(q[0])?q[0]:null, words=num?q.slice(1):q, seen=new Set();
   const streetOK=t=>words.every(w=>t.some(x=>x.startsWith(w)));
   const hits=[]; for(const r of rows){ if(!r._t) r._t=toks(r[0]); const t=r._t;
     if(num&&t[0]!==num&&!(q.length===1&&t[0].startsWith(num))) continue;
-    if(streetOK(t)&&!seen.has(r[0])){ seen.add(r[0]); hits.push(r); if(hits.length>=8) break; } }
+    const key=(o.all||o.parcels)?r[0]+'\t'+r[2]:r[0]; if(streetOK(t)&&!seen.has(key)){ seen.add(key); hits.push(r); if(hits.length>=(o.all?40:o.parcels?12:8)) break; } }
   let near=false;
   if(!hits.length&&num&&words.length){ const n=+num, all=[];
     for(const k2 of '123456789'){ for(const r of await shard(city,k2)){ if(!r._t) r._t=toks(r[0]); if(streetOK(r._t.slice(1))&&!seen.has(r[0])){ seen.add(r[0]); all.push([Math.abs(+r._t[0]-n),r]); } } }
@@ -795,13 +797,13 @@ async function search(){
   const streetOK=t=>words.every(w=>t.some(x=>x.startsWith(w)));
   const hits=[]; for(const r of rows){ if(!r._t) r._t=toks(r[0]); const t=r._t;
     if(num&&t[0]!==num&&!(q.length===1&&t[0].startsWith(num))) continue;
-    if(streetOK(t)&&!seen.has(r[0])){ seen.add(r[0]); hits.push(r); if(hits.length>=8) break; } }
+    const key=r[0]+'\t'+r[2]; if(streetOK(t)&&!seen.has(key)){ seen.add(key); hits.push(r); if(hits.length>=12) break; } }    
   let note='';
   if(!hits.length&&num&&words.length){ const n=+num, all=[];
     for(const k2 of '123456789'){ for(const r of await shard(S.city,k2)){ if(!r._t) r._t=toks(r[0]); if(streetOK(r._t.slice(1))&&!seen.has(r[0])){ seen.add(r[0]); all.push([Math.abs(+r._t[0]-n),r]); } } }
     all.sort((a,b)=>a[0]-b[0]); for(const [,r] of all.slice(0,5)) hits.push(r);
     if(hits.length) note=`<li class="none">No ${esc(v)} in the City's ${S.city==='van'?'tax':'assessment'} records — the address may belong to a larger lot under another number. Nearest on that street:</li>`; }
-  res.innerHTML=hits.length?note+hits.map((r,i)=>`<li role="option" data-i="${i}" aria-selected="${i===0}">${esc(r[0])}</li>`).join(''):`<li class="none">No match in ${S.city==='van'?'Vancouver':'Edmonton'} — try the number and street, e.g. ${S.city==='van'?'"555 W Hastings"':'"10220 104 Ave"'}</li>`;
+  res.innerHTML=hits.length?note+hits.map((r,i)=>`<li role="option" data-i="${i}" aria-selected="${i===0}">${esc(addrLabel(hits,i))}</li>`).join(''):`<li class="none">No match in ${S.city==='van'?'Vancouver':'Edmonton'} — try the number and street, e.g. ${S.city==='van'?'"555 W Hastings"':'"10220 104 Ave"'}</li>`;
   res.hidden=false;
   res.querySelectorAll('li[data-i]').forEach(li=>li.onclick=()=>{ const r=hits[+li.dataset.i]; res.hidden=true; $('#q').value=r[0]; select({city:S.city,tile:r[1],id:r[2]}); });
 }
@@ -817,7 +819,7 @@ $('#c-van').onclick=()=>setCity('van'); $('#c-edm').onclick=()=>setCity('edm');
 window.addEventListener('resize',draw); if(window.ResizeObserver) new ResizeObserver(()=>draw()).observe(mapEl);
 window.addEventListener('load',draw); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) draw(); });
 
-window.BD={S,$,esc,fmt,getJSON,addrHits,pathOf,draw,centroid,pip,area,statusOf,lowD,loadTile:(c,k)=>loadTile(c,k),card:()=>card(),select:sel=>select(sel),intro:()=>intro(),clearSel:()=>clearSel(),setCity:(c,k)=>setCity(c,k)};
+window.BD={S,$,esc,fmt,getJSON,addrHits,addrLabel,pathOf,draw,centroid,pip,area,statusOf,lowD,loadTile:(c,k)=>loadTile(c,k),card:()=>card(),select:sel=>select(sel),intro:()=>intro(),clearSel:()=>clearSel(),setCity:(c,k)=>setCity(c,k)};
 (async function init(){
   resize();
   const h=(location.hash||'').slice(1).match(/^(van|edm)-(m?\d+)_(m?\d+)-(.+)$/);
@@ -885,6 +887,7 @@ window.BD={S,$,esc,fmt,getJSON,addrHits,pathOf,draw,centroid,pip,area,statusOf,l
 <script src="f1tokens.js"></script>
 <script src="f1massing.js"></script>
 <script src="f1zones.js"></script>
+<script src="f1lift.js"></script>
 <script src="f1lib.js"></script>
 <script src="f1logic.js"></script>
 <script src="f1typ.js"></script>
@@ -896,6 +899,7 @@ window.BD={S,$,esc,fmt,getJSON,addrHits,pathOf,draw,centroid,pip,area,statusOf,l
 <script src="f1eng2.js"></script>
 <script src="f1siteplan.js"></script>
 <script src="f1place.js"></script>
+<script src="f1heat.js"></script>
 <script src="f1card7.js"></script>
 <script src="f1report8.js"></script>
 <script src="f1pick3.js"></script>

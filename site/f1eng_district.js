@@ -411,7 +411,8 @@ async function render3d(holder,D,cl,S){ await load3(); const T=window.THREE, [sx
 
  
  
-BD.f1d={state:()=>{ const D=DS.data; if(!D) return null; const cl=currentCluster(D); return {B:D.B,A:D.A,c:D.f.c,cluster:cl?cl.c.bld:[],loop:DS.lastRt||[]}; },    
+BD.f1d={gather:x=>gather(x),    
+  state:()=>{ const D=DS.data; if(!D) return null; const cl=currentCluster(D); return {B:D.B,A:D.A,c:D.f.c,cluster:cl?cl.c.bld:[],loop:DS.lastRt||[]}; },    
   treesNear:(c,p,r)=>treesNear(c,p,r), curve:()=>{ const c=DS.curve, m=a=>a?(a[0]+a[1])/2:null; return c&&c.sweet?{sweetBuildings:c.sweet.k,sweetCostAllHeat:m(c.sweet.la),sweetCostDcHeat:m(c.sweet.lc),demandPassesHeatAt:c.over?c.over.k:null,withinReach:c.N}:null; }, snap(){ return {sel:DS.sel,poly:DS.poly,capped:DS.capped,view:DS.view}; }, restore(s){ Object.assign(DS,s||{sel:null,poly:null,capped:false,view:'2d'},{lasso:false}); }};
 function rerender(){ const W=document.getElementById('f1v'); if(!W) return; const btn=W.querySelector('.f1v-strip [aria-current="true"]'); if(btn) btn.click(); }
 function update(){ const D=DS.data; if(!D) return; const W=document.getElementById('f1v'); if(!W) return; const cl=currentCluster(D);

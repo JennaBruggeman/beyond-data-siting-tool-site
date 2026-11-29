@@ -61,7 +61,7 @@ const CSS=`
 #f1lib .ti{display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:20px 40px;align-items:start}#f1lib .ti-l{padding-top:4px}#f1lib .ti h1{font-size:36px;margin:14px 0 18px}#f1lib .ti-lead{font-size:24px;line-height:1.42;color:var(--bd-ink,#1E2A47);margin:0 0 36px;max-width:420px}
 #f1lib .ti-st{display:block;margin:0 0 36px;border-top:1px solid var(--bd-rule,#D6DEEB)}#f1lib .ti-st>div{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--bd-rule,#D6DEEB)}#f1lib .ti-st dt{font-size:28px;font-weight:600;color:var(--bd-ink,#1E2A47);white-space:nowrap;font-variant-numeric:tabular-nums}#f1lib .ti-st dd{margin:0;flex:1 1 auto;display:flex;flex-direction:column;font-size:13px;color:var(--bd-ink-2,#4A5672)}#f1lib .ti-st dd b{font-size:15px;font-weight:600;color:var(--bd-ink,#1E2A47)}
 #f1lib .ti-go{font:inherit;font-size:16px;font-weight:600;color:#fff;background:var(--bd-ink,#1E2A47);border:0;border-radius:2px;padding:14px 44px;min-height:48px;cursor:pointer}#f1lib .ti-go:hover{background:#3D5185}#f1lib .ti-note{font-size:12.5px;color:var(--bd-ink-3,#5E6782);max-width:400px;margin:18px 0 0}
-#f1lib .ti-2d{margin:48px 0 0;padding-top:28px;border-top:1px solid #D6DEEB;max-width:1200px}#f1lib .ti-2d h2{font-size:22px;font-weight:500;margin:0 0 6px}#f1lib .ti-2d .ti-note{margin:0 0 16px}#f1lib .ti-d{margin:0;min-width:0}#f1lib .ti-d svg{display:block;width:100%;height:auto;max-width:900px}
+#f1lib .ti-plus{display:block;font-style:normal;margin-top:2px}#f1lib .ti-d-elev .an-bar,#f1lib .ti-d-elev .an-list{display:none}#f1lib .ti-d-elev .an-cap{font-size:15px;min-height:0;margin:10px 0 0;max-width:none;color:#4A5672}#f1lib .ti-2d{margin:48px 0 0;padding-top:28px;border-top:1px solid #D6DEEB;max-width:1200px}#f1lib .ti-2d h2{font-size:22px;font-weight:500;margin:0 0 6px}#f1lib .ti-2d .ti-note{margin:0 0 16px}#f1lib .ti-d{margin:0;min-width:0}#f1lib .ti-d svg{display:block;width:100%;height:auto;max-width:900px}
 @media (max-width:760px){ #f1lib main{padding:16px 16px 60px} #f1lib .plans{grid-template-columns:1fr} #f1lib .ti{grid-template-columns:minmax(0,1fr);gap:0}#f1lib .ti-st>div{flex-wrap:wrap;gap:4px 14px}#f1lib .ti-st dt{font-size:24px}#f1lib .ti-st dd{min-width:0}#f1lib .ti-l{display:contents}#f1lib .ti .crumb{order:1}#f1lib .ti h1{order:2;font-size:30px;margin:8px 0 10px}#f1lib .ti-lead{order:3;font-size:20px;margin:0 0 12px}#f1lib .ti-d{order:4;margin:0 -16px}#f1lib .ti-st{order:5;margin:16px 0 20px}#f1lib .ti-go{order:6;width:100%}#f1lib .ti-note{order:7} }`;
 function css(){ if(document.getElementById('f1lib-css')) return; const s=document.createElement('style'); s.id='f1lib-css'; s.textContent=CSS; document.head.appendChild(s); }
 function shell(title,body){ css(); let W=document.getElementById('f1lib'); if(!W){ W=document.createElement('div'); W.id='f1lib'; W.setAttribute('role','dialog'); W.setAttribute('aria-modal','true'); document.body.appendChild(W); OPENER=document.activeElement;    
@@ -110,33 +110,40 @@ function titles(V){ const lotOf=v=>String(v.id).replace(/^lib_/,'').split('_')[0
   for(const a of Object.values(g)) a.forEach((v,i)=>{ out[v.id]=vTitle(v)+(a.length>1?` · layout ${String.fromCharCode(65+i)}`:''); }); return out; }
  
 const TI=()=>{ try{ if(/[?&]typointro=off\b/.test(location.search)) return false; }catch(e){} return !(BD.F1FLAGS&&BD.F1FLAGS.typoIntro===false); };
-let TIM=null, COVL=null; const TISVG={};
-const TPREV=()=>{ try{ return /[?&]preview\b/.test(location.search); }catch(e){ return false; } };
+let TIM=null, COVL=null, TCNT=null; const TISVG={};
+const TYPO_ELEV=true;    
+const TPREV=()=>{ try{ return BD.previewOn?BD.previewOn():/[?&]preview\b/.test(location.search); }catch(e){ return false; } };    
 let ANL=null; const animLib=()=>ANL||(ANL=(window.BD.anim&&window.BD.anim.mountAll)?Promise.resolve(window.BD.anim):new Promise((ok,no)=>{ const t=document.createElement('script'); t.src=(BD.ASSET_BASE||'')+'f1anim.js'; t.onload=()=>ok(window.BD.anim); t.onerror=()=>{ ANL=null; no(new Error('f1anim.js')); }; document.head.appendChild(t); }));
 const phone=()=>{ try{ return matchMedia('(max-width:760px)').matches; }catch(e){ return false; } };
 async function tiDraw(id,w){ const k=id+'_'+w; if(TISVG[k]!=null) return TISVG[k]; try{ const r=await fetch((BD.ASSET_BASE||'')+'f1/typo/'+k+'.svg'); TISVG[k]=r.ok?await r.text():''; }catch(e){ TISVG[k]=''; } if(!/^\s*<svg[\s>]/.test(TISVG[k])) TISVG[k]=''; return TISVG[k]; }
 async function intro(id){ if(!TI()) return typology(id); AT=['intro',id]; const [T,L]=await Promise.all([typologies(),library()]), t=T.find(x=>x.id===id)||{name:id};
-  if(!TIM) TIM=await BD.getJSON('f1/typo/typo_intro.json').catch(()=>({pages:{}})); if(!COVL) COVL=await BD.getJSON('data/coverage_public.json').catch(()=>({}));
+  if(!TIM) TIM=await BD.getJSON('f1/typo/typo_intro.json').catch(()=>({pages:{}})); if(!COVL) COVL=await BD.getJSON('data/coverage_public.json').catch(()=>({})); if(!TCNT) TCNT=await BD.getJSON('f1/typo/typo_counts.json').catch(()=>({}));    
   const M=(TIM.pages||{})[id]||{}, w=phone()?390:1440, svg=await tiDraw(id,w);
   if(AT[0]!=='intro'||AT[1]!==id) return;    
   const V=L.variants.filter(v=>v.typology===id&&tg(v,'density')==='1-3'), MWs=V.map(v=>+v.MW).filter(x=>x>0);
   const lots=c=>{ const b=COVL&&COVL[c]&&COVL[c].byDensity&&COVL[c].byDensity['1-3']; const n=b&&b.byTypology?b.byTypology[id]:null; return n==null?null:n; };
-  const lv=lots('van'), le=lots('edm'), nf=x=>x==null?'–':Number(x).toLocaleString('en-CA');
-  const st=[[nf(V.length),'variants','tested buildings of this typology, at 1-3 storeys'],
-    [`${nf(lv)} · ${nf(le)}`,'lots it fits','Vancouver · Edmonton, at 1-3 storeys'],
-    [MWs.length?`${Math.min(...MWs).toFixed(2)} to ${Math.max(...MWs).toFixed(2)} MW`:'–','server power','at 1-3 storeys']];
+  const kind=k=>{ const b=COVL&&COVL.van&&COVL.van[k]&&COVL.van[k].byDensity&&COVL.van[k].byDensity['1-3']; return b&&b.byTypology?(+b.byTypology[id]||0):0; };    
+  const eOld=+(((TCNT||{}).edmOld13||{})[id])||0, e0=lots('edm');
+  const lv=lots('van'), le=e0==null?null:e0+eOld, nf=x=>x==null?'–':Number(x).toLocaleString('en-CA');
+  const rz=kind('needsRezoning'), jn=kind('joined'), plus=[rz?`${nf(rz)} if rezoned`:'',jn?`${nf(jn)} joined site${jn===1?'':'s'}`:''].filter(Boolean).join(', ');
+  const VO=!!window.BD_PUBLIC;    
+  const st=[[nf(V.length),VO?'Vancouver variants':'variants',VO?'tested buildings of this typology in Vancouver, at 1-3 storeys':'tested buildings of this typology, at 1-3 storeys'],
+    [`${nf(lv)} · ${nf(le)}`,'single lots','Vancouver · Edmonton, at 1-3 storeys'+(plus?`<em class="ti-plus">Vancouver: plus ${plus}</em>`:''),true],
+    [MWs.length?`${Math.min(...MWs).toFixed(2)} to ${Math.max(...MWs).toFixed(2)} MW`:'–','server power',VO?'Vancouver variants, at 1-3 storeys':'at 1-3 storeys']];
   const lead=M.lead||t.lead||'';
   const W=shell(t.name,`<div class="ti"><div class="ti-l"><div class="crumb"><button data-lib="index">Typology library</button></div><h1>${mark(id,26)}${esc(M.title||t.name)}</h1><p class="ti-lead">${esc(lead)}</p>
-    <dl class="ti-st">${st.map(([v,l,d])=>`<div><dt>${esc(v)}</dt><dd><b>${esc(l)}</b><span>${esc(d)}</span></dd></div>`).join('')}</dl>
+    <dl class="ti-st">${st.map(([v,l,d,raw])=>`<div><dt>${esc(v)}</dt><dd><b>${esc(l)}</b><span>${raw?d:esc(d)}</span></dd></div>`).join('')}</dl>
     <button type="button" class="ti-go" data-lib="list|${esc(id)}">See the variants</button>
     <p class="ti-note">Counts for 1-3 storeys, the list’s first filter. The drawing is schematic: people, furniture and where rooms sit are drawn, not data.</p></div>
     <figure class="ti-d" data-ti="${w}">${svg?svg.replace('<svg ','<svg aria-label="'+esc((M.title||t.name)+': '+lead+(M.closeup?' Close-up: '+M.closeup+'.':''))+'" '):'<p class="ld">The drawing for this typology is not in the tool yet.</p>'}</figure></div>`);
   try{ const g=W.querySelector('.ti-d>svg'); if(g){ const bb=g.getBBox(), vb=g.viewBox.baseVal, pad=12; if(bb&&bb.width>50&&bb.height>50){ const x0=Math.max(vb.x,bb.x-pad), y0=Math.max(vb.y,bb.y-pad), x1=Math.min(vb.x+vb.width,bb.x+bb.width+pad), y1=Math.min(vb.y+vb.height,bb.y+bb.height+pad); g.setAttribute('viewBox',`${x0} ${y0} ${x1-x0} ${y1-y0}`); } } }catch(e){}
    
    
-  if(TPREV()){ const n=id==='community_pool'?'streetpool2':'street_'+id, l=W.querySelector('.ti');
-    if(l) l.insertAdjacentHTML('afterend',`<section class="ti-2d" aria-label="From the street to a section"><h2>From the street to a section</h2><p class="ti-note">Preview for review. Schematic: rooms, people and furniture are drawn, not data.</p><div data-anim="${esc(n)}"></div></section>`);
-    animLib().then(A=>{ if(A&&AT[0]==='intro'&&AT[1]===id) A.mountAll(W.querySelector('.ti-2d')); }).catch(e=>console.warn('typology 2D',e)); }
+   
+  if(TYPO_ELEV){ const n=id==='community_pool'?'streetpool2':'street_'+id;    
+    fetch((BD.ASSET_BASE||'')+'f1/anim/'+n+'/'+n+'.json',{method:'HEAD'}).then(r=>{ if(!r.ok||AT[0]!=='intro'||AT[1]!==id) return;
+      const fg=W.querySelector('.ti-d'); if(!fg||fg.querySelector('[data-anim]')) return; fg.classList.add('ti-d-elev'); fg.innerHTML=`<div data-anim="${esc(n)}"></div>`;
+      return animLib().then(A=>{ if(A&&AT[0]==='intro'&&AT[1]===id) A.mountAll(fg); }); }).catch(e=>console.warn('typology 2D',e)); }
   if(!TI.rs){ TI.rs=true; let tm=null; addEventListener('resize',()=>{ clearTimeout(tm); tm=setTimeout(()=>{ const f=document.querySelector('#f1lib .ti-d'); if(f&&AT[0]==='intro'&&+f.dataset.ti!==(phone()?390:1440)) intro(AT[1]); },200); }); }
   return W; }
 async function typology(id){ AT=['typ',id]; const [T,L]=await Promise.all([typologies(),library()]), t=T.find(x=>x.id===id)||{name:id}, V=L.variants.filter(v=>v.typology===id);

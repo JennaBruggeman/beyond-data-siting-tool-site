@@ -19,7 +19,7 @@ const sizedRooms=Z=>(Z&&Z.rooms||[]).filter(r=>+r.m2>0);
 const ZONES=[['public-program','Public program',true],['public-support','Public support',true],['dc','Data-centre support',false]];
 function chart(P,o){ o=o||{}; const W=o.W||920, ZB={}; for(const z of P.zones||[]) ZB[z.zone]=z;
   const tot=Math.max(...ZONES.map(([z])=>+(ZB[z]&&ZB[z].area)||0),1), sc=W/tot; let out='';
-  for(const [z,lab,sized] of ZONES){ const Z=ZB[z]; if(!Z) continue; const area=+Z.area||0;
+  for(const [z,lab,sized] of ZONES){ const Z=ZB[z]; if(!Z) continue; if(!sized&&!(Z.holds||[]).length) continue;     const area=+Z.area||0;
     out+=`<div class="rm-z"><div class="rm-h"><b>${esc(lab)}</b>${sized?`<b>${n0(area)} m²<span class="rm-all"> all storeys</span></b>`:''}</div>`;
     const noA=sized?(Z.rooms||[]).filter(r=>!(+r.m2>0)):[];
      
@@ -63,6 +63,6 @@ async function build(x){ css(); let b=null; try{ b=BD.f1best?await BD.f1best.for
     hero:[...(pp?[{v:n0(pp.area),u:' m²',l:`public program, all storeys, in ${sizedRooms(pp).length} rooms`}]:[]),...(ps?[{v:n0(ps.area),u:' m²',l:`public support, all storeys, in ${sizedRooms(ps).length} rooms`}]:[])],
     foot:'Rooms are suggestions for the next design stage; none has been designed. Public rooms sized from the layout; data-centre rooms named, not sized.',
     src:['Room breakdown: the tool’s merged library (25 Nov 2026), rooms scaled from the typology definitions with their sources; schematic.']}; }
-(function wire(n){ const C=BD.f1cards; if(!C||!C.add){ if((n||0)<100) setTimeout(()=>wire((n||0)+1),100); return; } C.add('architecture','Rooms in each zone',{build}); })();
+(function wire(n){ const C=BD.f1cards; if(!C||!C.add){ if((n||0)<100) setTimeout(()=>wire((n||0)+1),100); return; } C.add('architecture','Rooms in each zone',{async build(x){ const o=await build(x)||{}; try{ const g=BD.f1guidance?await BD.f1guidance(x):null; if(g&&g.html){ o.draw=(o.draw||'')+g.html; o.src=[].concat(o.src||[],g.src||[]); } }catch(e){} return o; }});     })();
 BD.f1rooms={resolve,record,chart,build,css,CSS};
 })();

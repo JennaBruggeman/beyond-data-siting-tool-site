@@ -18,10 +18,10 @@ function energy(d){ const R=(BD.eng&&BD.eng.R)||{}, P=R.pue||[1.4,1.55], LF=R.lf
     t(xB+7,yI-34,'Servers',15,600,INK,'middle',1), t(xB+7,yI-12,`${f2(MW)} MW · ${n0(yr(MW)[0])}–${n0(yr(MW)[1])} MWh a year`,13,400,INK2,'middle',1),
     t(xB+7,yO+hO+20,'Cooling and power losses',15,600,INK,'middle',1), t(xB+7,yO+hO+44,`${f2(MW*P[0]-MW)}–${f2(OVH)} MW (PUE ${P[0]}–${P[1]})`,13,400,INK2,'middle',1),
     t(xC+7,yH+hF+22,'Heat out',15,600,INK,'middle',1), t(xC+7,yH+hF+46,`up to ${f2(FAC)} MW (upper bound)`,13,400,INK2,'middle',1),
-    t(xD+22,yH+40+hF/2-8,'Rejected at the plant',15,600), t(xD+22,yH+40+hF/2+14,'air-cooled chillers',13,400,INK2), t(xD+22,yH+40+hF/2+34,`up to ${f2(FAC)} MW (upper bound)`,13,400,INK2),
+    t(xD+22,yH+40+hF/2-8,'Thrown away at the plant',15,600), t(xD+22,yH+40+hF/2+14,'air-cooled chillers',13,400,INK2), t(xD+22,yH+40+hF/2+34,`up to ${f2(FAC)} MW (upper bound)`,13,400,INK2),
     t(xD+22,yP+8,'To the public floors',15,600), t(xD+22,yP+26,'share not known',13,400,INK2) ];
   return `<svg viewBox="0 0 ${W+300} ${H}" role="img" aria-label="Where the power goes, to scale in megawatts" style="width:100%;height:auto;font-family:'IBM Plex Sans',system-ui,sans-serif">${o.join('')}</svg>
-    <p class="c7-n">Servers ${f2(MW)} MW is the reference layout’s IT load (single source). Power in = servers × PUE ${P[0]}–${P[1]}; bands drawn at ${P[1]}. Yearly figures use a load factor of ${LF[0]}–${LF[1]}. Bands are to scale in MW; rounded to 2 decimals, so parts may not add exactly.</p>
+    <p class="c7-n">Servers ${f2(MW)} MW is ${d.of?esc(d.of):'the reference layout’s'} IT load (single source). Power in = servers × PUE ${P[0]}–${P[1]}; bands drawn at ${P[1]}. Yearly figures use a load factor of ${LF[0]}–${LF[1]}. Bands are to scale in MW; rounded to 2 decimals, so parts may not add exactly.</p>
     <details class="c7-d"><summary>How it is worked out</summary><p>Power in = IT MW × PUE · yearly = MW × 8,760 h × load factor · losses = power in − IT · heat out = power in. PUE: Lawrence Berkeley National Laboratory 2023 and the Uptime Institute 2025 survey (industry figures, not this design). Load factor: Uptime Institute 2024 survey (low), Fan et al. 2007 (high). All of an air-cooled hall’s heat goes to the chillers until a heat pump lifts some of it.</p></details>`; }
 
 function groups(d){ const G=d.G||{}, BOH=new Set(d.clinicBOH||[]), SMALL=d.small||15, TINY=d.tiny||5, nm=r=>String(r.name).split(' (')[0];
@@ -52,6 +52,59 @@ const CSS=`<style>.c7 h3{margin:18px 0 4px;font-size:18px;font-weight:600;color:
  .c7-w{font-size:12.5px;color:${INK2};line-height:1.35} .c7-w small{display:block;font-size:12px;color:#5E6782} .c7-low{color:${LOW}} .c7-w details summary{cursor:pointer;color:${INK}} .c7-w details p{margin:2px 0 0}
  .c7-d{font-size:12.5px;color:${INK2}} .c7-d summary{cursor:pointer;color:${INK}} @media (max-width:820px){ .c7-r{grid-template-columns:1fr} }</style>`;
 
-async function html(){ const d=await get(); if(!d) return ''; return `${CSS}<section class="c7"><h3>Where the power goes</h3><p class="c7-n">At full load. Every watt the building draws ends up as heat; the question is how much of it the public floors use.</p>${energy(d)}<h3>The rooms, to scale</h3>${roomsHTML(d)}</section>`; }
-BD.f1card7={html};
+async function html(){ const d=await get(); if(!d) return ''; return `${CSS}<section class="c7"><h3>Where the power and heat go</h3><p class="c7-n">In a year. Every watt the building draws ends up as heat; the question is where it goes.</p>${heatFlow({MW:+d.MW,D:null,of:'the reference layout’s'})}<h3>The rooms, to scale</h3>${roomsHTML(d)}</section>`; }
+ 
+const s2=v=>{ v=+v; if(!(v>0)) return '0'; const p=Math.pow(10,Math.floor(Math.log10(v))-1); return (Math.round(v/p)*p).toLocaleString('en-CA'); };
+const HCOP=[3.1,3.6];    
+const VIO='#7A4FE0', RED='#C0392B';
+function heatFlow(o){ const R=(BD.eng&&BD.eng.R)||{}, P=R.pue||[1.4,1.55], LF=R.lfR||[0.4,0.6], MW=+o.MW; if(!(MW>0)) return '';
+  const h=8760, S=[MW*h*LF[0],MW*h*LF[1]], F=[S[0]*P[0],S[1]*P[1]], L=[F[0]-S[0],F[1]-S[1]], D=Array.isArray(o.D)&&o.D[1]>0?o.D:null;
+  const N=D?[Math.max(0,S[0]-D[1]),Math.max(0,S[1]-D[0])]:null, E=D?[D[0]/HCOP[1],D[1]/HCOP[0]]:null;
+  const Wv=980, top=46, K=230/F[1], xA=170, xB=390, xC=610, nw=14, gap=26;
+  const hF=F[1]*K, hS=S[1]*K, hL=L[1]*K, hD=D?Math.max(1.2,D[1]*K):0, hN=hS-(D?D[1]*K:0);
+  const yA=top, yBs=top, yBl=top+hS+gap, yCd=top-18, yCn=yCd+hD+(D?14:0), yCr=yBl+12;
+  const band=(x0,a0,b0,x1,a1,b1,fill,op,dash)=>{ const m=(x0+x1)/2; return '<path d="M'+x0+','+a0+'C'+m+','+a0+' '+m+','+a1+' '+x1+','+a1+'L'+x1+','+b1+'C'+m+','+b1+' '+m+','+b0+' '+x0+','+b0+'Z" fill="'+(dash?'none':fill)+'" fill-opacity="'+(op||1)+'"'+(dash?' stroke="'+fill+'" stroke-width="1.4" stroke-dasharray="4 3"':'')+'/>'; };
+  const node=(x,y,hh,fill)=>'<rect x="'+x+'" y="'+y+'" width="'+nw+'" height="'+Math.max(1.2,hh)+'" fill="'+fill+'"/>';
+  const T=(x,y,str,o2)=>{ o2=o2||{}; return '<text class="hf-t" x="'+x+'" y="'+y+'" font-size="'+(o2.sz||15)+'" font-weight="'+(o2.w||400)+'" fill="'+(o2.c||INK)+'" text-anchor="'+(o2.a||'start')+'">'+esc(str)+'</text>'; };
+  const num=(x,y,n,c)=>'<g class="hf-n"><circle cx="'+x+'" cy="'+y+'" r="11" fill="#fff" stroke="'+(c||INK)+'" stroke-width="1.4"/><text x="'+x+'" y="'+y+'" dominant-baseline="central" font-size="14" font-weight="600" fill="'+(c||INK)+'" text-anchor="middle">'+n+'</text></g>';
+  const out=[], key=[];
+   
+  out.push(node(xA,yA,hF,ELEC), band(xA+nw,yA,yA+hS,xB,yBs,yBs+hS,ELEC,.55), band(xA+nw,yA+hS,yA+hF,xB,yBl,yBl+hL,ELEC,.35), node(xB,yBs,hS,HALL), node(xB,yBl,hL,DCS));
+  key.push(['Power in',s2(F[0])+'–'+s2(F[1])+' MWh a year (servers × PUE '+P[0]+'–'+P[1]+')'],['Servers',MW.toFixed(2)+' MW · '+s2(S[0])+'–'+s2(S[1])+' MWh a year; all of it becomes heat'],['Cooling and power losses',s2(L[0])+'–'+s2(L[1])+' MWh a year']);
+  out.push(num(xA-22,yA+hF/2,1), T(xA-40,yA+hF/2-6,'Power in',{a:'end',w:600}), T(xA-40,yA+hF/2+14,s2(F[0])+'–'+s2(F[1]),{a:'end',sz:13,c:INK2}), T(xA-40,yA+hF/2+31,'MWh a year',{a:'end',sz:13,c:INK2}));
+  out.push(num(xB+nw/2,yBs-16,2), T(xB+nw/2,yBs-34,'Servers '+MW.toFixed(2)+' MW',{a:'middle',w:600,sz:14}), num(xB+nw/2,yBl+hL+18,3), T(xB+nw/2,yBl+hL+48,'Cooling and power losses',{a:'middle',sz:13,c:INK2}));
+   
+  if(D){ out.push(band(xB+nw,yBs,yBs+D[1]*K,xC,yCd,yCd+hD,VIO,.95), node(xC,yCd,hD,VIO));
+    const bw=84, hx=Math.round((xB+nw+xC)/2-bw/2), hy=Math.round((yBs+yCd)/2)-12; out.push('<rect x="'+hx+'" y="'+hy+'" width="'+bw+'" height="24" rx="3" fill="#fff" stroke="'+VIO+'" stroke-width="1.4"/>', T(hx+bw/2,hy+16,'heat pump',{a:'middle',sz:12,c:VIO,w:600}), '<path d="M'+(hx+bw/2)+','+(hy-22)+' L'+(hx+bw/2)+','+hy+'" stroke="'+ELEC+'" stroke-width="2.2"/>', T(hx+bw/2+8,hy-12,'+ electricity '+s2(E[0])+'–'+s2(E[1])+' MWh',{sz:11,c:INK2}));
+    out.push(num(xC+nw+16,yCd+hD/2,4,VIO), T(xC+nw+32,yCd+hD/2-4,'To the public floors',{w:600,c:VIO}), T(xC+nw+32,yCd+hD/2+14,s2(D[0])+'–'+s2(D[1])+' MWh a year, all of their heat need',{sz:13,c:INK2}));
+    key.push(['To the public floors',s2(D[0])+'–'+s2(D[1])+' MWh a year, all of their heat need, with a heat pump (COP '+HCOP[0].toFixed(1)+'–'+HCOP[1].toFixed(1)+'; electricity in about '+s2(E[0])+'–'+s2(E[1])+' MWh a year)']);
+    out.push(band(xB+nw,yBs+D[1]*K,yBs+hS,xC,yCn,yCn+hN,VIO,.08), band(xB+nw,yBs+D[1]*K,yBs+hS,xC,yCn,yCn+hN,VIO,1,true), '<rect x="'+xC+'" y="'+yCn+'" width="'+nw+'" height="'+hN+'" fill="none" stroke="'+VIO+'" stroke-width="1.4" stroke-dasharray="4 3"/>');    
+    out.push(num(xC+nw+16,yCn+hN/2,5,VIO), T(xC+nw+32,yCn+hN/2-4,'Could go to neighbours (up to)',{w:600,c:VIO}), T(xC+nw+32,yCn+hN/2+14,'up to about '+s2(N[0])+'–'+s2(N[1])+' MWh a year at about 18 °C',{sz:13,c:INK2}), T(xC+nw+32,yCn+hN/2+31,'if the cooling runs through water; less with outside air',{sz:13,c:INK2}));
+    key.push(['Could go to neighbours (up to)','up to about '+s2(N[0])+' to '+s2(N[1])+' MWh a year at about 18 °C, if the cooling runs through water. Less if it cools with outside air. If no one takes it, it is thrown away at the plant too.']); }
+  else { out.push(band(xB+nw,yBs,yBs+hS,xC,yCn,yCn+hS,VIO,.35), node(xC,yCn,hS,VIO), num(xC+nw+16,yCn+hS/2,4,VIO), T(xC+nw+32,yCn+hS/2-4,'The servers’ heat',{w:600,c:VIO}), T(xC+nw+32,yCn+hS/2+14,'the public floors’ share: not known',{sz:13,c:INK2}));
+    key.push(['The servers’ heat','how much of it the public floors use is not known for this layout']); }
+   
+  out.push(band(xB+nw,yBl,yBl+hL,xC,yCr,yCr+hL,RED,.5), node(xC,yCr,hL,RED), num(xC+nw+16,yCr+hL/2,D?6:5,RED), T(xC+nw+32,yCr+hL/2-4,'Thrown away at the plant',{w:600,c:RED}), T(xC+nw+32,yCr+hL/2+14,s2(L[0])+'–'+s2(L[1])+' MWh a year of losses',{sz:13,c:INK2}), T(xC+nw+32,yCr+hL/2+31,'plus any server heat not sent on',{sz:13,c:INK2}));
+  key.push(['Thrown away at the plant',s2(L[0])+'–'+s2(L[1])+' MWh a year: the cooling and power losses, as heat, plus any server heat not sent on to the public floors or neighbours']);
+  const H=Math.max(yCr+hL,yBl+hL)+70;
+  const svg='<svg class="hf" data-fit="1" viewBox="0 0 '+Wv+' '+H+'" role="img" aria-label="Where the power and heat go in a year, to scale in MWh" style="width:100%;height:auto;font-family:\'IBM Plex Sans\',system-ui,sans-serif">'+out.join('')+'</svg>';
+  const list='<ol class="hf-key">'+key.map(([k,v])=>'<li><b>'+esc(k)+'</b> '+esc(v)+'</li>').join('')+'</ol>';
+  const where=o.where?'<p class="hf-where"><b>Where the spare heat could go.</b> '+esc(o.where)+'</p>':'';
+  const foot='<details class="hf-how"><summary>How it is worked out</summary><p class="c7-n">Bands to scale in MWh a year, drawn at the upper end (load factor '+LF[1]+', PUE '+P[1]+'). Servers '+MW.toFixed(2)+' MW is '+esc(o.of||'this layout’s')+' IT load. '+(D?'The public floors’ heat need is the layout’s own estimate; the heat pump’s COP '+HCOP[0].toFixed(1)+'–'+HCOP[1].toFixed(1)+' is from the register (waste-heat heat pumps to 70 °C: 3.1 at 1 MW, 3.6 at 3 MW). ':'')+'Rounded; parts may not add exactly. Whatever heat is not sent on is thrown away at the plant.</p></details>';
+  return '<style>.hf-where{margin:12px 0 4px;padding:8px 10px;border-left:3px solid '+VIO+';background:#F6F3FD;font-size:13.5px;line-height:1.5;color:'+INK+'}.hf-how{margin:8px 0 0}.hf-how summary{cursor:pointer;font-size:12.5px;color:'+INK2+'}.hf-key{margin:10px 0 0;padding-left:1.4em;font-size:13px;line-height:1.5;color:'+INK+'}.hf-key li{margin:0 0 4px}@media (min-width:761px){.hf-key{display:none}}@media (max-width:760px){.hf .hf-t{display:none}.hf .hf-n circle{r:28px;stroke-width:3px}.hf .hf-n text{font-size:34px}}</style>'+svg+list+where+foot; }
+ 
+function heatA2(o){ const R=(BD.eng&&BD.eng.R)||{}, P=R.pue||[1.4,1.55], LF=R.lfR||[0.4,0.6], MW=+o.MW, D=o.D, h=8760;
+  const S=[MW*h*LF[0],MW*h*LF[1]], F=[S[0]*P[0],S[1]*P[1]], L=[F[0]-S[0],F[1]-S[1]], N=[Math.max(0,S[0]-D[1]),Math.max(0,S[1]-D[0])], E=[D[0]/HCOP[1],D[1]/HCOP[0]], r=a=>s2(a[0])+'–'+s2(a[1]);
+  const fig={powerIn:r(F),servers:MW.toFixed(2)+' MW',losses:r(L),pub:r(D),hpElec:r(E),nb:r(N),nbWhere:o.where||'',u:{powerIn:F[1],servers:S[1],losses:L[1],pub:D[1],hpElec:E[1],nb:N[1],rej:L[1]}};
+  const note='<details class="hf-how"><summary>How it is worked out</summary><p class="c7-n">Power in = servers × PUE '+P[0]+'–'+P[1]+'; yearly figures use a load factor of '+LF[0]+'–'+LF[1]+'; bands to scale in MWh a year at the upper end. Servers '+MW.toFixed(2)+' MW is '+esc(o.of||'this layout’s')+' IT load. The public floors’ heat need is the layout’s own estimate; the heat pump’s COP '+HCOP[0].toFixed(1)+'–'+HCOP[1].toFixed(1)+' is from the register (waste-heat heat pumps to 70 °C: 3.1 at 1 MW, 3.6 at 3 MW); its electricity = heat delivered ÷ COP. “Could go to neighbours” = the servers’ heat less the public floors’ need, if the cooling runs through water. Whatever heat is not sent on is thrown away at the plant. Rounded to 2 significant figures; parts may not add exactly.</p></details>';
+  return '<style>.hf-how{margin:8px 0 0}.hf-how summary{cursor:pointer;font-size:12.5px;color:'+INK2+'}.c7{width:100%}.hf2{min-height:240px;width:100%;align-self:stretch;box-sizing:border-box}</style><div class="hf2" data-hd="'+esc(JSON.stringify(fig))+'"></div>'+note; }
+let HDT=null; const HRO=typeof ResizeObserver!=='undefined'?new ResizeObserver(es=>{ es.forEach(e=>{ const el=e.target, w=Math.round(e.contentRect.width); if(w>=200&&el.dataset.w!==String(w)) draw1(el,w); }); }):null;
+function draw1(el,w){ el.dataset.w=String(w); try{ window.heatDiagram(el,'A',JSON.parse(el.dataset.hd)); }catch(e){ console.warn('heat diagram',e); } }
+function hdRun(){ if(!window.heatDiagram) return; document.querySelectorAll('.hf2[data-hd]').forEach(el=>{ if(HRO&&!el.dataset.ro){ el.dataset.ro='1'; HRO.observe(el); } const w=el.clientWidth; if(w<200||el.dataset.w===String(w)) return; draw1(el,w); }); }
+try{ new MutationObserver(()=>{ if(document.querySelector('.hf2[data-hd]:not([data-w])')) hdRun(); }).observe(document.documentElement,{childList:true,subtree:true}); addEventListener('resize',()=>{ clearTimeout(HDT); HDT=setTimeout(()=>{ document.querySelectorAll('.hf2[data-w]').forEach(el=>{ if(el.dataset.w!==String(el.clientWidth)) delete el.dataset.w; }); hdRun(); },150); }); }catch(e){}
+function heat(o){ if(!(+o.MW>0)) return ''; if(Array.isArray(o.D)&&o.D[1]>0&&window.heatDiagram) return CSS+'<section class="c7">'+heatA2(o)+'</section>';
+  return CSS+'<section class="c7"><h3>Where the power and heat go</h3><p class="c7-n">'+(o.who?esc(o.who)+'. ':'')+'In a year. Every watt the building draws ends up as heat; the question is where it goes.</p>'+heatFlow(o)+'</section>'; }
+ 
+function flow(MW,who){ if(!(+MW>0)) return ''; return `${CSS}<section class="c7"><h3>Where the power goes</h3><p class="c7-n">${who?esc(who)+'. ':''}At full load. Every watt the building draws ends up as heat; the question is how much of it the public floors use.</p>${energy({MW:+MW,of:'this layout’s'})}</section>`; }
+BD.f1card7={html,flow,heat,s2,ref:get};
 })();

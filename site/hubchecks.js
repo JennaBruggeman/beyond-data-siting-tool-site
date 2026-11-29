@@ -336,7 +336,7 @@ function portal(G) {
   const same = new Set([door[1], door[2]]).size === new Set([P[1], P[2]]).size && [door[1], door[2]].every(z => z === P[1] || z === P[2]) && [P[1], P[2]].every(z => z === door[1] || z === door[2]);
   const gap = hyp(door[3] - P[3], door[4] - P[4]), w = door.length > 6 ? door[6] : 0.9;
   const probs = (same ? [] : ['joins other rooms than the portal']).concat(gap <= 3.0 + 1e-6 ? [] : [`${f1(gap)} m from the portal (> 3.0)`]).concat(w >= 0.9 - 1e-6 ? [] : [`${w.toFixed(2)} m wide (< 0.9)`]);
-  const txt = `exit door beside the portal (${P[1]}–${P[2]}), ${f1(w)} m wide, ${f1(gap)} m from it [script]; hardware: ${H[0][1]}: check in design` + (probs.length ? `; FAILS: ${probs.join('; ')}` : '');
+  const txt = `exit door beside the portal (${P[1]}–${P[2]}), ${f1(w)} m wide, ${f1(gap)} m from it; hardware: ${H[0][1]}: check in design` + (probs.length ? `; FAILS: ${probs.join('; ')}` : '');
   return [probs.length ? 'fail' : 'tight', txt, !probs.length];
 }
 
@@ -1285,7 +1285,7 @@ function sep2hWalls(G, cfg) {
 }
 function sep2hText(G, cfg) {
   const W = sep2hWalls(G, cfg);
-  if (!W.size) return ['pass', 'no storey where hub rooms meet data-centre rooms [script]'];
+  if (!W.size) return ['pass', 'no storey where hub rooms meet data-centre rooms'];
   const bad = [...W.values()].some(([, u]) => u > 0.3);
   const t = [...W.entries()].sort((a, b) => a[0] - b[0]).map(([st, [L, u]]) => `storey ${st}: 2 h walls between the hub and the data-centre rooms, cores, bays and plant beside it, ${pyFixed(L, 1)} m` + (u > 0.3 ? `, ${pyFixed(u, 1)} m NOT marked` : ', all dashed')).join('; ');
   return [bad ? 'fail' : 'pass', t + ' [script, ]'];
@@ -1499,7 +1499,7 @@ function intakeRow(G, cfg, C = 'VBBL') {
   const txt = 'one intake per zone, placed by the script at the best point on its walls (1.5 m up) or roof (0.3 m up); best spot found; actual HVAC layout may differ: '
     + parts.join(' · ') + '. Needs: generator exhaust ≥ 3.0 m (vent for combustion products; 3–10 m tight, ASHRAE 62.1, our reading), '
     + 'bays and arterial roads ≥ 7.6 m, chiller discharge ≥ 7.6 m; 3-D distance (our reading); generator exhaust 3.5 m up (?). '
-    + 'Garbage, kitchen and sanitary vents not drawn [script]';
+    + 'Garbage, kitchen and sanitary vents not drawn';
   return [worst, 'Outdoor air intakes', `BCBC 2018 Table 6.3.2.9 (${C} to confirm); project decision, 11 Nov; `, txt];
 }
 
@@ -1552,7 +1552,7 @@ function cPads(G, m, cfg) {
     parts.push(`${d.id}: ${n1(s_)} m to the nearest structure (${what}; ≥ 1.0)` + (d.pad < 50 ? `, ${n1(d.pad)} m to the next pad (≥ 1.0)` : '') + `, best front clear ${n1(fr)} m (≥ 3.0)`);
   }
   const mg = Math.min(...margins);
-  return [cst(mg >= -1e-6, mg), `${A.length} pads: ` + parts.join('; ') + ' (ES54 F0-02.01-.02; structures = buildings, generator sets, chillers at grade, yard fences: our reading; front = the best side, not drawn) [script]'];
+  return [cst(mg >= -1e-6, mg), `${A.length} pads: ` + parts.join('; ') + ' (ES54 F0-02.01-.02; structures = buildings, generator sets, chillers at grade, yard fences: our reading; front = the best side, not drawn)'];
 }
 function cStoreys(G) {
   const sts = storeys(G);
@@ -1730,10 +1730,10 @@ function walkRow(G, cfg) {
   return [S_(s), 'Walkways carry their load', `${C} 3.4.3.2.(1)(a); project decision, 9 Nov`, t_(s, txt + `. Load per exit: the storey's public load (${hub}) split over its ${n} exits, each at least half where there are two (3.4.3.2.(7)); data-centre storeys at 46 m² a person (storage, fallback for designed staff, our reading)`)];
 }
 function reachRow(G) {
-  let out; try { out = reach(G).out; } catch (ex) { return ['?', 'T-reach (doors, lines, through-rooms, lobby)', 'spec rule 15d; ', `not run (${ex.message}) [script]`]; }
+  let out; try { out = reach(G).out; } catch (ex) { return ['?', 'T-reach (doors, lines, through-rooms, lobby)', 'spec rule 15d; ', `not run (${ex.message})`]; }
   out = out.filter(o => o[0] !== 'R8');
-  if (!out.length) return ['pass', 'T-reach (doors, lines, through-rooms, lobby)', 'spec rule 15d; ', 'R0–R7 pass: doors on shared walls, public and secure lines never share a door, step-free reach, through-rooms as rule 15a, lobby [script]'];
-  return ['fail', 'T-reach (doors, lines, through-rooms, lobby)', 'spec rule 15d; ', out.slice(0, 8).map(o => `${o[0]} ${o[1] ? o[1][1] : ''} (storey ${o[1] ? o[1][0] : '-'}): ${o[2]}`).join('; ') + (out.length > 8 ? ` (+${out.length - 8} more)` : '') + ' [script]'];
+  if (!out.length) return ['pass', 'T-reach (doors, lines, through-rooms, lobby)', 'spec rule 15d; ', 'R0–R7 pass: doors on shared walls, public and secure lines never share a door, step-free reach, through-rooms as rule 15a, lobby'];
+  return ['fail', 'T-reach (doors, lines, through-rooms, lobby)', 'spec rule 15d; ', out.slice(0, 8).map(o => `${o[0]} ${o[1] ? o[1][1] : ''} (storey ${o[1] ? o[1][0] : '-'}): ${o[2]}`).join('; ') + (out.length > 8 ? ` (+${out.length - 8} more)` : '') + ''];
 }
  
 function commonChecks(G, cfg, m) {
@@ -1752,7 +1752,7 @@ function commonChecks(G, cfg, m) {
     [sDis, 'Exterior stair discharges apart', `${C} 3.4.2.3.(4)`, t_(sDis, `${dis}. 9 m, or 6 m sprinklered with both within 15 m of a street; measured door edge to door edge (project decision, 9 Nov)`)],
     [sTr, 'Travel along the path', `${C} 3.4.2.5.(1)`, t_(sTr, `${tr} m ≤ 45 m (0.25 m grid, through 0.9 m doors)`)],
     reachRow(G),
-    [!ze.length ? '?' : ze.every(([, n]) => n >= 2) ? 'pass' : 'fail', 'Two exits from every zone', `${C} 3.4.2.1; spec rule 6; `, ze.map(([z, n]) => `${z} ${n}`).join(' · ') + ' exits reached (distinct exterior doors, yard doors and exit stairs; loading doors and public doors with no clear route to a street not counted) [script]'],
+    [!ze.length ? '?' : ze.every(([, n]) => n >= 2) ? 'pass' : 'fail', 'Two exits from every zone', `${C} 3.4.2.1; spec rule 6; `, ze.map(([z, n]) => `${z} ${n}`).join(' · ') + ' exits reached (distinct exterior doors, yard doors and exit stairs; loading doors and public doors with no clear route to a street not counted)'],
     [sRef, 'Refuge minimum', 'spec Part 1 (refuge main room); project decision, 8 Nov: 50 people at 3.5 m²', `${n0(m.ref_counted)} m² clear, counted → ${m.people} people ≥ 50; largest refuge room ${n0(mr)} m² clear ` + (small ? '(small lot: refuge and shelter count together)' : '≥ 175') + ' (clear = inside the walls: 0.15 m off fire and exterior walls, 0.05 m off partitions, project decision, 11 Nov)'],
     ['pass', 'Loading count and size', cfg.city === 'van' ? 'Parking By-law 5.1.5, 5.2.3, 5.2.5, 5.2.9, 5.5.1.2' : 'Zoning Bylaw 20001 s. 5.80 Table 7.2', `${m.nb} needed; drawn count from the plan (; see Loading)`],
     m.genkw === 300 ? ['?', 'Generator test noise', cfg.city === 'van' ? 'By-law 6555 s. 4.1(c)' : 'Bylaw C14600 s. 21', `${m.ngen} small sets (300 kW): no sourced noise figure: check in design (project decision, 11 Nov)`]
@@ -1793,15 +1793,15 @@ function commonChecks(G, cfg, m) {
       note = ' · ' + q24.map(([r, s]) => `storey ${r[0]} secure ${n1i(s[4])} m: the exit into the plant yard needs a drawn gate to the street that opens from inside without a key (project decision, 9 Nov, Q24)`).join(' · ');
     }
     if (ygErr) rows.splice(3, 0, ['?', 'Plant-yard doors and gates', 'spec rule 6; Q24 (project decision, 9 Nov);  v6', ygErr]);
-    else if (yg === null) rows.splice(3, 0, ['pass', 'Plant-yard doors and gates', 'spec rule 6; Q24 (project decision, 9 Nov);  v6', 'no plant yard on this fit (PLANT_YARDS empty) [script]']);
+    else if (yg === null) rows.splice(3, 0, ['pass', 'Plant-yard doors and gates', 'spec rule 6; Q24 (project decision, 9 Nov);  v6', 'no plant yard on this fit (PLANT_YARDS empty)']);
     else {
       const all = yg.doors.map(d => ['door ' + String(d.door[0]), d]).concat(yg.gates.map(g => ['gate ' + pyTuple(g.gate) + (gnote(g.gate) !== undefined ? ' ' + gnote(g.gate) : ''), g]), (yg.vgates || []).map(v => ['truck route ' + v.route, v]));
       const sty = all.some(([, x]) => x.status === 'fail') ? 'fail' : all.some(([, x]) => x.status === 'tight') ? 'tight' : 'pass';
-      const tx = all.length ? `${Y.length} plant yard(s), ${yg.gates.length} gate(s) to a street or lane drawn, ${yg.doors.length} door(s) into the yard: ` + all.map(([k, x]) => `${k} ${x.status}` + (x.why && x.status !== 'pass' ? ` (${x.why})` : '')).join('; ') + ' [script]' : `${Y.length} plant yard(s); no door opens into it and no gate is drawn [script]`;
+      const tx = all.length ? `${Y.length} plant yard(s), ${yg.gates.length} gate(s) to a street or lane drawn, ${yg.doors.length} door(s) into the yard: ` + all.map(([k, x]) => `${k} ${x.status}` + (x.why && x.status !== 'pass' ? ` (${x.why})` : '')).join('; ') + '' : `${Y.length} plant yard(s); no door opens into it and no gate is drawn`;
       rows.splice(3, 0, [sty, 'Plant-yard doors and gates', 'spec rule 6; Q24 (project decision, 9 Nov);  v6', tx]);
     }
     const ff = fuelFill(G);
-    if (ff) rows.splice(4, 0, [ff[0], 'Fuel fill (generators)', 'project decision, 10 Nov; ; hose and pipe limits not sourced', ff[1] + ' [script]']);
+    if (ff) rows.splice(4, 0, [ff[0], 'Fuel fill (generators)', 'project decision, 10 Nov; ; hose and pipe limits not sourced', ff[1] + '']);
     rows.splice(3, 0, [S_(sDe), 'Dead-end corridors', `${C} 3.3.1.9.(5); project decision, 8 Nov (strict)`, t_((!note || S_(sDe) !== 'tight') ? sDe : 'tight', `${txt} ≤ 6 m, along the corridor centreline from the last point with two ways to separate exits (project decision, 8 Nov; , our arithmetic)` + note)]);
   } catch (ex_) { rows.splice(3, 0, ['?', 'Dead-end corridors', `${C} 3.3.1.9.(5)`, `not measured (${ex_.message})`]); }
   return rows.map(r => [S_(r[0])].concat(r.slice(1)));
@@ -1833,7 +1833,7 @@ function a5DeadEndRow(G, cfg, hc) {
   const status = over.length ? 'fail' : q24.length ? 'tight' : 'pass';
   const txt = de.map(r => `storey ${r[0]} ${nm(r[2])} ${f(r[4])}`).join(' · ') + ' ≤ 6 m, along the corridor centreline from the last point with two ways to separate exits'
     + (q24.length ? `; ${q24.map(r => `storey ${r[0]} ${nm(r[2])}`).join(', ')}: within 6 m only by counting the plant-yard door, whose gate opens from inside without a key (project decision, 9 Nov, Q24; our reading)` : '');
-  return { id: 'A5', title: 'Dead-end corridors', status, text: txt + ' [script]', src: `${C} 3.3.1.9.(5); project decision, 8 Nov (strict)` };
+  return { id: 'A5', title: 'Dead-end corridors', status, text: txt + '', src: `${C} 3.3.1.9.(5); project decision, 8 Nov (strict)` };
 }
 const api = { a5DeadEndRow };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -1853,7 +1853,7 @@ function a6ZoneExitsRow(G, cfg, hc, zones) {
   const res = Z.map(z => { const ids = z.ids || (z.id ? [z.id] : []); const [n, ex] = hc.zoneExits(G, z.st, ids); return [z.name, n, ex]; });
   const ok = res.every(r => r[1] >= 2);
   return { id: 'A6', title: 'Two exits from every zone', status: ok ? 'pass' : 'fail',
-    text: res.map(r => `${r[0]} ${r[1]}`).join(' · ') + ' exits reached (distinct exterior doors, yard doors and exit stairs; loading doors and public doors with no clear route to a street not counted) [script]',
+    text: res.map(r => `${r[0]} ${r[1]}`).join(' · ') + ' exits reached (distinct exterior doors, yard doors and exit stairs; loading doors and public doors with no clear route to a street not counted)',
     src: `${C} 3.4.2.1; spec rule 6; ` };
 }
 const api = { a6ZoneExitsRow };
@@ -1911,7 +1911,7 @@ function a11LobbyExitRow(G, cfg, hc) {
   const status = R.some(r => r.fails.length) ? 'fail' : 'pass';
   const text = R.length ? R.map(r => `${r.exits.join(', ')} through ${r.lobby}: ` + (r.fails.length ? r.fails.join('; ') : 'meets (a), (b), (c), (e)(i), (e)(iv)') + '; (d), (f) not drawn (?)').join('; ')
     : 'no exit from a storey other than storey 1 runs through a lobby (storey-1 rooms reaching the street through a lobby are not a 3.4.4.2 case, project decision, 16 Nov 14:06)';
-  return { id: 'A11', title: 'Exits through a lobby', status, text: text + ' [script]', src: `${C} 3.4.4.2.(1), (2)(a)-(f), read 16 Nov` };
+  return { id: 'A11', title: 'Exits through a lobby', status, text: text + '', src: `${C} 3.4.4.2.(1), (2)(a)-(f), read 16 Nov` };
 }
 const api = { a11LobbyExitRow, a11Check };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -2085,7 +2085,7 @@ function e1PadsRow(G, cfg, hc, opt = {}) {
   const mg = Math.min(...margins);
   let st = mg < -1e-6 ? (belowMinFails ? 'fail' : (mg >= -0.5 ? 'tight' : 'fail')) : (mg < 0.5 - 1e-9 ? 'tight' : 'pass');
   if (edm && st !== 'fail') st = '?';
-  return { id: 'E1', title: 'Transformer pads', status: st, text: `${A.length} pads: ${parts.join('; ')} (structures = buildings, generator sets, chillers at grade, yard fences: our reading; front = the best side, not drawn) [script]`, src };
+  return { id: 'E1', title: 'Transformer pads', status: st, text: `${A.length} pads: ${parts.join('; ')} (structures = buildings, generator sets, chillers at grade, yard fences: our reading; front = the best side, not drawn)`, src };
 }
 const api = { e1PadsRow };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -2136,7 +2136,7 @@ function e2IntakeRow(G, cfg, hc) {
     parts.push(`${zn}: best point storey ${r.st} ${r.kind} (${dd ? dd + ' m' : 'every source more than 50 m away'}) ${s}${note}`);
   }
   return { id: 'E2', title: 'Outdoor air intakes', status: worst,
-    text: 'one intake per zone at the best point on its walls (1.5 m up) or roof (0.3 m up); actual HVAC layout may differ: ' + parts.join('; ') + (needs.length ? ' · Needs: ' + needs.join('; ') : '') + ' [script]',
+    text: 'one intake per zone at the best point on its walls (1.5 m up) or roof (0.3 m up); actual HVAC layout may differ: ' + parts.join('; ') + (needs.length ? ' · Needs: ' + needs.join('; ') : '') + '',
     src: `${C} 6.3.2.9.(2), Table 6.3.2.9 (generator 3.0, bays 7.6, chillers 7.6, arterial 7.6, garbage 4.5, drive or street 1.5); project decision, 16 Nov 20:32` };
 }
 const api = { e2IntakeRow, newSources };
@@ -2168,12 +2168,12 @@ function genClearRows(G) {
   if (tgt.length) {
     const d = nearest(G, tgt), s = st(d);
     out.push({ id: 'E3-gh', title: 'Generators off the greenhouse', status: s, src: SRC, figure: d,
-      text: `nearest generator ${fd(d)} m from the growing house or biome ≥ 3.0 (hard; below 3.0 fails)` + (s === 'tight' ? TIGHT : '') + ' [script]' });
+      text: `nearest generator ${fd(d)} m from the growing house or biome ≥ 3.0 (hard; below 3.0 fails)` + (s === 'tight' ? TIGHT : '') + '' });
   }
   if (G.EDGE) {
     const d = nearest(G, [G.EDGE]), s = st(d);
     out.push({ id: 'E3-edge', title: 'Heated public edge on the street, off the plant', status: s, src: SRC, figure: d,
-      text: `${f0(area(G.EDGE))} m² edge; nearest generator ${fd(d)} m ≥ 3.0 (hard; below 3.0 fails)` + (s === 'tight' ? TIGHT : '') + ' [script]' });
+      text: `${f0(area(G.EDGE))} m² edge; nearest generator ${fd(d)} m ≥ 3.0 (hard; below 3.0 fails)` + (s === 'tight' ? TIGHT : '') + '' });
   }
   return out;
 }
@@ -2242,10 +2242,10 @@ function fireAccessRow(G, opts) {
   if (code === 'AE') {    
      
     const area = Math.max(...storeys(G).map(k => rooms(G, k).reduce((s, x) => s + x.r.reduce((a, r) => a + (r[1] - r[0]) * (r[3] - r[2]), 0), 0)));
-    if (storeys(G).length <= 3 && area <= 600) return { id: 'B4', title, status: 'pass', src, text: `${storeys(G).length} storeys, ${f0(area)} m² building area: no access route required (3.2.5.4) [script]` };
+    if (storeys(G).length <= 3 && area <= 600) return { id: 'B4', title, status: 'pass', src, text: `${storeys(G).length} storeys, ${f0(area)} m² building area: no access route required (3.2.5.4)` };
   }
   const d = (G.D || []).find(x => x[0] === 1 && (x[1] === 'OUT' || x[2] === 'OUT') && [x[1], x[2]].some(i => String(i).startsWith('lob')));
-  if (!d) return { id: 'B4', title, status: '?', src, text: 'no lobby street door found: principal entrance not identified [script]' };
+  if (!d) return { id: 'B4', title, status: '?', src, text: 'no lobby street door found: principal entrance not identified' };
   const e = [d[3], d[4]], parts = []; let s = 'pass', fdcSearch = null;
   const dr = G.DRIVE || null;
   const ddr = dr ? ptRect(e, dr) : null;
@@ -2340,7 +2340,7 @@ function fireAccessRow(G, opts) {
     }
   }
   const sx = s === 'tight' ? TIGHT : '';
-  return { id: 'B4', title, status: s, src, text: parts.join('; ') + sx + ' [script]', fdcSearch };
+  return { id: 'B4', title, status: s, src, text: parts.join('; ') + sx + '', fdcSearch };
 }
 
 const api = { fireAccessRow, SRC };
@@ -2401,7 +2401,7 @@ function g1CapRow(G, cfg, hc, opt = {}) {
     if (s === 'flag') worst = 'flag';
     parts.push(`${name}: ${g0.net.toFixed(0)} m² net, ${g0.gross.toFixed(0)} m² gross` + (drop.length ? `; dropped ${drop.join(', ')} (capDrop) → ${g.gross.toFixed(0)} m² gross` : '') + ` against ${cap} m²: ` + (s === 'pass' ? 'within the cap' : (order.length ? 'still over after the capDrop ladder' : 'over, and no capDrop rooms listed') + ': set in the rezoning'));
   }
-  return { id: 'G1', title: 'Edmonton establishment caps', status: worst, text: parts.join('; ') + ` (walls not drawn: exterior ${(opt.extWall != null ? opt.extWall : 0.40).toFixed(2)} m, separations 0.20 m, assumed ?) [script]`, src };
+  return { id: 'G1', title: 'Edmonton establishment caps', status: worst, text: parts.join('; ') + ` (walls not drawn: exterior ${(opt.extWall != null ? opt.extWall : 0.40).toFixed(2)} m, separations 0.20 m, assumed ?)`, src };
 }
 const api = { g1CapRow, capGross };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -2442,7 +2442,7 @@ function a10RecessRow(G, cfg, hc, opt = {}) {
   }
   if (!fails.length && !ok.length) return { id: 'A10', title: 'Exit doors inside the lot, on a landing', status: 'n/a', text: 'no storey-1 exit-stair or exit-passage door to the outside', src };
   return { id: 'A10', title: 'Exit doors inside the lot, on a landing', status: fails.length ? 'fail' : 'pass',
-    text: (fails.length ? 'FAILS: ' + fails.join('; ') + ' · ' : '') + `${ok.length} door(s) with the 0.9 m outside landing inside the lot` + (ok.length ? ': ' + ok.join('; ') : '') + ' [script]', src };
+    text: (fails.length ? 'FAILS: ' + fails.join('; ') + ' · ' : '') + `${ok.length} door(s) with the 0.9 m outside landing inside the lot` + (ok.length ? ': ' + ok.join('; ') : '') + '', src };
 }
 const api = { a10RecessRow };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -2482,7 +2482,7 @@ function c10ClinicRow(G, cfg, hc) {
     parts.push(`${lab} rooms ${ok} of ${R.length} accessible (need ${need})`); if (ok < need) fails.push(`${lab} rooms: ${ok} accessible, ${need} needed (${cl}: 915 mm door and 1.7 m turning space)`);
   }
   parts.push('power door operators and assistive listening: not drawn (?)');
-  return { id: 'C10', title: 'Physician clinic (AE 3.8.5)', status: fails.length ? 'fail' : 'pass', text: parts.join('; ') + (fails.length ? ' · FAILS: ' + fails.join('; ') : '') + ' [script]', src };
+  return { id: 'C10', title: 'Physician clinic (AE 3.8.5)', status: fails.length ? 'fail' : 'pass', text: parts.join('; ') + (fails.length ? ' · FAILS: ' + fails.join('; ') : '') + '', src };
 }
 const api = { c10ClinicRow };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -2553,7 +2553,7 @@ function chemStoreRow(G, opts) {
     + (noGround.length ? `; DELIVERY DOOR ONTO NO GROUND: ${noGround.map(x => x.room).join(', ')} ${noGround.length > 1 ? 'open' : 'opens'} within 0.9 m of the lot line (a neighbour's lot, lane or street), no 0.9 m of ground inside the lot (17aa)` : dd.length && !unk.length ? '; delivery door onto 0.9 m or more of ground inside the lot' : dd.length ? '; ground outside the delivery door not tested (no lot outline) ?' : '')
     + (s === 'tight' ? '; within 5 % above the minimum — tight: check in design' : '')
     + '; quantities under the Fire Code dangerous-goods limits per fire compartment (Table 3.2.7.1 Column C, BC FC 2018 read): hypochlorite 12.5 % Class 8 PG III ≤ 2,000 L, acid (HCl assumed, Class 8 PG II) ≤ 1,000 L: tank sizes not drawn, check in design (project decision, 17 Nov 16:22)'
-    + (city === 'edm' ? '; NBC(AE) 7.2.3.45 covers gas chlorine only (liquid hypochlorite here); a 1 h store wall is a drawing choice, not a code row (project decision, 17 Nov 16:22); 7.2.3.39.(2): storage not near heating equipment, no direct access to public areas' : '') + ' [script]';
+    + (city === 'edm' ? '; NBC(AE) 7.2.3.45 covers gas chlorine only (liquid hypochlorite here); a 1 h store wall is a drawing choice, not a code row (project decision, 17 Nov 16:22); 7.2.3.39.(2): storage not near heating equipment, no direct access to public areas' : '') + '';
   return { id: 'E6', title: 'Hypochlorite and acid stored apart (wall), 110 % bunding', status: s, text, src: SRC, groundStatus: gStatus };
 }
 const api = { chemStoreRow, SRC };
@@ -2846,7 +2846,7 @@ function d3BayDoorsRow(G, cfg, opt = {}) {
       parts.push(`run ${[...ids].join('-')}: inside door to ${inner[0][1]}, ${w.toFixed(1)} m (≥ 2.4)` + (inner.length > 1 ? ` (${inner.length} inside doors)` : '')); }
     if (rank[s] > rank[worst]) worst = s;
   }
-  return { id: 'D3', title: 'Bay doors', status: worst, text: parts.join('; ') + '; overhead doors: drawn as each bay\'s open end (not judged) [script]', src: 'project decision, 12 Nov; 16 Nov 14:16 (one inside door per run); 2.4 m: our reading (no source)' };
+  return { id: 'D3', title: 'Bay doors', status: worst, text: parts.join('; ') + '; overhead doors: drawn as each bay\'s open end (not judged)', src: 'project decision, 12 Nov; 16 Nov 14:16 (one inside door per run); 2.4 m: our reading (no source)' };
 }
 const api = { d3BayDoorsRow };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -2893,7 +2893,7 @@ function oneRoomSun(G, opts) {
   else for (const s of sts) { for (const x of G.S[String(s)]) if (isGH(x)) { gst = s; gx = x; break; } if (gx) break; }
   if (!gx) return null;
   if (north0 == null) { const A = gx.r.reduce((a, r) => a + (r[1] - r[0]) * (r[3] - r[2]), 0);
-    return { id: 'F2', title: 'Greenhouse sun (open sky to the south)', status: '?', text: `growing house ${A.toFixed(0)} m² on storey ${gst}: the plan carries no north (no _cfg.north, opts.north or G.NORTH), so the sun can't be placed; not checked [script]`, src: SRC, figure: null }; }
+    return { id: 'F2', title: 'Greenhouse sun (open sky to the south)', status: '?', text: `growing house ${A.toFixed(0)} m² on storey ${gst}: the plan carries no north (no _cfg.north, opts.north or G.NORTH), so the sun can't be placed; not checked`, src: SRC, figure: null }; }
    
   const BLOCK = /^(greenhouse|headhouse|fish_hall|biome|production|greenhouse_fish|headhouse_growth|headhouse_floor|biome_growth)$/;
   const blockRoom = x => x.g === 'grow' || BLOCK.test(String(x.id || '').replace(/_c\d+$/, '')) || (x.prog && BLOCK.test(x.prog));
@@ -2917,7 +2917,7 @@ function oneRoomSun(G, opts) {
   const sunDir = ((north + 180) % 360);
   const text = `growing house ${garea.toFixed(0)} m² on storey ${gst} (floor ${z0.toFixed(1)} m up); by the drawn north arrow (${north}° clockwise from up${mirror ? ', frame mirrored' : ''}) the sun at noon `
     + `stands ${sunDir.toFixed(0)}° clockwise from up on the plan; share in shadow: ` + res.map(([k, alt, f]) => `${k} (sun ${alt.toFixed(0)}° high) ${(100 * f).toFixed(0)} %`).join('; ')
-    + ` (latitude ${lat.toFixed(1)}° N; room tops from the storey heights; our arithmetic, not a sun study) [script]`;
+    + ` (latitude ${lat.toFixed(1)}° N; room tops from the storey heights; our arithmetic, not a sun study)`;
   return { id: 'F2', title: 'Greenhouse sun (open sky to the south)', status, text, src: SRC, figure: worst, shares: res.map(r => r[2]) };
 }
  
@@ -2956,7 +2956,7 @@ function heatedEdgeRow(G, opts) {
   opts = opts || {};
   const city = opts.city || (G._cfg && G._cfg.city) || 'van', E = G.EDGE;
   const title = 'Heated public edge (stage 4) and edge manifold';
-  if (!E) return { id: 'COV-edge', title, status: 'fail', src: SRC, text: 'no heated edge drawn (the definition never drops it) [script]' };
+  if (!E) return { id: 'COV-edge', title, status: 'fail', src: SRC, text: 'no heated edge drawn (the definition never drops it)' };
   const w = E[1] - E[0], h = E[3] - E[2], depth = Math.min(w, h), len = Math.max(w, h), A = w * h, alongU = w >= h;
   const parts = []; let s = 'pass';
   if (depth < 1.8 - 1e-9) { s = 'fail'; parts.push(`edge ${depth.toFixed(2)} m deep, under 1.8 m`); } else parts.push(`edge ${A.toFixed(0)} m², ${depth.toFixed(1)} m deep × ${len.toFixed(1)} m`);
@@ -2984,7 +2984,7 @@ function heatedEdgeRow(G, opts) {
   else { s = worse(s, 'fail'); parts.push('NO EDGE MANIFOLD and no pool / spa plant to hold it (5.0 m², E17)'); }
   const mwh = A * KWH[city] / 1000;
   parts.push(`heat about ${mwh.toFixed(0)} MWh/yr (${KWH[city]} kWh/m²·yr, ${city === 'edm' ? 'Minneapolis' : 'Seattle'} stand-in), added to the programs' heat; generators: see "Heated public edge on the street, off the plant" (E3)`);
-  return { id: 'COV-edge', title, status: s, src: SRC, text: parts.join('; ') + ' [script]', figure: mwh, area: A };
+  return { id: 'COV-edge', title, status: s, src: SRC, text: parts.join('; ') + '', figure: mwh, area: A };
 }
 const api = { heatedEdgeRow, SRC, KWH };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -3015,12 +3015,12 @@ function conservatoryEntryRows(G) {
   const rows = [];
    
   const e = all.find(x => /entry and reception|^entry\b/.test(x.n.toLowerCase()));
-  if (!e) rows.push({ id: 'COV-cventry-entry', title: 'Conservatory entry and reception', status: 'fail', src: SRC_E, text: 'no entry room drawn [script]' });
+  if (!e) rows.push({ id: 'COV-cventry-entry', title: 'Conservatory entry and reception', status: 'fail', src: SRC_E, text: 'no entry room drawn' });
   else {
     const A = area(e), w = width(e), out = (G.D || []).some(d => d[0] === e.st && ((d[1] === e.id && d[2] === 'OUT') || (d[2] === e.id && d[1] === 'OUT')));
     const s = (A < 20.0 - 1e-9 || w < 2.4 - 1e-9 || !out) ? 'fail' : 'pass';
     rows.push({ id: 'COV-cventry-entry', title: 'Conservatory entry and reception', status: s, src: SRC_E,
-      text: `entry ${A.toFixed(1)} m² (≥ 20.0) and ${w.toFixed(1)} m wide (≥ 2.4); ${out ? 'its door opens straight outside' : 'NO DOOR STRAIGHT OUTSIDE'}; no occupant load of its own (its people are counted in the rooms they go to); not read for oversize (lobbies are not, as the hub's rule) [script]` });
+      text: `entry ${A.toFixed(1)} m² (≥ 20.0) and ${w.toFixed(1)} m wide (≥ 2.4); ${out ? 'its door opens straight outside' : 'NO DOOR STRAIGHT OUTSIDE'}; no occupant load of its own (its people are counted in the rooms they go to); not read for oversize (lobbies are not, as the layout rule)` });
   }
    
   let L = 0; const parts = [];
@@ -3037,7 +3037,7 @@ function conservatoryEntryRows(G) {
   rows.push({ id: 'COV-cventry-wc', title: 'Visitor washrooms (count)', status: s, src: SRC_W,
     text: `public load ${parts.join(' + ')} → ${L}; split equally: ${Math.ceil(L / 2)} a sex → ${M} M + ${F} F (Table 3.7.2.2.-A); drawn ${dW} F + ${dM} M + ${dU} either (universal or unisex)`
       + (short ? `; ${short} WC SHORT` : '; enough')
-      + (!univ.length ? '; NO UNIVERSAL WASHROOM' : badU.length ? `; universal washroom under 5.4 m² or 1.7 m (3.8.3.13): ${badU.map(x => area(x).toFixed(1) + ' m²').join(', ')}` : '; universal washroom ≥ 5.4 m², ≥ 1.7 m (3.8.3.13)') + ' [script]' });
+      + (!univ.length ? '; NO UNIVERSAL WASHROOM' : badU.length ? `; universal washroom under 5.4 m² or 1.7 m (3.8.3.13): ${badU.map(x => area(x).toFixed(1) + ' m²').join(', ')}` : '; universal washroom ≥ 5.4 m², ≥ 1.7 m (3.8.3.13)') + '' });
   return rows;
 }
 const api = { conservatoryEntryRows, wcA, SRC_E, SRC_W };
@@ -3058,7 +3058,7 @@ function spaHotTubRow(G, opts) {
   const spa = Object.keys(G.S).flatMap(k => G.S[k]).find(x => /spa hall|hot pool/.test(x.n.toLowerCase()));
   if (!spa) return null;
   return { id: 'SPA-hottub', title: 'Spa hot pool: a hot tub under the BC Pool Regulation', status: 'flag', src: SRC,
-    text: 'the spa runs at 36-40 °C; above 37 °C its hot pool is a hot tub (s. 10(2)(b)): water ≤ 40 °C, a clock and safety instructions in view of the users (s. 16); the main pool stays ≤ 37 °C. Row text only (project decision, 16 Nov) [script]' };
+    text: 'the spa runs at 36-40 °C; above 37 °C its hot pool is a hot tub (s. 10(2)(b)): water ≤ 40 °C, a clock and safety instructions in view of the users (s. 16); the main pool stays ≤ 37 °C. Row text only (project decision, 16 Nov)' };
 }
 const api = { spaHotTubRow, SRC };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -3300,7 +3300,7 @@ P['PG'] = (function (module) {
       if (city === 'edm') { const any = uni || ch.some(x => (fx(x, 'showerBF') || 0) > 0); status = any ? 'pass' : 'fail'; text = any ? (uni ? 'universal dressing and shower room drawn (one accessible shower in the building)' : 'accessible shower in a change room') : 'no accessible shower'; }
       else { const miss = ch.filter(x => !((fx(x, 'showerBF') || 0) > 0)); status = !ch.length ? '?' : miss.length ? (miss.some(x => fx(x, 'showerBF') === 0) ? 'fail' : '?') : 'pass';
         text = !ch.length ? 'no change rooms drawn' : miss.length ? `${miss.map(x => x.id).join(', ')}: accessible shower not written (fx.showerBF)` : `each change room carries an accessible shower (${ch.map(x => x.id).join(', ')})`; }
-      out.push({ id: 'PG-shower-bf', title: 'Accessible shower', status, text, src: city === 'edm' ? 'NBC(AE) 3.8.2.8.(12)' : 'VBBL 2025 3.8.2.8.(12) (one in each group of showers; checks/VBBL_vs_AE_pool_2026-11-17.md) [TODO: VBBL page]' }); }
+      out.push({ id: 'PG-shower-bf', title: 'Accessible shower', status, text, src: city === 'edm' ? 'NBC(AE) 3.8.2.8.(12)' : 'VBBL 2025 3.8.2.8.(12) (one in each group of showers; checks/VBBL_vs_AE_pool_2026-11-17.md)' }); }
      
     { const L = opt.load, has = S1.some(x => x.id === 'changing_places' || /changing places|change space/.test(nm(x)) || (fx(x, 'changeSpace') || 0) > 0);
       out.push({ id: 'PG-change-space', title: 'Accessible change space (assembly load over 500)', status: L == null ? '?' : L <= 500 ? 'n/a' : has ? 'pass' : 'fail',
@@ -3510,7 +3510,7 @@ function chemAccessRow(G, opts) {
     .map(d => st.has(d[1]) ? `${d[1]} → ${d[2]}` : `${d[2]} → ${d[1]}`);
   const status = !hits.length ? 'pass' : city === 'edm' ? 'fail' : 'flag';
   return { id: 'CHEM-ACCESS', title: 'Chemical stores: no direct access to public areas', status, src: SRC,
-    text: (hits.length ? `STORE DOOR INTO A PUBLIC AREA: ${hits.join(', ')}${city === 'edm' ? '' : ' (the Alberta clause; reported only in Vancouver)'}` : `${stores.join(', ')}: no door into a public room, corridor or lobby`) + ' [script]' };
+    text: (hits.length ? `STORE DOOR INTO A PUBLIC AREA: ${hits.join(', ')}${city === 'edm' ? '' : ' (the Alberta clause; reported only in Vancouver)'}` : `${stores.join(', ')}: no door into a public room, corridor or lobby`) + '' };
 }
 const api = { chemAccessRow, SRC };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -3532,7 +3532,7 @@ function svcExitRow(G) {
   for (const d of (G.D || [])) { const R = byId(d[0]), a = R[d[1]], b = R[d[2]]; if (!a || !b) continue;
     if ((isExit(a) && isSvc(b)) || (isExit(b) && isSvc(a))) { const [e, s] = isExit(a) ? [a, b] : [b, a]; hits.push(`${s.id} (${(s.n || '').split(' (')[0]}) opens into ${e.id} (storey ${d[0]})`); } }
   return { id: 'SVC-EXIT', title: 'No service room, store or washroom opens into an exit', status: hits.length ? 'fail' : 'pass',
-    text: (hits.length ? `SERVICE ROOM OPENING INTO AN EXIT: ${hits.join('; ')}` : 'no service room, store or washroom opens directly into an exit stair or exit passage') + ' [script]', src: SRC };
+    text: (hits.length ? `SERVICE ROOM OPENING INTO AN EXIT: ${hits.join('; ')}` : 'no service room, store or washroom opens directly into an exit stair or exit passage') + '', src: SRC };
 }
 const api = { svcExitRow, isExit, isSvc, SRC };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -3561,7 +3561,7 @@ function wetDcRow(G, opts) {
     if (POOLSPA.test(x.n || '')) for (const y of (G.S[String(s + 1)] || [])) if (isDC(y)) { const a = area(x, y); if (a > 0.05) under.push(`${x.id} (storey ${s}) under ${y.id} (${a.toFixed(1)} m²)`); } }
   const bad = over.concat(under);
   return { id: 'WET-DC', title: 'No wet room over the data centre; pool and spa never under it', status: bad.length ? 'fail' : 'pass',
-    text: (bad.length ? `WET ROOM AND DATA CENTRE STACKED: ${bad.join('; ')}` : 'no wet room over a data-centre room, no pool or spa room under one') + ' [script]', src: SRC };
+    text: (bad.length ? `WET ROOM AND DATA CENTRE STACKED: ${bad.join('; ')}` : 'no wet room over a data-centre room, no pool or spa room under one') + '', src: SRC };
 }
 const api = { wetDcRow, SRC };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -3587,7 +3587,7 @@ function ftfRow(G, opts) {
   if (m.second != null && G.H.length > 1 && G.H[1] + 1e-6 < m.second) bad.push(`storey 2 ${G.H[1]} m < ${m.second}`);
   const unk = m.subA && subA == null && bad.length;
   return { id: 'FTF', title: 'Floor-to-floor heights (zone minimum)', status: unk ? '?' : bad.length ? 'fail' : 'pass', hard: true,
-    text: (unk ? `${zone} sub-area A not mapped; there the minimum is ${m.ground} m ground / ${m.upper} m upper (${m.src}) and this plan has ${bad.join('; ')}: not tested` : bad.length ? `FLOOR-TO-FLOOR UNDER THE ZONE MINIMUM (${zone}): ${bad.join('; ')}` : `storey heights ${G.H.join(' / ')} m meet ${zone}'s ${m.ground} m ground${m.upper != null ? ` and ${m.upper} m upper` : ''} minimum`) + ' [script]', src: `Vancouver Z&D ${m.src}` };
+    text: (unk ? `${zone} sub-area A not mapped; there the minimum is ${m.ground} m ground / ${m.upper} m upper (${m.src}) and this plan has ${bad.join('; ')}: not tested` : bad.length ? `FLOOR-TO-FLOOR UNDER THE ZONE MINIMUM (${zone}): ${bad.join('; ')}` : `storey heights ${G.H.join(' / ')} m meet ${zone}'s ${m.ground} m ground${m.upper != null ? ` and ${m.upper} m upper` : ''} minimum`) + '', src: `Vancouver Z&D ${m.src}` };
 }
 const api = { ftfRow, MIN };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -3615,7 +3615,7 @@ function chemDcRow(G) {
   if (!stores.length) return null;
   const status = hits.length ? 'fail' : 'pass';
   const text = hits.length ? `CHEMICAL STORE UNDER OR OVER DATA-CENTRE ROOMS: ${hits.join('; ')}` : `${stores.join(', ')}: no data-centre room above or below`;
-  return { id: 'CHEM-DC', title: 'Chemical stores never under or over data-centre rooms', status, text: text + ' [script]', src: SRC };
+  return { id: 'CHEM-DC', title: 'Chemical stores never under or over data-centre rooms', status, text: text + '', src: SRC };
 }
 const api = { chemDcRow, SRC };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -3726,7 +3726,7 @@ function resYardRow(G, opts) {
     if (st === 'n/a') continue; status = worse(status, st);
     lines.push(`${e.kind} line ${why}: ${drawn.toFixed(2)} m drawn against ${need.toFixed(1)} m (${st})`); }
   if (!lines.length) return null;
-  return { id: 'ZYARD-RES', title: 'Yards beside residential lots', status, hard: true, src: SRC, text: lines.join('; ') + ' [script]' };
+  return { id: 'ZYARD-RES', title: 'Yards beside residential lots', status, hard: true, src: SRC, text: lines.join('; ') + '' };
 }
 const api = { resYardRow, SRC };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -3763,7 +3763,7 @@ function extWallRow(G, opts) {
   if (!rows.length) return null;
   const bad = rows.filter(r => r[1] === 'fail');
   return { id: 'EXTWALL', title: 'Rooms on an exterior wall (and off the street faces) as the definition says', status: bad.length ? 'fail' : 'pass',
-    text: (bad.length ? 'NOT ON AN EXTERIOR WALL AS REQUIRED: ' : '') + rows.map(r => r[2]).join('; ') + ' [script]', src: SRC };
+    text: (bad.length ? 'NOT ON AN EXTERIOR WALL AS REQUIRED: ' : '') + rows.map(r => r[2]).join('; ') + '', src: SRC };
 }
 const api = { extWallRow, SRC };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -3822,14 +3822,14 @@ function sepRow(G, opts) {
   if (cov.length) for (const x of (G.S[1] || [])) for (const c of cov) { let len = 0; for (const r of x.r) len += shared(r, c); if (len >= 0.3) need.push({ st: 1, a: x.id, b: 'covered truck court', len, h: null, have: 0, why: 'covered receiving passageway separated from the building (3.2.3.18; rating per the article (not yet checked))' }); }
   const open = need.filter(n => !(n.have >= (n.h || 99)));
   const title = 'Separations the plan needs (occupancies, suites, shafts, hoistways, refuse, covered receiving)';
-  if (!need.length) return { id: 'COV-sep', title, status: 'pass', text: 'no wall or floor between different occupancies, suites, shafts or refuse rooms [script]', src: SRC.sep, need };
+  if (!need.length) return { id: 'COV-sep', title, status: 'pass', text: 'no wall or floor between different occupancies, suites, shafts or refuse rooms', src: SRC.sep, need };
   const byH = {}; open.forEach(n => { const k = n.h == null ? '?' : n.h + ' h'; byH[k] = (byH[k] || 0) + 1; });
   return { id: 'COV-sep', title, status: open.length ? '?' : 'pass', src: SRC.sep, need,
     text: `${need.length} wall(s) or floor(s) need a rated separation; ${open.length} not rated in the plan (${Object.entries(byH).map(([k, v]) => v + ' × ' + k).join(', ')}): ` + open.slice(0, 8).map(n => `storey ${n.st} ${n.a} / ${n.b}: ${n.why}`).join('; ') + (open.length > 8 ? `; and ${open.length - 8} more` : '') + ' [script; ratings are not drawn: listed for design]' }; }
 
 function ld12Row(G) {
   const L = neighbourLines(G), title = 'Walls within 1.2 m of a neighbour lot line: no doors, no glazed rooms (3.2.3.5)';
-  if (!G.LOTPOLY) return { id: 'COV-ld12', title, status: '?', text: 'no lot outline [script]', src: SRC.ld12 };
+  if (!G.LOTPOLY) return { id: 'COV-ld12', title, status: '?', text: 'no lot outline', src: SRC.ld12 };
   const bad = [], walls = [];
   for (const k of Object.keys(G.S || {})) for (const x of G.S[k]) for (const r of x.r) for (const l of L) { const d = rectSegD(r, l[0], l[1]); if (d >= 1.2 - EPS) continue;
     walls.push({ st: +k, id: x.id, d }); if (glazed(x)) bad.push(`${String(x.n).split(' (')[0]} (storey ${k}) glazed, ${f1(d)} m from the line`); }
@@ -3841,31 +3841,31 @@ function ld12Row(G) {
     for (const l of L) { const dd = segD(p, l[0], l[1]); if (dd >= 1.2 - EPS) continue; const st = Math.max(0.05, Math.min(dd, 0.5));
       if (dd < 0.05 || segD([p[0] + dir[0] * st, p[1] + dir[1] * st], l[0], l[1]) <= dd - 0.7 * st) bad.push(`door ${id} (storey ${d[0]}) ${f1(dd)} m from the line`); } }
   const ws = [...new Set(walls.map(w => w.st + ':' + w.id))];
-  if (!walls.length) return { id: 'COV-ld12', title, status: 'pass', text: `no wall within 1.2 m of a neighbour lot line (${L.length} neighbour line(s)) [script]`, src: SRC.ld12 };
+  if (!walls.length) return { id: 'COV-ld12', title, status: 'pass', text: `no wall within 1.2 m of a neighbour lot line (${L.length} neighbour line(s))`, src: SRC.ld12 };
   return { id: 'COV-ld12', title, status: bad.length ? 'fail' : 'pass', src: SRC.ld12,
-    text: (bad.length ? 'unprotected openings within 1.2 m: ' + bad.slice(0, 8).join('; ') + (bad.length > 8 ? `; and ${bad.length - 8} more` : '') + '. ' : '') + `${ws.length} room wall(s) within 1.2 m of a neighbour line: no unprotected openings allowed there and the wall is rated as an exposing face (3.2.3.5, 3.2.3.7; rating not drawn). Windows are not modelled [script]` }; }
+    text: (bad.length ? 'unprotected openings within 1.2 m: ' + bad.slice(0, 8).join('; ') + (bad.length > 8 ? `; and ${bad.length - 8} more` : '') + '. ' : '') + `${ws.length} room wall(s) within 1.2 m of a neighbour line: no unprotected openings allowed there and the wall is rated as an exposing face (3.2.3.5, 3.2.3.7; rating not drawn). Windows are not modelled` }; }
 
 function roofRow(G, opts) {
   const st = Object.keys(G.S || {}).map(Number).sort((a, b) => a - b), top = st[st.length - 1], roofPlant = (opts && opts.roofPlant) || [], title = 'Roof access (3.2.5.3 over 3 storeys; 3.6.4.7 roof plant)';
-  const need = st.length > 3 || roofPlant.length > 0; if (!need) return { id: 'COV-roof', title, status: 'pass', text: `${st.length} storeys, no roof plant passed in: no roof access required [script]`, src: SRC.roof };
+  const need = st.length > 3 || roofPlant.length > 0; if (!need) return { id: 'COV-roof', title, status: 'pass', text: `${st.length} storeys, no roof plant passed in: no roof access required`, src: SRC.roof };
   const stairTop = (G.S[top] || []).some(x => x.stair);
    
   const status = stairTop ? 'pass' : st.length > 3 ? 'fail' : '?';
   return { id: 'COV-roof', title, status, src: SRC.roof,
-    text: `${st.length} storeys${roofPlant.length ? `, ${roofPlant.length} plant item(s) on a roof` : ''}: ${stairTop ? 'a stair reaches the top storey (storey ' + top + '); roof hatch or stair head from it assumed' : 'no stair reaches the top storey (storey ' + top + ')' + (st.length > 3 ? ': no roof access' : ': roof plant needs access per CSA B149.1 4.1.4.5-6 (fixed ladder or stair; not drawn, clauses not read ?)')}${roofPlant.length && st.length <= 3 ? '; plant on a lower roof is reached from the storey beside it (not checked ?)' : ''} [script]` }; }
+    text: `${st.length} storeys${roofPlant.length ? `, ${roofPlant.length} plant item(s) on a roof` : ''}: ${stairTop ? 'a stair reaches the top storey (storey ' + top + '); roof hatch or stair head from it assumed' : 'no stair reaches the top storey (storey ' + top + ')' + (st.length > 3 ? ': no roof access' : ': roof plant needs access per CSA B149.1 4.1.4.5-6 (fixed ladder or stair; not drawn, clauses not read ?)')}${roofPlant.length && st.length <= 3 ? '; plant on a lower roof is reached from the storey beside it (not checked ?)' : ''}` }; }
 
 function highRow(G, opts) {
   const H = G.H || {}, st = Object.keys(G.S || {}).map(Number).sort((a, b) => a - b), title = 'High building trigger (3.2.6.1)';
   const hOf = s => (typeof H === 'object' && !Array.isArray(H) ? H[s] : Array.isArray(H) ? H[s - 1] : null);
-  let z = 0; for (const s of st.slice(0, -1)) { const h = hOf(s); if (h == null) return { id: 'COV-high', title, status: '?', text: 'storey heights not in the plan [script]', src: SRC.high }; z += +h; }
-  if (z > 36 + EPS) return { id: 'COV-high', title, status: 'fail', text: `top storey floor ${f1(z)} m above grade (over 36 m): Subsection 3.2.6 applies (smoke control, firefighter lift, central alarm); not designed here [script]`, src: SRC.high };
+  let z = 0; for (const s of st.slice(0, -1)) { const h = hOf(s); if (h == null) return { id: 'COV-high', title, status: '?', text: 'storey heights not in the plan', src: SRC.high }; z += +h; }
+  if (z > 36 + EPS) return { id: 'COV-high', title, status: 'fail', text: `top storey floor ${f1(z)} m above grade (over 36 m): Subsection 3.2.6 applies (smoke control, firefighter lift, central alarm); not designed here`, src: SRC.high };
   if (z > 18 + EPS) { const load = opts && opts.loadAbove, w = opts && opts.exitStairW; const ratio = load && w ? load / (1.8 * w) : null;
-    return { id: 'COV-high', title, status: ratio == null ? '?' : ratio > 300 ? 'fail' : 'pass', src: SRC.high, text: `top storey floor ${f1(z)} m above grade (over 18 m): 3.2.6 applies if the load above any storey over the first ÷ (1.8 × exit stair width) exceeds 300${ratio == null ? ' (load or stair width not passed: ?)' : ': ' + Math.round(ratio)}  [script]` }; }
-  return { id: 'COV-high', title, status: 'pass', text: `top storey floor ${f1(z)} m above grade (18 m or less): 3.2.6 does not apply [script]`, src: SRC.high }; }
+    return { id: 'COV-high', title, status: ratio == null ? '?' : ratio > 300 ? 'fail' : 'pass', src: SRC.high, text: `top storey floor ${f1(z)} m above grade (over 18 m): 3.2.6 applies if the load above any storey over the first ÷ (1.8 × exit stair width) exceeds 300${ratio == null ? ' (load or stair width not passed: ?)' : ': ' + Math.round(ratio)} ` }; }
+  return { id: 'COV-high', title, status: 'pass', text: `top storey floor ${f1(z)} m above grade (18 m or less): 3.2.6 does not apply`, src: SRC.high }; }
 
 function genRow(G) {
   const gens = (G.PLANT || []).filter(i => /gen(erator)?\b|genset|\bKD\d/i.test((i.id || '') + ' ' + (i.n || ''))), title = 'Generators at grade: 1.2 m from lot lines, 3 m from doors in the building (3.6.1.5)';
-  if (!gens.length) return { id: 'COV-gen', title, status: 'pass', text: 'no generator at grade [script]', src: SRC.gen };
+  if (!gens.length) return { id: 'COV-gen', title, status: 'pass', text: 'no generator at grade', src: SRC.gen };
   const P = G.LOTPOLY || [], out = []; let s = 'pass';
   for (const g of gens) { let dl = Infinity; for (let i = 0; i < P.length; i++) dl = Math.min(dl, rectSegD(g.r, P[i], P[(i + 1) % P.length]));
     let dd = Infinity; for (const d of (G.D || [])) if (d[1] === 'OUT' || d[2] === 'OUT') { const r = g.r, p = [d[3], d[4]]; dd = Math.min(dd, Math.hypot(Math.max(r[0] - p[0], 0, p[0] - r[1]), Math.max(r[2] - p[1], 0, p[1] - r[3]))); }
@@ -3877,19 +3877,19 @@ function explRow(G) {
   const st = Object.keys(G.S || {}).map(Number).sort((a, b) => a - b), bad = [], title = 'Explosion-risk service rooms not under a required exit (3.6.2.2)'; let n = 0;
   for (let i = 0; i + 1 < st.length; i++) { const lo = (G.S[st[i]] || []).filter(isExpl), hi = (G.S[st[i + 1]] || []).filter(isExit); n += lo.length;
     for (const a of lo) for (const b of hi) { let A = 0; for (const r of a.r) for (const q of b.r) A += ovA(r, q); if (A > 0.5) bad.push(`${String(a.n).split(' (')[0]} (storey ${st[i]}) under ${String(b.n).split(' (')[0]} (${f1(A)} m²)`); } }
-  return { id: 'COV-expl', title, status: bad.length ? 'fail' : 'pass', src: SRC.expl, text: bad.length ? bad.join('; ') + ' [script]' : `${n} MV, battery, UPS or heat-pump room(s) checked: none under a stair or exit passage on the storey above [script; which equipment counts is our reading of the article's examples]` }; }
+  return { id: 'COV-expl', title, status: bad.length ? 'fail' : 'pass', src: SRC.expl, text: bad.length ? bad.join('; ') + '' : `${n} MV, battery, UPS or heat-pump room(s) checked: none under a stair or exit passage on the storey above [script; which equipment counts is our reading of the article's examples]` }; }
 
 function liftRow(G) {
   const st = Object.keys(G.S || {}), title = 'Stretcher lift (3.5.4.1); machine room (3.5.3.3)';
   const lifts = {}; for (const k of st) for (const x of G.S[k]) if (isLift(x)) (lifts[x.id] = lifts[x.id] || []).push({ st: +k, r: x.r[0] });
-  const ids = Object.keys(lifts); if (!ids.length) return { id: 'COV-lift', title, status: 'pass', text: 'no lifts: 3.5.4 does not apply [script]', src: SRC.lift };
+  const ids = Object.keys(lifts); if (!ids.length) return { id: 'COV-lift', title, status: 'pass', text: 'no lifts: 3.5.4 does not apply', src: SRC.lift };
   const ok = id => { const r = lifts[id][0].r, a = r[1] - r[0] - 0.3, b = r[3] - r[2] - 0.3; return Math.max(a, b) >= 2.31 - EPS && Math.min(a, b) >= 1.2 - EPS; };
   const served = [...new Set(ids.flatMap(id => lifts[id].map(l => l.st)))], bad = served.filter(s => !ids.some(id => ok(id) && lifts[id].some(l => l.st === s)));
   return { id: 'COV-lift', title, status: bad.length ? 'fail' : 'pass', src: SRC.lift,
-    text: `${ids.length} lift(s): ${ids.map(id => `${id} ${(lifts[id][0].r[1] - lifts[id][0].r[0]).toFixed(1)} × ${(lifts[id][0].r[3] - lifts[id][0].r[2]).toFixed(1)} m${ok(id) ? '' : ' (too small for a stretcher car)'}`).join(', ')}; ${bad.length ? 'storey(s) ' + bad.join(', ') + ' have no stretcher lift' : 'every storey served has a stretcher-size shaft'} (shaft clear ≥ 2.31 × 1.2 m: stretcher + 0.3 m, car not drawn, drawing assumption); machine-room-less lifts assumed: no machine room to separate (3.5.3.3) [script]` }; }
+    text: `${ids.length} lift(s): ${ids.map(id => `${id} ${(lifts[id][0].r[1] - lifts[id][0].r[0]).toFixed(1)} × ${(lifts[id][0].r[3] - lifts[id][0].r[2]).toFixed(1)} m${ok(id) ? '' : ' (too small for a stretcher car)'}`).join(', ')}; ${bad.length ? 'storey(s) ' + bad.join(', ') + ' have no stretcher lift' : 'every storey served has a stretcher-size shaft'} (shaft clear ≥ 2.31 × 1.2 m: stretcher + 0.3 m, car not drawn, drawing assumption); machine-room-less lifts assumed: no machine room to separate (3.5.3.3)` }; }
 
 const SRC = {
-  sep: 'NBC 2023 (AE) 3.1.2.1.(2), 3.1.3.1 and Table 3.1.3.1 (A-2/D 1 h, 2 h under note 4; A-2/F-2 2 h; D/F-2 none, note 8), 3.2.3.18, 3.5.3.1, 3.6.2.5, 3.6.3.1, read 17 Nov (COVERAGE_3.1, 3.2, 3.5, 3.6); suites ; VBBL [TODO: VBBL page]',
+  sep: 'NBC 2023 (AE) 3.1.2.1.(2), 3.1.3.1 and Table 3.1.3.1 (A-2/D 1 h, 2 h under note 4; A-2/F-2 2 h; D/F-2 none, note 8), 3.2.3.18, 3.5.3.1, 3.6.2.5, 3.6.3.1, read 17 Nov (COVERAGE_3.1, 3.2, 3.5, 3.6); suites ; VBBL',
   ld12: 'NBC 2023 (AE) 3.2.3.5, 3.2.3.7 (COVERAGE_3.2 gap 3); VBBL (not yet checked)', roof: 'NBC 2023 (AE) 3.2.5.3, 3.6.4.7 (COVERAGE_3.2 gap 5, 3.6 gap 3)',
   high: 'NBC 2023 (AE) 3.2.6.1.(1)(a) (COVERAGE_3.2 gap 6)', gen: 'NBC 2023 (AE) 3.6.1.5 (COVERAGE_3.6 gap 1; our reading that a generator set is an appliance)',
   expl: 'NBC 2023 (AE) 3.6.2.2 (COVERAGE_3.6 gap 2)', lift: 'NBC 2023 (AE) 3.5.4.1.(1), 3.5.3.3 (COVERAGE_3.5 gaps 2-3); car size: drawing assumption' };
@@ -3915,7 +3915,7 @@ const isPlantRoom = x => !isChem(x) && !isOpen(x) && (x.g === 'plant' || /\bmv\b
 function plantDoorRow(G) {
   const title = 'Plant rooms at grade: an exterior door onto ground inside the lot';
   const R1 = (G.S && G.S[1]) || [], rooms = R1.filter(isPlantRoom);
-  if (!rooms.length) return { id: 'PLANT-door', title, status: 'pass', text: 'no plant room at grade [script]', src: SRC, rooms: [] };
+  if (!rooms.length) return { id: 'PLANT-door', title, status: 'pass', text: 'no plant room at grade', src: SRC, rooms: [] };
   const P = G.LOTPOLY || null, blk = R1.flatMap(x => x.r).concat((G.PLANT || []).map(i => i.r).filter(Boolean)), out = []; let bad = 0;
   for (const x of rooms) {
     const doors = (G.D || []).filter(d => d[0] === 1 && ((d[1] === x.id && d[2] === 'OUT') || (d[2] === x.id && d[1] === 'OUT')));
@@ -3926,7 +3926,7 @@ function plantDoorRow(G) {
       if (inside !== false && free) { ok = true; break; } why = inside === false ? 'its exterior door opens onto the lot line (landing outside the lot)' : 'its exterior door opens onto a room or plant (no open ground)'; }
     if (!ok) bad++; out.push(`${String(x.n || x.id).split(' (')[0]}: ${ok ? 'exterior door to open ground' : why}`); }
   return { id: 'PLANT-door', title, status: bad ? 'fail' : (G.LOTPOLY ? 'pass' : '?'), src: SRC, rooms: out,
-    text: out.join('; ') + (G.LOTPOLY ? '' : ' (no lot outline: landing inside the lot not checked ?)') + ' [script]' }; }
+    text: out.join('; ') + (G.LOTPOLY ? '' : ' (no lot outline: landing inside the lot not checked ?)') + '' }; }
 const api = { plantDoorRow, isPlantRoom, SRC };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (root) { root.BD = root.BD || {}; root.BD.patchPLANTdoor = api; }
@@ -3951,7 +3951,7 @@ function neighbourLines(G) { const P = G.LOTPOLY || [], E = G.STREET_EDGES || []
   return out; }
 function exitYardRow(G) {
   const title = 'Exterior doors on a neighbour lot line: 0.9 m yard, leaf inside the lot';
-  if (!G || !Array.isArray(G.LOTPOLY) || G.LOTPOLY.length < 3) return { id: 'EXIT-yard', title, status: '?', src: SRC, text: 'no lot outline in the plan: not checked [script]', doors: [] };
+  if (!G || !Array.isArray(G.LOTPOLY) || G.LOTPOLY.length < 3) return { id: 'EXIT-yard', title, status: '?', src: SRC, text: 'no lot outline in the plan: not checked', doors: [] };
   const lines = neighbourLines(G), rooms = {}, doors = [];
   Object.keys(G.S || {}).forEach(k => (G.S[k] || []).forEach(x => { rooms[k + ':' + x.id] = x; }));
   for (const d of (G.D || [])) {
@@ -3963,7 +3963,7 @@ function exitYardRow(G) {
     let best = null; for (const L of lines) { const dd = segDist(c, L[0], L[1]); const st = Math.max(0.05, Math.min(dd, 0.5)), ahead = dd < 0.05 || segDist([c[0] + dir[0] * st, c[1] + dir[1] * st], L[0], L[1]) <= dd - 0.7 * st;     if (ahead && (!best || dd < best.dd)) best = { dd }; }
     if (!best || best.dd >= YARD - EPS) continue;
     doors.push({ st: +d[0], room: id, name: x.n, yard: best.dd, leaf, status: best.dd < leaf - EPS ? 'fail' : 'tight' }); }
-  if (!doors.length) return { id: 'EXIT-yard', title, status: 'pass', src: SRC, text: `no exterior door within 0.9 m of a neighbour lot line (${lines.length} neighbour line${lines.length === 1 ? '' : 's'} checked) [script]`, doors };
+  if (!doors.length) return { id: 'EXIT-yard', title, status: 'pass', src: SRC, text: `no exterior door within 0.9 m of a neighbour lot line (${lines.length} neighbour line${lines.length === 1 ? '' : 's'} checked)`, doors };
   const s = doors.some(x => x.status === 'fail') ? 'fail' : 'tight';
   const text = doors.map(x => `${String(x.name || x.room).split(' (')[0]} (storey ${x.st}): ${f2(x.yard)} m to the neighbour lot line, under 0.9 m: not an exit${x.status === 'fail' ? `; the ${f2(x.leaf)} m leaf swings past the line` : ' (the leaf stays inside the lot)'}`).join('; ');
   return { id: 'EXIT-yard', title, status: s, src: SRC, text: text + ' [script; doors taken to swing out, our reading]', doors }; }
@@ -4001,7 +4001,7 @@ function a12PassageRow(G, cfg, hc, opt = {}) {
     }
   }
   if (!out.length) return { id: 'A12', title: 'Exit passages', status: 'n/a', text: 'no exit passage', src };
-  return { id: 'A12', title: 'Exit passages', status: worst, text: out.join('; ') + ' [script]', src };
+  return { id: 'A12', title: 'Exit passages', status: worst, text: out.join('; ') + '', src };
 }
 const api = { a12PassageRow };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -4025,7 +4025,7 @@ function b2HallRow(G, cfg) {
   for (const st of Object.keys(G.S)) { const R = G.S[st], halls = R.filter(x => x.g === 'hall');
     const pubs = R.filter(x => ['pub', 'clin', 'circ'].includes(x.g) && !x.core && !x.stair && !/^pas/.test(x.id) && !/exit passage/i.test(x.n));
     for (const h of halls) for (const p of pubs) { const L = sharedLen(h.r, p.r); if (L > 0.3) bad.push(`storey ${st}: ${h.id} shares ${L.toFixed(1)} m of wall with ${p.id} (${p.n.slice(0, 40)})`); } }
-  return { id: 'B2', title: 'Data hall not beside public rooms', status: bad.length ? 'fail' : 'pass', text: (bad.length ? bad.join('; ') : 'no data hall shares more than 0.3 m of wall with a public room') + ' [script]', src };
+  return { id: 'B2', title: 'Data hall not beside public rooms', status: bad.length ? 'fail' : 'pass', text: (bad.length ? bad.join('; ') : 'no data hall shares more than 0.3 m of wall with a public room') + '', src };
 }
 const api = { b2HallRow };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -4051,7 +4051,7 @@ function c7UniversalRow(G, cfg, hc) {
     for (const g of ['pub', 'clin']) { const wcs = R.filter(x => x.g === g && RX_WC.test(x.n) && !/staff/i.test(x.n)); if (!wcs.length) continue;
       if (!wcs.some(x => RX_U.test(x.n))) fails.push(`storey ${st} ${g === 'pub' ? 'hub' : 'clinic'} washrooms without a universal washroom (3.8.2.8.(1))`); } }
   if (!parts.length && !fails.length) return { id: 'C7', title: 'Universal rooms', status: 'n/a', text: 'no universal room and no public washroom', src };
-  return { id: 'C7', title: 'Universal rooms', status: fails.length ? 'fail' : tight ? 'tight' : 'pass', text: parts.join('; ') + (fails.length ? ' · FAILS: ' + fails.join('; ') : '') + ' [script]', src };
+  return { id: 'C7', title: 'Universal rooms', status: fails.length ? 'fail' : tight ? 'tight' : 'pass', text: parts.join('; ') + (fails.length ? ' · FAILS: ' + fails.join('; ') : '') + '', src };
 }
 const api = { c7UniversalRow };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -4078,7 +4078,7 @@ function c8TwoDoorRow(G, cfg, hc) {
       else if (x.two_door) ok.push(lab + ' (two_door)');
         } }
   if (!ok.length && !flags.length && !fails.length) return { id: 'C8', title: 'Two-door rooms', status: 'n/a', text: 'no room with doors to two other rooms', src };
-  return { id: 'C8', title: 'Two-door rooms', status: fails.length ? 'fail' : flags.length ? 'flag' : 'pass', text: [ok.length ? 'set by the builder: ' + ok.join('; ') : '', flags.length ? 'unmarked: ' + flags.join('; ') : '', fails.length ? 'FAILS: ' + fails.join('; ') : ''].filter(Boolean).join(' · ') + ' [script]', src };
+  return { id: 'C8', title: 'Two-door rooms', status: fails.length ? 'fail' : flags.length ? 'flag' : 'pass', text: [ok.length ? 'set by the builder: ' + ok.join('; ') : '', flags.length ? 'unmarked: ' + flags.join('; ') : '', fails.length ? 'FAILS: ' + fails.join('; ') : ''].filter(Boolean).join(' · ') + '', src };
 }
 const api = { c8TwoDoorRow };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -4113,7 +4113,7 @@ function c9LeftoverRow(G, cfg, hc) {
       else { name = 'no neighbour found (?)'; left.push(x.id); }
       parts.push(`storey ${st} ${x.id} (${x.n.slice(0, 40)}): ${name}`); } }
   if (!parts.length) return { id: 'C9', title: 'Flexible shell (data-centre side)', status: 'pass', text: 'no remaining floor', src };
-  return { id: 'C9', title: 'Flexible shell (data-centre side)', status: 'flag', text: parts.join('; ') + ' · remaining floor still on the plan: the engine should apply these names [script]', src, left };
+  return { id: 'C9', title: 'Flexible shell (data-centre side)', status: 'flag', text: parts.join('; ') + ' · remaining floor still on the plan: the engine should apply these names', src, left };
 }
 const api = { c9LeftoverRow };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -4147,7 +4147,7 @@ function d1BaysRow(G, cfg, opt = {}) {
   }
   for (const [k, ids] of strips) if (ids.length > 2) fails.push(`strip ${k} shared by ${ids.length} bays (two at most)`);
   const status = fails.length ? 'fail' : tight ? 'tight' : 'pass';
-  return { id: 'D1', title: 'Loading bays: size and side clearance', status, text: parts.join('; ') + (fails.length ? ' · FAILS: ' + fails.join('; ') : '') + ' [script]', src };
+  return { id: 'D1', title: 'Loading bays: size and side clearance', status, text: parts.join('; ') + (fails.length ? ' · FAILS: ' + fails.join('; ') : '') + '', src };
 }
 const api = { d1BaysRow };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -4203,7 +4203,7 @@ function d2TruckRow(G, cfg) {
     parts.push(`nearest column ${dmin.toFixed(1)} m from the truck aisle (≥ 3.3)`);
   } else if (cols.length) parts.push('columns drawn, truck aisle not declared: column setback not measured (?)');
   parts.push('reverse along an on-site court and SU-9 turning: not measured (?)');
-  return { id: 'D2', title: 'Truck rows', status: worst, text: parts.join('; ') + ' [script]', src };
+  return { id: 'D2', title: 'Truck rows', status: worst, text: parts.join('; ') + '', src };
 }
 const api = { d2TruckRow, backin };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -4219,7 +4219,7 @@ P['D4'] = (function (module) {
 function d4YardGateRow(G, cfg, hc) {
   const src = 'spec rule 6; Q24 (project decision, 9 Nov);  v7;  item 2 (vehicle gate ≥ 6.1 m, our reading)';
   let Y = null; try { Y = hc.yards(G); } catch (e) { return { id: 'D4', title: 'Plant-yard doors and gates', status: '?', text: e.message, src }; }
-  if (!Y || !Y.length) return { id: 'D4', title: 'Plant-yard doors and gates', status: 'pass', text: 'no plant yard on this fit (PLANT_YARDS empty) [script]', src };
+  if (!Y || !Y.length) return { id: 'D4', title: 'Plant-yard doors and gates', status: 'pass', text: 'no plant yard on this fit (PLANT_YARDS empty)', src };
   const yg = hc.yardgate(G), rank = { pass: 0, tight: 1, fail: 2 }; let worst = 'pass'; const up = s => { if (rank[s] > rank[worst]) worst = s; };
   const all = yg.doors.map(d => ['door ' + d.door[0], d]).concat(yg.gates.map(g => ['gate (' + g.gate.join(', ') + ')', g]), (yg.vgates || []).map(v => ['truck route ' + v.route, v]));
   all.forEach(([, x]) => up(x.status));
@@ -4229,7 +4229,7 @@ function d4YardGateRow(G, cfg, hc) {
   for (const s of segs) { const sd = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy; let t = L ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
     const g = grp.find(G2 => G2.some(t => [s.a, s.b].some(p => sd(p, t.a, t.b) < 0.6) || [t.a, t.b].some(p => sd(p, s.a, s.b) < 0.6))); if (g) g.push(s); else grp.push([s]); }
   for (const g of grp) { const w = Math.max(...g.map(s => s.w)) + g.filter(s => s !== g.reduce((m, t) => t.w > m.w ? t : m, g[0])).reduce((x, s) => x + (s.w > 1 ? s.w : 0), 0);     const s = w < 6.1 - 1e-6 ? 'fail' : w < 6.6 - 1e-9 ? 'tight' : 'pass'; up(s); parts.push(`vehicle gate ${w.toFixed(1)} m (≥ 6.1) ${s}`); }
-  return { id: 'D4', title: 'Plant-yard doors and gates', status: worst, text: `${Y.length} plant yard(s), ${yg.gates.length} gate(s), ${yg.doors.length} door(s) into the yard: ` + parts.join('; ') + ' [script]', src };
+  return { id: 'D4', title: 'Plant-yard doors and gates', status: worst, text: `${Y.length} plant yard(s), ${yg.gates.length} gate(s), ${yg.doors.length} door(s) into the yard: ` + parts.join('; ') + '', src };
 }
 const api = { d4YardGateRow };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -4288,7 +4288,7 @@ function d5TruckGroundRow(G, cfg) {
       if ((G.WALK || []).some(w => Math.abs(p[0] - Math.max(w[0], Math.min(p[0], w[1]))) + Math.abs(p[1] - Math.max(w[2], Math.min(p[1], w[3]))) < 0.6)) { up('fail'); parts.push(`${x.id} door opens onto a public walkway`); continue; }
       const dist = loads.length ? Math.min(...loads.map(r => Math.hypot(Math.max(r[0] - p[0], 0, p[0] - r[1]), Math.max(r[2] - p[1], 0, p[1] - r[3])))) : Infinity;
       if (dist > 15) { up('flag'); parts.push(`${x.id} door ${isFinite(dist) ? dist.toFixed(1) + ' m' : 'far'} from any loading room (> 15 m, our reading)`); } else parts.push(`${x.id} door ${dist.toFixed(1)} m from the loading area`); } }
-  return { id: 'D5', title: 'Truck ground: overhang, generator yards, garbage', status: worst, text: parts.join('; ') + ' [script]', src };
+  return { id: 'D5', title: 'Truck ground: overhang, generator yards, garbage', status: worst, text: parts.join('; ') + '', src };
 }
 const api = { d5TruckGroundRow, overhang };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -4344,7 +4344,7 @@ function d6DriveRow(G, cfg, opt = {}) {
     for (const [p, q] of vg) { const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], d = segD(m, SE[mouth.k][0], SE[mouth.k][1]);
       parts.push(`vehicle gate ${d.toFixed(1)} m from the street edge (one WB-20 truck, about ${WB20} m, queues on site: our figure) ${d >= WB20 ? 'meets' : 'under (guideline, 5.6)'}`); if (d < WB20) up('flag'); }
   }
-  return { id: 'D6', title: 'Truck drives (Edmonton access guideline)', status: worst, text: parts.join('; ') + ' [script]', src };
+  return { id: 'D6', title: 'Truck drives (Edmonton access guideline)', status: worst, text: parts.join('; ') + '', src };
 }
 const api = { d6DriveRow };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -4365,7 +4365,7 @@ function d7FuelFillRow(G, cfg, hc) {
   if (!ff) return { id: 'D7', title: 'Fuel fill (generators)', status: '?', text: 'fuel filling not drawn', src };
   let [st, txt] = ff;
   if (/inside the yard/.test(txt) && !/route|aisle|gate/i.test(txt)) { st = 'fail'; txt += ' · the truck would enter the generator yard with no declared route (D5 rule 2)'; }
-  return { id: 'D7', title: 'Fuel fill (generators)', status: st, text: txt + ' [script]', src };
+  return { id: 'D7', title: 'Fuel fill (generators)', status: st, text: txt + '', src };
 }
 const api = { d7FuelFillRow };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -4418,7 +4418,7 @@ function e8ChillerNoiseRow(G, cfg, opt = {}) {
   else parts.push('nearest residential zone: ?');
   const X = over.length ? Math.max(...over) : -99;
   const head = X > 0 ? `Night noise: ${X.toFixed(0)} dB over the night limit at the nearest lot line (all chillers at full speed, no screening; our conversion from the maker's 1 m figure). Needs a noise design. ` : 'Night noise under the night limit at every lot line on paper (all chillers at full speed, no screening). ';
-  return { id: 'E8', title: 'Chiller noise', status: X > 0 ? 'flag' : 'pass', text: head + parts.join('; ') + ` (ISO 3744 box, S = ${S.toFixed(1)} m², Lw = ${Lw.toFixed(1)} dB(A)) [script]`, src };
+  return { id: 'E8', title: 'Chiller noise', status: X > 0 ? 'flag' : 'pass', text: head + parts.join('; ') + ` (ISO 3744 box, S = ${S.toFixed(1)} m², Lw = ${Lw.toFixed(1)} dB(A))`, src };
 }
 const api = { e8ChillerNoiseRow, chillerLw };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -4449,7 +4449,7 @@ function f4LiftRow(G, cfg) {
     if (other.length) flags.push(`E2 also opens onto ${other.join(', ')} at grade (the engine's option A: the dock lobby only)`); else parts.push('E2 opens onto the dock lobby only');
     const ves = s1.find(x => x.id === 'ves');
     if (ves && !D1.some(d => (d[1] === 'ves' || d[2] === 'ves') && lob(d[1] === 'ves' ? d[2] : d[1]))) fails.push('staff entrance (ves) has no door to the dock lobby'); }
-  return { id: 'F4', title: 'Lift shafts stack; hall excludes cores; lift route', status: fails.length ? 'fail' : flags.length ? 'flag' : 'pass', text: parts.join('; ') + (fails.length ? ' · FAILS: ' + fails.join('; ') : '') + (flags.length ? ' · flags: ' + flags.join('; ') : '') + ' [script]', src };
+  return { id: 'F4', title: 'Lift shafts stack; hall excludes cores; lift route', status: fails.length ? 'fail' : flags.length ? 'flag' : 'pass', text: parts.join('; ') + (fails.length ? ' · FAILS: ' + fails.join('; ') : '') + (flags.length ? ' · flags: ' + flags.join('; ') : '') + '', src };
 }
 const api = { f4LiftRow };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -4484,7 +4484,7 @@ function f5StepBackRow(G, cfg, opt = {}) {
   const hmax = Math.max(...Object.keys(G.S).map(Number).map(s => zs[s] - base));
   parts.push(`highest storey top ${hmax.toFixed(1)} m above the base surface`);
   const status = fails.length ? 'fail' : flags.length ? 'flag' : 'pass';
-  return { id: 'F5', title: 'I-3 step-backs above 18.3 m', status, text: parts.join('; ') + (hmax <= 18.3 ? ': nothing above 18.3 m' : '') + (fails.length ? ' · FAILS: ' + fails.slice(0, 6).join('; ') : '') + (flags.length ? ' · cores in the step-back (height exclusions not read): ' + flags.slice(0, 4).join('; ') : '') + ' [script]', src };
+  return { id: 'F5', title: 'I-3 step-backs above 18.3 m', status, text: parts.join('; ') + (hmax <= 18.3 ? ': nothing above 18.3 m' : '') + (fails.length ? ' · FAILS: ' + fails.slice(0, 6).join('; ') : '') + (flags.length ? ' · cores in the step-back (height exclusions not read): ' + flags.slice(0, 4).join('; ') : '') + '', src };
 }
 const api = { f5StepBackRow };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -4543,7 +4543,7 @@ function h2ShaftRow(G, cfg) {
     if (z.st < top) { const above = (S[z.st + 1] || []).filter(y => y.r.some(q => ov(q, z.r) > 0.05) && !RX.test(y.n)); const occ = above.filter(y => y.g !== 'plant' && !/roof/i.test(y.n));
       if (occ.length) flags.push(`${lab} ends on storey ${z.st} under ${occ.map(y => y.id).join(', ')}`); }
     parts.push(`${lab} storeys ${ch.map(c => c.st).join('-')}`); }
-  return { id: 'H2', title: 'Shafts stack', status: fails.length ? 'fail' : flags.length ? 'flag' : 'pass', text: parts.join('; ') + (fails.length ? ' · FAILS: ' + fails.join('; ') : '') + (flags.length ? ' · flags: ' + flags.join('; ') : '') + ' [script]', src };
+  return { id: 'H2', title: 'Shafts stack', status: fails.length ? 'fail' : flags.length ? 'flag' : 'pass', text: parts.join('; ') + (fails.length ? ' · FAILS: ' + fails.join('; ') : '') + (flags.length ? ' · flags: ' + flags.join('; ') : '') + '', src };
 }
 const api = { h2ShaftRow };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;

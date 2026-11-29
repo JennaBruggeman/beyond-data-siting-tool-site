@@ -118,7 +118,7 @@ function pickHtml(){ if(V.t.id==='resident') return `<div class="f1v-pick"><h2>C
   return `<div class="f1v-pick f1v-pickmap"><div class="f1v-pickcol"><h2>Choose a lot</h2><p class="lead">${esc(V.t.name)}: pick the city, then type an address or click a lot on the map. The cards then run on that lot.</p>
   <div class="f1v-city" role="group" aria-label="City">${Object.values(LOTS).map(l=>`<button data-pcity="${l.city}" aria-pressed="${l.city===V.pcity}">${l.name}</button>`).join('')}</div>
   <input id="f1pick-q" type="search" placeholder="${V.pcity==='van'?'e.g. 339 1st Ave E':'e.g. 64 Airport Rd NW'}" autocomplete="off" aria-label="Address">
-  <ul class="f1v-hits" role="listbox">${V.hits.map((h,k)=>`<li><button data-hit="${k}">${esc(h[0])}</button></li>`).join('')}</ul>
+  <ul class="f1v-hits" role="listbox">${V.hits.map((h,k)=>`<li><button data-hit="${k}">${esc(BD.addrLabel?BD.addrLabel(V.hits,k):h[0])}</button></li>`).join('')}</ul>
   <p class="sub" id="f1pick-near"${V.near?'':' hidden'}>No exact match in the City’s records; nearest on that street.</p>
   <div class="f1v-cand" id="f1pick-sel" hidden></div>${V.own?'':`<p class="sub">Or see the cards on an example lot: close this and open one under “Example lots” on the first page.</p>`}</div>
   <figure class="f1v-pickfig"><div id="f1pick-map"><p class="sub">Loading the map…</p></div><figcaption class="sub">Shaded: zones where a data centre can be built. Zoom in to see lot lines${window.BD_PUBLIC&&V.pcity==='edm'?' (Edmonton lot outlines are not open data here: use the address search)':''}; click a lot to pick it.</figcaption></figure></div>`; }
@@ -147,9 +147,9 @@ async function candidate(c,zoom){ V.cand=c; const W=document.getElementById('f1v
   el.innerHTML=`<div class="lb">Selected</div><b>${esc(titleCase(c.label))}</b><p class="sub">${zone?`Zone ${esc(zone)} · ${ok?'a data centre may be allowed in this zone, outright or with the City’s approval':'a data centre needs a rezoning here'}`:'zone not in the City’s record'}${rings?'':' · outline not in this version'}</p><button class="f1-btn" data-usecand>Open the cards on this lot</button>`; }
 function wirePick(W){ const q=W.querySelector('#f1pick-q'); if(!q) return; q.focus(); let tm=null; pickMap(W);
   q.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; e.preventDefault(); const h=W.querySelector('.f1v-hits [data-hit]'); if(h) h.click(); });    
-  q.addEventListener('input',()=>{ clearTimeout(tm); tm=setTimeout(async()=>{ const v=q.value.trim(); if(v.length<3||!BD.addrHits) return; const r=await BD.addrHits(V.pcity,v); V.hits=r.hits||[]; V.near=!!r.near;
+  q.addEventListener('input',()=>{ clearTimeout(tm); tm=setTimeout(async()=>{ const v=q.value.trim(); if(v.length<3||!BD.addrHits) return; const r=await BD.addrHits(V.pcity,v,{parcels:true}); V.hits=r.hits||[];     V.near=!!r.near;
     const nn=W.querySelector('#f1pick-near'); if(nn) nn.hidden=!(V.near&&V.hits.length);    
-    const ul=W.querySelector('.f1v-hits'); if(ul) ul.innerHTML=V.hits.length?V.hits.map((h,k)=>`<li><button data-hit="${k}">${esc(h[0])}</button></li>`).join(''):`<li class="sub">No match in ${V.pcity==='van'?'Vancouver':'Edmonton'}: try the number and street.</li>`; },180); }); }
+    const ul=W.querySelector('.f1v-hits'); if(ul) ul.innerHTML=V.hits.length?V.hits.map((h,k)=>`<li><button data-hit="${k}">${esc(BD.addrLabel?BD.addrLabel(V.hits,k):h[0])}</button></li>`).join(''):`<li class="sub">No match in ${V.pcity==='van'?'Vancouver':'Edmonton'}: try the number and street.</li>`; },180); }); }
  
 function resWhere(){ const cn=(LOTS[V.city]||{}).name||'', pk=BD.f1res&&BD.f1res.pick&&BD.f1res.pick[V.city], f=pk&&((BD.data.facilities||{})[V.city]||[]).find(g=>g.id===pk);
   return `<button class="f1v-cityname" data-to="0" title="Change the city: back to Find">${esc(cn)}</button>${f&&V.i>=1?' / '+esc(f.name):''}`; }
@@ -173,9 +173,9 @@ function draw(){ const W=document.getElementById('f1v'); if(!W||!V.t) return;
   if(spec&&V.ready){ const tok=V.tok=(V.tok||0)+1, dr=W.querySelector('.f1v-draw'), pb=W.querySelector('.f1c-body'), se=W.querySelector('.f1v-src');
     new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0))).then(async()=>{ if(tok!==V.tok) return; const x=BD.f1cards.ctx(V.city);      
        
-      if(window.BD_PUBLIC&&V.city==='edm'){ const need={municipal:['Yards by edge','Noise limits around the lot'],engineering:['What fits','Backup power','Noise','Heat offered','Who could take it','Water','What fits here','Cooling and water','When the power fails','Noise next door','Heat for the neighbours']}, ip=V.t.cards.findIndex(k=>k.t==='Pick a typology');
+      if(window.BD_PUBLIC&&V.city==='edm'){ const need={municipal:['Yards by edge','Noise limits around the lot'],engineering:['Your parcel','What fits','Backup power','Noise','Heat offered','Who could take it','Water','What fits here','Cooling and water','When the power fails','Noise next door','Heat for the neighbours']}, ip=V.t.cards.findIndex(k=>k.t==='Pick a typology');
         if((need[V.t.id]||[]).includes(c.t)||(V.t.id==='architecture'&&ip>=0&&V.i>=ip&&c.t!=='Report')) return {lead:'Edmonton lot outlines aren’t published as open data (the City stopped in Nov 2021); shown in the full version.',
-          draw:V.t.id==='architecture'?(window.BD_PUBLIC?'<p class="f1v-empty">Edmonton test fits: in the full version.</p>':'<p class="f1v-empty">The seven Edmonton test fits are shown as images, with their checked figures, on <a href="edm-test-fits.html">Edmonton test fits</a>.</p>')    :'', hero:[], rows:[], src:['City of Edmonton Open Data notice: “As of November 1st, 2021, the City will no longer provide datasets with land parcel boundary polygon geometry” (data.edmonton.ca, stt5-pzaa). See Sources and licences.'], noZoneFlag:true}; }
+          draw:V.t.id==='architecture'?(window.BD_PUBLIC?'<p class="f1v-empty">Edmonton test fits: in the full version.</p>':'<p class="f1v-empty">The seven Edmonton test fits are shown as images, with their checked figures, on <a href="edm-test-fits.html">Edmonton test fits</a>.</p>')    :'<p class="f1v-empty">This card draws on the lot outline, which isn’t open data for Edmonton: shown in the full version.</p>', hero:[], rows:[], src:['City of Edmonton Open Data notice: “As of November 1st, 2021, the City will no longer provide datasets with land parcel boundary polygon geometry” (data.edmonton.ca, stt5-pzaa). See Sources and licences.'], noZoneFlag:true}; }
       if(await needsLayout(V)) return await noLayoutCard(V.city);    
       if(V.t.id==='architecture'&&BD.f1archNoFit&&V.i>(()=>{ const c=V.t.cards, i=c.findIndex(k=>k.t==='Pick a typology'); return i>=0?i:c.findIndex(k=>k.t==='Pick a plan'); })()){     let nf=await BD.f1archNoFit(x);
          
@@ -202,7 +202,7 @@ async function noLayoutCard(city){ const PD=await predrawn(city), ids=Object.key
 async function needsLayout(V){ if(V.t.id!=='architecture') return false; const ip=V.t.cards.findIndex(k=>k.t==='Pick a typology'); if(ip<0||V.i<=ip) return false;
   const PD=await predrawn(V.city), s=BD.S.sel, own=s&&PD[String(s.id)], typ=(BD.arch&&BD.arch.typology)||'emergency_hub'; return !(own&&(own.typologies||[]).includes(typ)); }
  
-async function tileOf(city,id,addr){ try{ const r=await BD.addrHits(city,addr||''); const h=(r.hits||[]).find(q=>String(q[2])===String(id)); if(h) return h[1]; }catch(e){}
+async function tileOf(city,id,addr){ try{ const r=await BD.addrHits(city,addr||'',{all:true}); const h=(r.hits||[]).find(q=>String(q[2])===String(id)); if(h) return h[1]; }catch(e){}
   try{ const m=await BD.getJSON(`tiles/${city}/meta.json`); if(BD.S&&BD.S.meta&&!BD.S.meta[city]) BD.S.meta[city]=m;    
     const has=T=>T&&(T.par||[]).some(q=>String(q.id)===String(id)||(q.ids||[]).map(String).includes(String(id)));
     if(city==='edm'&&BD.f1edm&&BD.f1edm.outlines&&m.T){ try{ const O=await BD.f1edm.outlines(), F=O&&O.lots&&O.lots[String(id)]&&O.lots[String(id)].F;    
@@ -264,7 +264,7 @@ async function variantBadge(pb,city){ try{ if(!pb||pb.querySelector('.f1-variant
   if(t) pb.insertAdjacentHTML('afterbegin',`<p class="f1-variant"><b>Variant</b> ${esc(t)}</p>`); }catch(e){} }
  
 const PXMIN=12;
-function svgMin(dr){ if(!dr) return; dr.querySelectorAll('svg').forEach(sv=>{ if(sv.parentElement.closest('svg')||sv.hasAttribute('data-map')||sv.getAttribute('aria-hidden')==='true') return;
+function svgMin(dr){ if(!dr) return; dr.querySelectorAll('svg').forEach(sv=>{ if(sv.parentElement.closest('svg')||sv.hasAttribute('data-map')||sv.hasAttribute('data-fit')||sv.getAttribute('aria-hidden')==='true') return;    
   const vb=sv.viewBox&&sv.viewBox.baseVal; if(!vb||!vb.width) return; if(sv.dataset.minw0==null) sv.dataset.minw0=sv.style.minWidth||''; sv.style.minWidth=sv.dataset.minw0;
   const w=sv.getBoundingClientRect().width; if(!w) return; let k=w/vb.width, need=0;
   const T=[...sv.querySelectorAll('text,tspan')].filter(t=>!t.closest('[data-map-static],[data-legend],.f1c-key')&&(t.textContent||'').trim());

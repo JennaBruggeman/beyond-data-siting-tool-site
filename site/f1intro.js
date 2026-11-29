@@ -359,27 +359,24 @@ async function lasso(){ const sv=fz('.f1d-svg svg')||fz('.f1v-draw svg'); if(!sv
   const d='M'+pts.map(p=>p.map(n=>n.toFixed(1)).join(' ')).join('L'), L=document.createElementNS('http://www.w3.org/2000/svg','svg'); L.setAttribute('class','f1i-lasso'); L.innerHTML=`<path d="${d}" fill="rgba(224,123,57,.10)" stroke="#E07B39" stroke-width="2" stroke-dasharray="1400" stroke-dashoffset="1400"/>`;
   R.O.appendChild(L); const lb=fz('[data-f1d="lasso"]'); if(lb) await point(lb,true); await wait(200); L.querySelector('path').style.transition='stroke-dashoffset 1.6s ease-in-out'; requestAnimationFrame(()=>{ L.querySelector('path').style.strokeDashoffset='0'; }); await wait(1900); }
  
-async function turnPages(){ const box=fz('.f1r-pages')||fz('.f1v-draw'); const pg=[...((box&&box.querySelectorAll('.f1r-pg'))||[])].slice(0,3); if(!pg.length) return;
+async function turnPages(){ const box=fz('.f1r-pages')||fz('.a3-pages')||fz('.f1v-draw'); const pg=[...((box&&box.querySelectorAll('.f1r-pg, .a3pg'))||[])].slice(0,3); if(!pg.length) return;
   pg.forEach((p,i)=>{ p.classList.add('f1i-page'); p.style.display=i?'none':''; }); for(let i=0;i+1<pg.length;i++){ await wait(1100); pg[i].classList.add('turn'); await wait(R.still?0:420); pg[i].style.display='none'; pg[i+1].style.display=''; pg[i+1].classList.add('in'); } await wait(900); }
  
+async function openSources(){ const d=fz('details.f1v-src'); if(!d) return; d.scrollIntoView({block:'center'}); dockCaption(); await point(d.querySelector('summary')||d,true); d.open=true; await wait(2200); }    
 async function openLegend(){ const d=fz('details.f1-trl'); if(!d) return; d.scrollIntoView({block:'center'}); dockCaption(); await point(d.querySelector('summary')||d,true); d.open=true; await wait(1200); const tg=fz('.f1-tr'); if(tg){ tg.scrollIntoView({block:'center'}); await point(tg); } await wait(1000); }
  
 async function libPage(){ if(!BD.f1lib||!BD.f1lib.open||!R) return; try{ await BD.f1lib.open(); }catch(e){ return; } const W=document.getElementById('f1lib'); if(!W||!R) return;
   W.classList.add('f1i-frozen'); W.setAttribute('inert',''); W.setAttribute('aria-hidden','true'); W.style.zIndex='2290'; dockCaption(); await wait(R.still?0:2600); }
-const S_REAL=[
+const S_REAL=[    
  S_BUILT[0], S_BUILT[1], S_BUILT[2],
   
- async function(sc){ await fview('res_find',sc); await wait(1500); await fstep(/What it means next door/,'res_next'); await wait(1500); },
+ async function(sc){ await fview('eng_fits',sc); await wait(1600); await fstep(/Where the heat could go/,'eng_heatgo'); await wait(2000); },
   
- async function(sc){ await fview('mun_allowed',sc); await wait(1200); await fstep(/Yards by edge/,'mun_yards'); await wait(1200); await fstep(/Approval process/,'mun_approval'); await wait(1500); },
+ async function(sc){ await fview('arc_pick',sc); await wait(1300); await fstep(/Site plan/,'arc_site'); await wait(1500); await fstep(/Where the heat goes/,'arc_heat'); await wait(1700); await libPage(); },
   
- async function(sc){ await fview('eng_fits',sc); await wait(1200); await fstep(/Shared energy/,'eng_district'); await wait(300); await lasso(); await wait(1000); const l=R.O.querySelector('.f1i-lasso'); if(l) l.remove(); },
+ async function(sc){ await fview('arc_report',sc); const p=fz('.f1r-pg, .a3pg'); if(p){ p.scrollIntoView({block:'start'}); dockCaption(); } await turnPages(); },
   
- async function(sc){ await fview('arc_pick',sc); await wait(1300); await fstep(/Program diagram/,'arc_program'); await wait(1300); await fstep(/Massing/,'arc_styles'); await wait(1400); await libPage(); },
-  
- async function(sc){ await fview('res_report',sc); const p=fz('.f1r-pg'); if(p){ p.scrollIntoView({block:'start'}); dockCaption(); } await turnPages(); },
-  
- async function(sc){ await fview('res_next',sc); await wait(600); await openLegend(); },
+ async function(sc){ await fview('arc_heat',sc); await wait(600); await openSources(); },
   
  async function(sc){ body('f1i-strip',false); R.O.classList.add('clear'); caption(sc.captions,'dock'); await snapCss(); const h=await snap('logic'); if(!h) return; holdReal();
    const t=document.createElement('template'); t.innerHTML=h.trim(); const el=t.content.firstElementChild; el.classList.add('f1i-frozen','f1i-closed'); el.setAttribute('inert',''); el.setAttribute('aria-hidden','true'); document.body.appendChild(el);
@@ -435,7 +432,7 @@ function stop(quiet){ if(!R) return; const me=R; R=null; hush(); VO.on=false; re
   if(me.opened&&!me.hadV){ closeLogic(); const v=$('#f1v'); if(v) v.remove(); }
   if(!quiet){ const b=L&&L.querySelector('[data-go="intro"]'); if(b) b.focus({preventScroll:true}); } }
  
-function first(){ if(firstDone) return; firstDone=true; let seen=false;
+function first(){ if(firstDone) return; firstDone=true; if(BD.INTRO_ON===false) return;     let seen=false;
   try{ seen=localStorage.getItem(KEY)==='seen'; }catch(e){}
   if(seen||navigator.webdriver||window.BD_NO_INTRO||/[?&](old|nointro)\b/.test(location.search)) return;
   try{ localStorage.setItem(KEY,'seen'); }catch(e){}

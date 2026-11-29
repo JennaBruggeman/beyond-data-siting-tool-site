@@ -290,7 +290,7 @@ return {
     { name: 'Sprinkler pipe fills with water', at: [5.0, 5.4], side: 't', steps: [3] },
     { name: 'Only the head over the fire opens', at: [6.2, 5.45], side: 't', steps: [4] },
     { name: 'Water spray on that rack', at: [7.4, 2.6], side: 'b', steps: [4] },
-    { name: '2 h fire separation', at: [15.15, 5.95], side: 't', steps: [5], col: '#C0262D', tcol: '#C0262D' }
+    { name: 'Fire separation', at: [15.15, 5.95], side: 't', steps: [5], col: '#C0262D', tcol: '#C0262D' }
   ]
 };
 

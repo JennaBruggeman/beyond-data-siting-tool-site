@@ -388,7 +388,7 @@ function layout(S0) {
       if (big0 && L.plant && L.plant.ok && L.MW < big0.MW - 1e-3 && L.dcArea < CAPM2() - 0.5) { L.sizeStop = { rule: 'plant yard', at: L.MW, tried: big0.MW, why: big0.why };
         flags.push(`${capTxt()}: the plant yard stops it at ${L.MW.toFixed(2)} MW (at ${big0.MW.toFixed(2)} MW: ${big0.why}; project decision, 12 Nov 2026)`); }
       if (L.lineCut && !L.sizeStop && L.dcArea < CAPM2() - 0.5) { L.sizeStop = { rule: 'building line', at: L.MW, why: `upper storeys stay within the ground-floor building line (the back of the loading bays, ${L.Dline} m from the front); the truck court behind is open to the sky` };
-        flags.push(`${capTxt()}: the building line stops it at ${L.MW.toFixed(2)} MW (upper storeys within the storey-1 outline, nothing over truck ground: the hub test fits, 12 Nov 2026)`); }
+        flags.push(`${capTxt()}: the building line stops it at ${L.MW.toFixed(2)} MW (upper storeys within the storey-1 outline, nothing over truck ground: the test fits, 12 Nov 2026)`); }
       if (L.rowStop && !L.sizeStop) { L.sizeStop = { rule: 'support row', at: L.MW, tried: L.rowStop.tried, why: L.rowStop.why };
         flags.push(`${capTxt()}: the data-centre support row stops it at ${L.MW.toFixed(2)} MW (at the cap: ${L.rowStop.why}; a smaller size needs fewer loading bays; project decision, 14 Nov 2026)`); }
       if (notGrown && !S.mwExact && !L.plantUp) L.notGrown = true;
@@ -829,7 +829,7 @@ function publicText(s0) { if (s0 == null) return s0; let s = String(s0);
     const parts = inner.split(/;\s*/).map(pt => pt.split(/,\s*/).filter(q => !ptBad(q)).join(', ')).filter(q => q.trim() && !/^(?:item|items)\s/.test(q.trim()));
     return parts.length ? `(${parts.join('; ')})` : '\u0000'; });
   s = s.replace(/\s*\u0000/g, '');
-  s = s.replace(/\bthe hub test fits\b/gi, 'checked in a test fit').replace(/\bhub test\b/gi, 'test fit').replace(/\bhub engine\b/gi, "tool's layout").replace(/\s*[·(,;]?\s*rule sheet v1\)?/gi, '');    
+  s = s.replace(/\bthe test fits\b/gi, 'checked in a test fit').replace(/\bhub test\b/gi, 'test fit').replace(/\bhub engine\b/gi, "tool's layout").replace(/\s*[·(,;]?\s*rule sheet v1\)?/gi, '');    
   s = s.replace(/\s*\(?\b[12]\d[a-z]{1,2}\s+(?:sort|item\s+\d+)\)?/g, '');    
   for (const re of PT_INTERNAL) s = s.replace(new RegExp(re.source + String.raw`(?:\s+\d{1,2}\s+[A-Z][a-z]{2}(?:\s+\d{4})?(?:\s+\d{1,2}:\d{2})?)?`, re.flags.replace('g', '') + 'g'), '');
   for (let k = 0; k < 2; k++) s = s.replace(/\s*\(\s*\d{1,2}\s+[A-Z][a-z]{2}(?:\s+\d{4})?(?:\s+\d{1,2}:\d{2})?\s*\)/g, '').replace(/\(\s*[;,]?\s*\)/g, '').replace(/\(\s*[;,]\s*/g, '(').replace(/\s*[;,]\s*\)/g, ')').replace(/\s+([;,.:])/g, '$1').replace(/([;,])\s*([;,])/g, '$1').replace(/:\s*$/, '').replace(/\s{2,}/g, ' ').replace(/^[\s;,·:]+|[\s;,·]+$/g, '').trim();
@@ -3292,7 +3292,7 @@ function v2Checks(L, S) {
   const rows = H.commonChecks(G, cfg, m); if (RULES.patchesOn && L.rooms) { L.m = m; L.patchRows = patchRows(L, S, patchG(L, S), 'all'); }         (L.patchRows || []).forEach(r => rows.push([r.status, `${r.title} [check ${r.pid}]`, r.src || '', r.text || '']));    
    
   if (hsIt && hsIt.up && H.hubsetRow) { const i = rows.findIndex(r => r[1] === 'Hub generator (72 h)'); if (i >= 0) { const G1 = Object.assign({}, G, { S: { [hsIt.up]: G.S[hsIt.up] || G.S[String(hsIt.up)] } }); try { rows[i] = H.hubsetRow(G1, cfg, m); } catch (e) {   } } }
-  rows.push(['tight', 'Service access around the sets', 'Kohler TP-5700 s. 3.2 (our reading for KD sets); the hub test fits, 12 Nov 2026', `each generator set placed with at least 457 mm clear round it inside the plant yard (${((L.plant && L.plant.items) || []).filter(it => it.kind === 'gen').length} sets): check in design`]);
+  rows.push(['tight', 'Service access around the sets', 'Kohler TP-5700 s. 3.2 (our reading for KD sets); the test fits, 12 Nov 2026', `each generator set placed with at least 457 mm clear round it inside the plant yard (${((L.plant && L.plant.items) || []).filter(it => it.kind === 'gen').length} sets): check in design`]);
   return { rows, cfg, notDrawn: ['plant yards and gates (step 4)', '2 h wall marks (steps 3–4)', 'fuel fill (step 5)'], version: H.version };
 }
 

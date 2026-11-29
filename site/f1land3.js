@@ -19,13 +19,13 @@ const TYPHUE={emergency_hub:'#F28C38',shelter_laundry:'#F2C230',community_pool:'
 
  
 const nav=v=>`<header class="l3-head"><a class="l3-brand" href="#" data-go="top">Beyond Data</a><nav aria-label="Site"><a href="#" data-go="lib">Library</a><a href="#" data-go="decides">How each lot is laid out</a><a href="#" data-go="logic">Source breakdown</a><a href="sources.html">Sources</a></nav><button class="l3-cta s" data-start="architecture">Find a lot</button></header>`;
-const acts=`<div class="l3-acts"><button class="l3-cta" data-start="architecture">Find a lot</button><button class="l3-ghost" data-go="lib">Browse the library</button></div>`;
+const acts=`<div class="l3-acts"><button class="l3-cta" data-start="architecture">Find a lot</button><button class="l3-ghost" data-go="lib">Browse the library</button>${BD.INTRO_ON===false?'':'<button class="l3-intro" type="button" data-go="intro">Watch the intro</button>'}</div>`;        
  
 const fitLine=`<p class="l3-fit" data-l3fit hidden></p>`;
  
  
-const HOWDC_ON=(()=>{ try{ return /[?&]preview\b/.test(location.search); }catch(e){ return false; } })();
-const HOWDC=HOWDC_ON?`<article><div class="l3-ways-th l3-ways-img"><img src="f1/anim/howdc_card.png" alt="A section through a data centre when the grid fails: the batteries feed the racks while the standby generator starts" loading="lazy"></div><h3>How data centres work</h3><p>What is inside a data centre, and how power, air, water and heat move through it, in short animations.</p><a class="l3-a" href="howdc.html?preview">See how it works</a></article>`:'';
+const HOWDC_ON=(()=>{ try{ return BD.previewOn?BD.previewOn():/[?&]preview\b/.test(location.search); }catch(e){ return false; } })();    
+const HOWDC=HOWDC_ON?`<article><div class="l3-ways-th l3-ways-img"><img src="f1/anim/howdc_card.png" alt="A section through a data centre when the grid fails: the batteries feed the racks while the standby generator starts" loading="lazy"></div><h3>How data centres work</h3><p>What is inside a data centre, and how power, air, water and heat move through it, in short animations.</p><a class="l3-a" href="howdc.html${BD.previewLifted&&BD.previewLifted()?'':'?preview'}">See how it works</a></article>`:'';
 const roles=`<section class="l3-ways"><h2>Start from the building, its services or the map</h2><p class="l3-ways-sub">Architecture and Power, heat and water open on the reference layout for 339 1st Ave E; change the lot from either. The map shows the data centres already in Vancouver and Edmonton.</p><div class="l3-ways-g${HOWDC_ON?' l3-ways-4':''}">
  <article><div class="l3-ways-th" data-ways="arch"></div><h3>Architecture</h3><p>What a data centre and a public building look like on one lot, storey by storey, with the checks each layout passes.</p><button class="l3-a" data-start="architecture">Open Architecture</button></article>
  <article><div class="l3-ways-th" data-ways="phw"></div><h3>Power, heat and water</h3><p>What the building draws from the grid, how it is cooled, how loud the plant is at night and who nearby could use its heat.</p><button class="l3-a" data-start="engineering">Open Power, heat and water</button></article>
@@ -198,7 +198,7 @@ function css(){ if(document.getElementById('l3-css')) return; const s=document.c
  .l3-brand{font-weight:600;font-size:17px;color:${INK};text-decoration:none;margin-right:auto} .l3-head nav{display:flex;gap:22px} .l3-head nav a{color:${INK2};text-decoration:none;font-size:15px} .l3-head nav a:hover{color:${INK}}
  .l3-cta{font:inherit;font-weight:600;font-size:16px;background:${INK};color:#fff;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;transition:background .2s} .l3-cta:hover{background:#2E3D63} .l3-cta.s{font-size:14px;padding:8px 16px}
  .l3-ghost{font:inherit;font-size:16px;background:none;border:1.5px solid ${INK};color:${INK};border-radius:999px;padding:10.5px 20px;cursor:pointer} .l3-ghost:hover{background:#F4F6FA}
- .l3-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px} .l3-lead{font-size:clamp(17px,1.5vw,20px);color:${INK2};max-width:62ch;margin:18px 0 0}
+ .l3-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px;align-items:center} .l3-intro{font:inherit;font-size:15px;background:none;border:0;padding:8px 4px;color:${INK};text-decoration:underline;text-underline-offset:3px;cursor:pointer} .l3-lead{font-size:clamp(17px,1.5vw,20px);color:${INK2};max-width:62ch;margin:18px 0 0}
  .l3 h1{font-weight:600;letter-spacing:-0.025em;line-height:1.04;margin:0;text-wrap:balance} .l3 h2{font-weight:600;letter-spacing:-0.015em;font-size:clamp(24px,2.4vw,32px);line-height:1.15;margin:0 0 20px;text-wrap:balance}
  .l3-fit{margin:26px 0 0;font-size:15px;color:${INK2};max-width:44ch} .l3-fit b{color:${INK};font-weight:600;font-size:17px} .l3-fit span{color:#5E6782;font-size:13px}
  .l3-ways{padding:clamp(40px,6vw,80px) clamp(16px,4vw,56px) 0;max-width:1320px;margin:0 auto;border-top:1px solid #D9DDE3} .l3-ways h2{font-size:clamp(22px,2.4vw,30px);font-weight:600;margin:0 0 10px;color:#1E2A47} .l3-ways-sub{color:#4A5672;max-width:640px;margin:0 0 28px}

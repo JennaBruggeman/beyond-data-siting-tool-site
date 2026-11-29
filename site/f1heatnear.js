@@ -89,5 +89,15 @@ async function district(x){ const ring=arr((x&&x.sel&&x.sel.ring)||[]); if(ring.
   if(x.city==='edm'){ const E=await getDEE(); if(!E||E.x==null) return {inside:false,name:'Blatchford district energy',owner:'Blatchford Renewable Energy (City of Edmonton)',distanceM:null,note:'Blatchford is a point, not a service area; its location is not in the tool yet'};
     return {inside:false,name:E.name,owner:E.owner,distanceM:Math.round(Math.hypot(E.x-c[0],E.y-c[1])),note:'Blatchford is a point, not a service area'}; }
   return null; }
-BD.f1heatnear={build,district};
+ 
+async function nextDoor(x){ try{ const D=BD.f1d&&BD.f1d.gather?await BD.f1d.gather(x):null; if(!D||!D.B) return null; const lot=arr((BD.S&&BD.S.sel&&BD.S.sel.ring)||(x.sel&&x.sel.ring)), c=D.f.c;
+  const inLot=b=>lot.length&&pip(b.c[0],b.c[1],lot), dist=b=>Math.hypot(b.c[0]-c[0],b.c[1]-c[1]); return D.B.filter(b=>b.r&&!inLot(b)&&dist(b)<567).sort((a,b)=>dist(a)-dist(b))[0]||null; }catch(e){ return null; } }
+async function whereLine(x){ const d=await district(x).catch(()=>null);
+  if(x.city==='van'&&d&&d.inside) return `This lot is inside ${d.name}’s service area: the spare heat could feed the district network (needs an agreement with the utility and a heat pump to reach its temperature).`;
+  const nx=await nextDoor(x), use=nx?(USE[nx.use]||nx.use||'use not known').toLowerCase():null;
+  const NOUN={residential:'housing',commercial:'a commercial building',industrial:'an industrial building',school:'a school'};    
+  let t=nx&&NOUN[nx.use]?`The spare heat could go next door: ${NOUN[nx.use]}. It needs a pipe across the lot line and a heat pump.`:'No neighbouring heat user is known for this lot. Spare heat could go next door through a pipe across the lot line and a heat pump.';    
+  if(x.city==='edm') t+=' Blatchford district energy is mapped as a point; its service boundary is not published, so the tool does not say whether this lot is inside it.';
+  return t; }
+BD.f1heatnear={build,district,whereLine};
 })();
