@@ -50,7 +50,7 @@
     s += T(xS + nw + 12, yLs + 24 + (yRej - yLs) / 2, narrow ? 'Losses' : 'Cooling and power losses', sz, INK, 600) + (narrow ? '' : T(xS + nw + 12, yLs + 24 + (yRej - yLs) / 2 + sz * 1.3, D.losses + ' MWh a year', sz, INK));
     
     var ex = xH + hpw / 2;
-    s += R(ex - he / 2, yPub - 34, he, 26, POWER) + T(ex - 8, yPub - 22, 'electricity in', narrow ? 11 : 12, GREY, 500, 'end');
+    s += R(ex - he / 2, yPub - 34, he, 26, POWER) + (narrow ? T(ex + he / 2 + 6, yPub - 22, 'electricity in', 11, GREY, 500, 'start') : T(ex - 8, yPub - 22, 'electricity in', 12, GREY, 500, 'end'));
     s += R(xH, yPub - 9, hpw, hp + 18, '#FFFFFF', ' stroke="' + HEAT + '" stroke-width="1.5" rx="3"') + T(xH + hpw / 2, yPub + hp / 2 + 4, 'heat pump', narrow ? 10.5 : 11.5, HEAT, 600, 'middle');
     var yb = yRej + hl + 18, out = '';
     if (!narrow) {

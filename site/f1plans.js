@@ -225,7 +225,7 @@ async function massing(x,P,L,o){ o=o||{}; const W=o.W||760, Hh=o.H||540, M=P.s.M
     f.sort((p1,p2)=>p1[0]-p2[0]); objs.push([DEP(c[0],c[1]),f.map(z=>z[1]).join('')+ply(pts2.map(q=>Q(q[0],q[1],hh)),'#FFFFFF','#B9B8B3',0.4)]); }
    
   const PH={gen:3.7,pad:2.0,chiller:2.9};
-  for(const it of ((L.plant&&L.plant.items)||[]).filter(it=>!it.roof&&it.r)){ const [u0,u1,v0,v1]=it.r, hh=it.hub?2.1:PH[it.kind]||2.0;
+  for(const it of ((L.plant&&L.plant.items)||[]).filter(it=>!it.roof&&it.r)){ const [u0,u1,v0,v1]=it.r, hh=it.h!=null?it.h:(it.hub?2.1:PH[it.kind]||2.0);    
      
     const sides=[[[u0,v0],[u1,v0],[0,-1]],[[u1,v0],[u1,v1],[1,0]],[[u1,v1],[u0,v1],[0,1]],[[u0,v1],[u0,v0],[-1,0]]].filter(sd=>VIS(sd[2][0],sd[2][1]));
     objs.push([DEP(u0+u1,v0+v1),sides.map(sd=>ply([Q(sd[0][0],sd[0][1],0),Q(sd[1][0],sd[1][1],0),Q(sd[1][0],sd[1][1],hh),Q(sd[0][0],sd[0][1],hh)],shade(BIG.plant,sd[2][0]?0.8:0.9),INK2,0.5)).join('')+ply([Q(u0,v0,hh),Q(u1,v0,hh),Q(u1,v1,hh),Q(u0,v1,hh)],BIG.plant,INK2,0.5)]); }
@@ -296,10 +296,10 @@ BD.f1plans={plan,legend,BOARD_COL,isCirc,isShaft,side,energy,energySvg,exploded,
       { const ch0=x.city==='van'&&BD.f1pick3&&BD.f1pick3.chosen?await BD.f1pick3.chosen(x).catch(()=>null):null, away0=ch0&&BD.f1best&&BD.f1best.away?BD.f1best.away(ch0.id,String(x.sel.id)):false;
         const PL0=away0&&BD.f1place?await BD.f1place.placedFor(x):null;    
         if(ch0&&ch0.storeys&&BD.f1mass&&((away0&&!PL0)||!V0||!V0.L||!V0.L.G)){ const who=ch0._best?(BD.f1hc?BD.f1hc(1):'The highest-capacity layout for your filters'):'Your chosen layout', tot=(ch0.shares&&ch0.shares.total)||0;
-          const views=[0,1,2,3].map(k=>BD.f1mass.render(ch0.storeys,{typology:ch0.typology,rot:k*Math.PI/2,k:3,label:`${ch0.typName}, turned ${k} quarter${k===1?'':'s'}`}).replace(/<svg /,'<svg style="display:block;width:100%;height:auto;max-height:520px;margin:0 auto" '));
+          const views=[0,1,2,3].map(k=>BD.f1mass.render(ch0.storeys,{typology:ch0.typology,rot:k*Math.PI/2,k:3,plant:ch0.plant||null,yard:ch0.yard||null,court:ch0.court||null,yardLabel:false,label:`${ch0.typName}, turned ${k} quarter${k===1?'':'s'}`}).replace(/<svg /,'<svg style="display:block;width:100%;height:auto;max-height:520px;margin:0 auto" '));
           const id='mv'+Math.random().toString(36).slice(2,7), NM=['One side','Turned a quarter','Turned half way','Turned three quarters'];
           const btn=i=>`<button type="button" aria-pressed="${i===0}" onclick="var w=this.closest('.f1-mviews');w.querySelectorAll('[data-mv]').forEach(function(e){e.hidden=e.getAttribute('data-mv')!=='${i}'});w.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b===this)},this)">${NM[i]}</button>`;
-          const draw=`<p class="f1c-note">${who}: ${C.esc(ch0.typName)}, ${(+ch0.MW).toFixed(2)} MW.${away0?' It is a library variant that fits this lot; it is shown on its own, not placed among this lot’s neighbours.':''}</p><div class="f1p-set f1-mviews" id="${id}"><div class="f1-mvbar">${views.map((v,i)=>btn(i)).join('')}</div>${views.map((v,i)=>`<div data-mv="${i}"${i===0?'':' hidden'}>${v}</div>`).join('')}${BD.f1mass.legend?BD.f1mass.legend(ch0.storeys,ch0.typology,ch0.shares):''}</div>`;
+          const draw=`<p class="f1c-note">${who}: ${C.esc(ch0.typName)}, ${(+ch0.MW).toFixed(2)} MW.${away0?' It is a library variant that fits this lot; it is shown on its own, not placed among this lot’s neighbours.':''}</p><div class="f1p-set f1-mviews" id="${id}"><div class="f1-mvbar">${views.map((v,i)=>btn(i)).join('')}</div>${views.map((v,i)=>`<div data-mv="${i}"${i===0?'':' hidden'}>${v}</div>`).join('')}${BD.f1mass.legend?BD.f1mass.legend(ch0.storeys,ch0.typology,ch0.shares,null,ch0.plant||null):''}</div>`;
           return {draw,lead:'The building as massing, from four sides, storeys coloured by zone.',hero:[{v:String(ch0.storeys.length),l:'storeys'},{v:Math.round(tot).toLocaleString('en-CA'),u:'m²',l:'of floor'}],
             rows:[['Massing','Zone colours, one plate per storey'],['Views','the layout turned a quarter at a time']],src:['Massing: the layout from the tool’s layout library (zones per storey), drawn by the tool’s one massing renderer.']}; } }
       if((!V0||!V0.L||!V0.L.G)&&x.city==='van') return {draw:'<p class="f1v-empty">No layout fits this lot, so there is no building to show.</p>',lead:'The building on its lot, from four sides.'};
@@ -307,7 +307,8 @@ BD.f1plans={plan,legend,BOARD_COL,isCirc,isShaft,side,energy,energySvg,exploded,
        
       let V=V0, chosenName='', chosenBest=false; const PLm=BD.f1place?await BD.f1place.placedFor(x):null, ch=PLm?Object.assign({},PLm.q,{_best:(await BD.f1pick3.chosen(x))._best}):(BD.f1pick3&&BD.f1pick3.chosen?await BD.f1pick3.chosen(x,{raw:true}):null);
       if(ch&&V0.L.fromUV){ const fu=V0.L.fromUV, S={}; for(const st of ch.storeys) S[st.st]=st.zones.flatMap(z=>(z.rects||[]).map(r=>{ const a=fu(r[0],r[2]), b=fu(r[1],r[3]); return {id:z.zone,zoneKey:z.zone,r:[[Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[1],b[1])]]}; }));
-        V=Object.assign({},V0,{L:{fromUV:fu,typology:ch.typology,H:ch.storeys.slice().sort((a,b)=>a.st-b.st).map(s=>s.z1-s.z0),G:{S}}}); chosenName=ch.typName; chosenBest=!!ch._best; }
+        const PI=(ch.plant||[]).filter(u=>!u.roof&&Array.isArray(u.rect)).map(u=>{ const a=fu(u.rect[0],u.rect[2]), b=fu(u.rect[1],u.rect[3]); return {kind:u.kind,r:[Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[1],b[1])],h:+u.heightM>0?+u.heightM:0.05}; });    
+        V=Object.assign({},V0,{L:{fromUV:fu,typology:ch.typology,H:ch.storeys.slice().sort((a,b)=>a.st-b.st).map(s=>s.z1-s.z0),G:{S},plant:PI.length?{items:PI}:null}}); chosenName=ch.typName; chosenBest=!!ch._best; }
       const views=[]; for(let k=0;k<4;k++){ if(k) await new Promise(r=>setTimeout(r,0)); const m=await F.massing(x,P,V.L,{W:760,H:520,view:k,label:'The building on its lot'}); if(m) views.push(m); }    
       let sec=''; try{ BD.f1lastSection=''; if(dsBase) await dsBase.call(this,x); sec=BD.f1lastSection||''; }catch(e){}
       const id='mv'+Math.random().toString(36).slice(2,7), order=['NE','SE','SW','NW'], idx=views.map((m,i)=>i).sort((a,b)=>order.indexOf(views[a].from)-order.indexOf(views[b].from)), first=idx.find(i=>views[i].from==='SW')??idx[0];

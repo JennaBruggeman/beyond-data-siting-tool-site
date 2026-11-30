@@ -47,7 +47,7 @@ function outside(q,tol){ tol=tol==null?0.05:tol; const R=q&&q.site&&q.site.lot; 
 const WORDS={default:'',shifted:'moved along the lot to fit',mirrored:'mirrored to fit','mirrored+shifted':'mirrored and moved to fit'};
 async function placedFor(x){ try{ if(!x||x.city!=='van'||!x.sel||!BD.f1pick3||!BD.f1pick3.chosen) return null; const raw=await BD.f1pick3.chosen(x,{raw:true}); if(!raw||!raw.id) return null;
   const away=BD.f1best&&BD.f1best.away?BD.f1best.away(raw.id,String(x.sel.id)):false; if(!away) return null;
-  const pl=await placeOf(x.sel.id,raw.id,'van'); if(!pl) return null; try{ const fm=BD.f1siteplan&&BD.f1siteplan.farmFor?await BD.f1siteplan.farmFor(x.sel.id,raw.id):null; if(fm) raw.farm=fm; }catch(e){} const site=await siteHere(x); const q=onLot(raw,pl,site); if(!q) return null;
+  const pl=await placeOf(x.sel.id,raw.id,'van'); if(!pl) return null; try{ const fm=BD.f1siteplan&&BD.f1siteplan.farmFor?await BD.f1siteplan.farmFor(x.sel.id,raw.id,{any:true}):null; if(fm) raw.farm=fm;     }catch(e){} const site=await siteHere(x); const q=onLot(raw,pl,site); if(!q) return null;
   return {q,pl,out:outside(q),words:WORDS[pl.placement]||''}; }catch(e){ console.warn('f1place',e); return null; } }
  
 const note=P=>P?`A library layout drawn where it fits on this lot${P.words?' ('+P.words+')':''}; not re-planned for it.${P.out?` One corner sits ${P.out.toFixed(2)} m past the lot line in the stored placement: being checked.`:''}`:'';

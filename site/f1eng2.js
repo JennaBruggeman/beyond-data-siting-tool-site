@@ -31,14 +31,14 @@ function install(){ const C=BD.f1cards; if(!C||!C.get||ORIG) return !!ORIG; ORIG
        
       if(a.art){ const det2=rowsHTML(a.rows||[])+rest.map((r,i)=>`${rowsHTML(((r.hero||[]).map(x=>[x.l,`${x.v}${x.u?' '+x.u:''}`])).concat(r.rows||[]),c.from[i+1])}<p class="f1e2-l">${esc(r.lead||'')}</p>`).join('');
         const extraDet=det2+(c.note?`<p class="f1e2-n">${esc(c.note)}</p>`:''), am=(a.more||[]).slice(), di=am.findIndex(m=>/^The details/.test(m[0]||'')); if(di>=0) am[di]=[am[di][0],am[di][1]+extraDet]; else am.unshift(['The details: every figure, and how it is worked out',extraDet]);
-        return Object.assign({},a,{rows:[],meters:[],more:am.concat(...rest.map(r=>r.more||[])),
+        return Object.assign({},a,{lead:c.t==='Cooling and water'?[a.lead||'','Every layout assumes today’s air-cooled racks, about 7-8 kW each. High-power (AI) racks would need a smaller hall and free more floor for public use; those layouts come later.'].filter(Boolean).join('\n'):a.lead,rows:[],meters:[],more:am.concat(...rest.map(r=>r.more||[])),    
           src:[].concat(a.src||[],...rest.map(r=>r.src||[])),missing:[].concat(a.missing||[],...rest.map(r=>r.missing||[]))}); }
       const heroAll=a.hero||[]; const h=c.pick?heroAll.find(x=>c.pick.test(x.l||''))||heroAll[0]:heroAll[0];
        
       const dropped=heroAll.filter(x=>x!==h).map(x=>[x.l,(x.v&&x.v.q)?{q:1}:`${x.v}${x.u?' '+x.u:''}`]);
       const det=rowsHTML(dropped.concat(a.rows||[]))+rest.map((r,i)=>`${rowsHTML(((r.hero||[]).map(x=>[x.l,`${x.v}${x.u?' '+x.u:''}`])).concat(r.rows||[]),c.from[i+1])}<p class="f1e2-l">${esc(r.lead||'')}</p>`).join('');
        
-      let extra=''; if(c.t==='What fits here'&&c.note) extra=' '+c.note.split(' Equipment')[0];     if(c.t==='Heat for the neighbours'){ let pmw=null; try{ const P=x.arch?await x.arch():null, V=P&&BD.f1cards.v1?BD.f1cards.v1(P):null; pmw=V&&V.MW?V.MW:null; }catch(e){}
+      let extra=''; if(c.t==='What fits here'&&c.note) extra=' '+c.note.split(' Equipment')[0]; if(c.t==='Cooling and water') extra=' Every layout assumes today’s air-cooled racks, about 7-8 kW each. High-power (AI) racks would need a smaller hall and free more floor for public use; those layouts come later.';         if(c.t==='Heat for the neighbours'){ let pmw=null; try{ const P=x.arch?await x.arch():null, V=P&&BD.f1cards.v1?BD.f1cards.v1(P):null; pmw=V&&V.MW?V.MW:null; }catch(e){}
         extra=` This assumes all the hall’s heat is caught and lifted by a heat pump; how much an air-cooled hall can really give is not yet known.${pmw?` Your chosen layout on this lot: ${(+pmw).toFixed(2)} MW of servers (the Architecture layout, with its public building); the figure above is the data centre on its own.`:''}`; }
        
       let best=null, ownFit='', fitFace='', outline=''; try{ best=BD.f1best?await BD.f1best.forLot(x):null; }catch(e){} let engMW=null; try{ const M=BD.model&&BD.model(); engMW=M&&isFinite(M.mwSized)?+M.mwSized:null; }catch(e){}

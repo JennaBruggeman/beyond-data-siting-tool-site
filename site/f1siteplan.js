@@ -24,9 +24,11 @@ function render(S,o){ o=o||{}; const lot=S.lot, us=lot.map(p=>p[0]), vs=lot.map(
   if(S.farm&&(S.farm.rects||[]).length){ out.push(`<path d="${S.farm.rects.map(r=>`M${X(r[2])},${Y(r[0])}H${X(r[3])}V${Y(r[1])}H${X(r[2])}Z`).join('')}" fill="#D6E9C6"/>`); }    
   for(const R of crt) out.push(`<path d="${ring(R)}" fill="${COURT}" stroke="${INK3}" stroke-width="0.7"/>`);
   if(S.yard&&S.yard.rings) for(const R of S.yard.rings) out.push(`<path d="${ring(R)}" fill="${YARD}" stroke="${INK3}" stroke-width="0.7"/>`);
+  if(S.plant&&S.plant.length) for(const u of S.plant){ const r=u.rect; out.push(`<path d="M${X(r[2])},${Y(r[0])}H${X(r[3])}V${Y(r[1])}H${X(r[2])}Z" fill="#9AA0A8" data-plant="${u.kind||''}"/>`); }    
   const KX=[];    
   if(o.key&&S.farm&&(S.farm.rects||[]).length){ const R=S.farm.rects, big=R.slice().sort((a,b)=>(b[1]-b[0])*(b[3]-b[2])-(a[1]-a[0])*(a[3]-a[2]))[0];
     if(o.sideLabels) SIDE.push({u:(big[0]+big[1])/2,v:(big[2]+big[3])/2,box:[big[0],big[1],big[2],big[3]],t:esc(S.farm.label||'Suggested: urban farm')}); else KX.push(`Light green: ${esc(S.farm.label||'suggested urban farm')}`); if(S.farm.tag) KX.push(`Urban farm: ${esc(S.farm.tag)}`); }
+  if(o.key&&S.plant&&S.plant.length){ const KN={gen:['generator','generators'],pad:['transformer pad','transformer pads'],chiller:['chiller','chillers']}, c={}; S.plant.forEach(u=>{ c[u.kind]=(c[u.kind]||0)+1; }); KX.push('Dark grey: '+Object.entries(c).map(([k,n])=>n+' '+(KN[k]?KN[k][n===1?0:1]:k)).join(', ')+' (at grade)'); }    
   if(o.key&&S.driveOffStreet) KX.push('Truck route: drawn as the layout gives it; its street end does not meet a street or lane edge on this lot');
   if(o.key&&S.driveCrosses){ KX.push(esc((S.driveLabel||'Truck route').replace(/^Truck drive/,'Truck route'))+': not drawn (a straight line from the court would cross the building)'); }
   else if(S.drive&&S.drive.length>1){ if(S.driveW) out.push(`<path d="M${S.drive.map(P).join('L')}" fill="none" stroke="${COURT}" stroke-opacity=".85" stroke-width="${(S.driveW*k).toFixed(1)}" stroke-linejoin="round"/>`);    
@@ -120,7 +122,7 @@ function turn(P){ const side=P.street&&P.street.side; if(!side||side==='u-low') 
   const rect=r=>{ const c=[T(r[0],r[2]),T(r[1],r[3])]; r[0]=Math.min(c[0][0],c[1][0]); r[1]=Math.max(c[0][0],c[1][0]); r[2]=Math.min(c[0][1],c[1][1]); r[3]=Math.max(c[0][1],c[1][1]); };
   for(const s of q.storeys||[]) for(const z of s.zones||[]){ (z.rects||[]).forEach(rect); (z.rings||[]).forEach(R=>R.forEach(pt)); }
   if(q.farm&&Array.isArray(q.farm.rects)) q.farm.rects.forEach(rect);    
-  if(q.court) rect(q.court); if(q.yard){ (q.yard.rings||[]).forEach(R=>R.forEach(pt)); if(q.yard.truckCourt&&q.yard.truckCourt.rect) rect(q.yard.truckCourt.rect); }
+  if(q.court) rect(q.court); (q.plant||[]).forEach(u=>{ if(Array.isArray(u.rect)) rect(u.rect); });     if(q.yard){ (q.yard.rings||[]).forEach(R=>R.forEach(pt)); if(q.yard.truckCourt&&q.yard.truckCourt.rect) rect(q.yard.truckCourt.rect); }
   if(q.site){ (q.site.lot||[]).forEach(pt); (q.site.edges||[]).forEach(e=>{ if(e.a) pt(e.a); if(e.b) pt(e.b); }); if(Array.isArray(q.site.north)) pt(q.site.north); }
   if(q.truckAccess&&q.truckAccess.path) q.truckAccess.path.forEach(pt); const swap=side==='v-low'||side==='v-high'; for(const d of q.doors||[]){ if(d.at) pt(d.at); if(swap&&d.wall) d.wall=d.wall==='h'?'v':'h'; }
   q.street=Object.assign({},q.street,{side:'u-low'}); return q; }
@@ -147,11 +149,14 @@ function fromPlan(P,o){ o=o||{}; if(o.turn!==false) P=turn(P); const st=P.site; 
   return {lot:st.lot, streetName:o.streetName||'', footprint:fp.length?fp:null, yard:P.yard, court:ct,
     doors:(P.doors||[]).filter(d=>d.storey===1&&d.at).map(d=>({p:d.at,kind:d.kind,wall:d.wall,width:d.width})),
     north:st.north||null, neighbours:o.neighbours||[], lanes, drive, driveW,
-    driveLabel:dl, driveCrosses:crosses, driveOffStreet:offStreet, farm:P.farm||null,
+    driveLabel:dl, driveCrosses:crosses, driveOffStreet:offStreet, plant:(P.plant||[]).filter(u=>!u.roof&&Array.isArray(u.rect)), farm:f1farm.on()?(P.farm||null):null,
     credit:o.credit, note:o.note}; }
 function crop(root,pad){ pad=pad==null?14:pad; (root||document).querySelectorAll('svg[data-spcrop]').forEach(svg=>{ try{ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   for(const el of svg.children){ if(el.tagName==='defs'||el.hasAttribute('data-nocrop')) continue; const b=el.getBBox(); if(!b.width&&!b.height) continue; x0=Math.min(x0,b.x); y0=Math.min(y0,b.y); x1=Math.max(x1,b.x+b.width); y1=Math.max(y1,b.y+b.height); }
   if(x1>x0&&y1>y0){ svg.setAttribute('viewBox',`${(x0-pad).toFixed(1)} ${(y0-pad).toFixed(1)} ${(x1-x0+2*pad).toFixed(1)} ${(y1-y0+2*pad).toFixed(1)}`); svg.removeAttribute('data-spcrop'); } }catch(e){} }); }
-const FARM={}; async function farmFor(lot,plan){ lot=String(lot||''); if(!lot||!plan) return null; if(!(lot in FARM)) FARM[lot]=fetch((BD.ASSET_BASE||'')+'f1/farm/van_'+lot+'.json').then(r=>r.ok?r.json():null).catch(()=>null); const d=await FARM[lot]; const f=d&&d.plans&&d.plans[plan]; return f&&(f.rects||[]).length?{rects:f.rects,label:f.label,tag:f.tag,m2:f.m2}:null; }    
+ 
+let FON=null; const f1farm={on:()=>{ if(FON==null){ try{ FON=localStorage.getItem('bd_farm')!=='0'; }catch(e){ FON=true; } } return FON; },set:v=>{ FON=!!v; try{ localStorage.setItem('bd_farm',FON?'1':'0'); }catch(e){} }}; BD.f1farm=f1farm;
+if(!window.__bdFarmWired){ window.__bdFarmWired=1; document.addEventListener('change',e=>{ const t=e.target; if(!t||!t.matches||!t.matches('input[data-farm]')) return; f1farm.set(t.checked); if(BD.f1&&BD.f1.redraw) BD.f1.redraw(); }); }
+const FARM={}; async function farmFor(lot,plan,o){ lot=String(lot||''); if(!lot||!plan) return null; if(!(o&&o.any)&&!f1farm.on()) return null; if(!(lot in FARM)) FARM[lot]=fetch((BD.ASSET_BASE||'')+'f1/farm/van_'+lot+'.json').then(r=>r.ok?r.json():null).catch(()=>null); const d=await FARM[lot]; const f=d&&d.plans&&d.plans[plan]; return f&&(f.rects||[]).length?{rects:f.rects,label:f.label,tag:f.tag,m2:f.m2}:null; }    
 BD.f1siteplan={render,board339,fromPlan,turn,crop,farmFor};
 })();

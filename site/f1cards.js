@@ -161,7 +161,8 @@ function pub(t){ let s=noWork(String(t==null?'':t).replace(/&quot;/g,'"').replac
 const passName=n=>{ const t=String(n==null?'':n); if(!/exit passage/i.test(t)||/rated/i.test(t)) return t; const two=/\b2 h\b/.test(t);
   return t.replace(/\s*\(2 h\)/,'').replace(/,\s*2 h\b/,'')+(two?', rated 2 h (VBBL 3.4.4.1)':', rated min. 45 min (VBBL 3.4.4.1)'); };
  
-let SPUB=null; const spub=()=>{ if(SPUB) return SPUB; SPUB=new Map(); try{ const x=new XMLHttpRequest(); x.open('GET',(BD.ASSET_BASE||'')+'data/sources_public.json',false); x.send(null); if(x.status===200) for(const q of (JSON.parse(x.responseText).sources||[])) SPUB.set(q.id,q); }catch(e){} return SPUB; };
+const CITFIX={arch_inv_cologixVan5Sheet2026:{citation:'Cologix, VAN5 Spec Sheet (VAN5.E.062026.R3). 2026. Operator claim.',title:'VAN5 Spec Sheet (VAN5.E.062026.R3)',publisher:'Cologix',year:2026}}, citFix=o=>{ if(Array.isArray(o)) o.forEach(citFix); else if(o&&typeof o==='object'){ if(CITFIX[o.id]) Object.assign(o,CITFIX[o.id]); for(const k in o) if(o[k]&&typeof o[k]==='object') citFix(o[k]); } return o; };    
+let SPUB=null; const spub=()=>{ if(SPUB) return SPUB; SPUB=new Map(); try{ const x=new XMLHttpRequest(); x.open('GET',(BD.ASSET_BASE||'')+'data/sources_public.json',false); x.send(null); if(x.status===200) for(const q of citFix(JSON.parse(x.responseText).sources||[])) SPUB.set(q.id,q); }catch(e){} return SPUB; };
 function tidy(s){ for(let k=0;k<3;k++) s=s.replace(/\s+(?:from|via|by|of|in)\s*(?=[;,.)]|$)/g,'').replace(/\(\s*(?:[,;:·\/]\s*)*\)/g,'').replace(/\(\s*[,;:]\s*/g,'(').replace(/\s*[,;:]\s*\)/g,')').replace(/:\s*[,;.]/g,':').replace(/([,;])\s*[,;.]+/g,'$1').replace(/\s+([,.;:)])/g,'$1').replace(/\(\s+/g,'(').replace(/\s{2,}/g,' ');
   return s.replace(/:\s*\./g,'.').replace(/^[\s,;:]+|[\s,;:]+$/g,'').replace(/\s+\./g,'.'); }
 function pubFull(t){ let s=pub(t); if(/^Register ids for the figures/i.test(s)) return '';

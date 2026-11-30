@@ -131,7 +131,7 @@ const ringArea=r=>{ let a=0; for(let i=0;i<r.length;i+=2){ const j=(i+2)%r.lengt
 const CITYN={van:'Vancouver',edm:'Edmonton'};
 
  
-const SRC_M='the project’s research notes (municipal)', SRC_R='the project’s research notes (rezoning)';
+const SRC_M='', SRC_R='';
 const PROC={
  van:{
   decides:'Director of Planning, or the Development Permit Board',

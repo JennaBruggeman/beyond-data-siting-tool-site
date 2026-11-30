@@ -8,7 +8,7 @@ const n0=v=>Math.round(+v||0).toLocaleString('en-CA');
 const TN={emergency_hub:'Emergency hub',shelter_laundry:'Shelter + laundry',community_pool:'Community pool',warm_bath:'Warm bath',heat_cascade:'Heat cascade',aquaponics:'Aquaponics',conservatory:'Conservatory',food_hub:'Food hub'};
 const FACETS=[['typology','Program',v=>TN[v]||v,null],['security','Security',v=>v==='shared'?'Shared entrance':'Separate entrances',['separate','shared']],
   ['band','Building density',v=>v==='3'?'1-3 storeys':'4+ storeys',['3','4+']],
-  ['rack','Rack density',v=>v==='avg'?'Existing average about 8 kW (Uptime 2024; 7.1 without the densest sites)':'New-build design ~30 kW (consulting engineer + Bryden Wood 2025): not in the library yet',['avg','new']],
+   
   ['form','Form',v=>v==='compact'?'Compact':'Articulated',['compact','articulated']],
   ['approval','City approval',v=>v==='needs'?'Include layouts that need city approval':'No approval needed',['outright','needs']]];            
 const HA=p=>p.heightApproval&&p.heightApproval.needed?p.heightApproval:null, haLine=h=>`Needs height approval: ${h.limitWithApproval!=null?(+h.limitWithApproval).toFixed(1):'?'} m with approval vs ${(+h.limitOutright).toFixed(1)} m outright`;
@@ -24,7 +24,7 @@ function streetDown(p){ const side=p.street&&p.street.side; if(!side||side==='u-
   const rings=v=>{ if(Array.isArray(v)) v.forEach(R=>{ if(Array.isArray(R)) R.forEach(x=>{ if(Array.isArray(x)&&typeof x[0]==='number') pt(x); }); }); };
   for(const s of q.storeys){ for(const z of s.zones){ (z.rects||[]).forEach(rect); rings(z.rings); } for(const r of s.rooms||[]) (r.rects||[]).forEach(rect);
     if(s.circulation) Object.values(s.circulation).forEach(rings); if(s.separations){ (s.separations.fire2h||[]).forEach(g=>{ const a=T(g[0],g[1]), b=T(g[2],g[3]); g[0]=a[0]; g[1]=a[1]; g[2]=b[0]; g[3]=b[1]; }); rings(s.separations.enclosures); } }
-  if(q.court) rect(q.court); if(q.yard){ rings(q.yard.rings); if(q.yard.truckCourt&&q.yard.truckCourt.rect) rect(q.yard.truckCourt.rect); } return q; }
+  if(q.court) rect(q.court); (q.plant||[]).forEach(u=>{ if(Array.isArray(u.rect)) rect(u.rect); });     if(q.yard){ rings(q.yard.rings); if(q.yard.truckCourt&&q.yard.truckCourt.rect) rect(q.yard.truckCourt.rect); } return q; }
 
 const ZS=p=>{ const out=[]; for(const z of (p.shares&&p.shares.byZone)||[]){ const k=/^(public|clinic|public-program)$/.test(z.zone)?'public-program':z.zone; const o=out.find(q=>q.zone===k); if(o){ o.area+=z.area; o.pct=+(o.pct+z.pct).toFixed(1); } else out.push({zone:k,label:k==='public-program'?'Public program':k==='public-support'?'Public support':(LAB22N[k]||z.label),area:z.area,pct:z.pct}); } return out.sort((a,b)=>b.area-a.area); };
 const LAB22N={'circulation':'Public circulation','circulation-dc':'Data-centre circulation','core-dc':'Data-centre stairs and lifts','core-public':'Public stairs and lifts'};    
