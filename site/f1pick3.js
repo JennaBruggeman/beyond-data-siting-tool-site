@@ -98,6 +98,7 @@ let LF=null; const getLF=async()=>{ if(LF!==null) return LF; try{ const r=await 
 const stubOf=(F,row)=>{ const r=F.plans[row], g=k=>r[F.fields.indexOf(k)]; return {id:String(g('id')),typology:g('typology'),MW:+g('MW'),_stub:true,_st:+g('storeys'),_band:g('density')==='4+'?'4+':'3',_pub:null,security:g('entrance')==='shared'?'shared':'separate',density:g('density')==='4+'?'high':'standard',storeys:[],shares:{total:null,byZone:[]},checks:{}}; };
 let LOTS=null; const getLots=async()=>{ if(LOTS!==null) return LOTS; try{ const r=await fetch(`${AB()}data/lib_lots_van.json`); LOTS=r.ok?await r.json():false; }catch(e){ LOTS=false; } return LOTS; };
  
+const PFC={}; const planFile=lot=>(PFC[lot]||(PFC[lot]=fetch(`${AB()}f1/plans/van_${lot}.json`).then(r=>r.ok?r.text():null).catch(()=>null))).then(t=>t?JSON.parse(t):null);    
 async function full(v,typ,x){ let p=null; try{ p=BD.f1best&&BD.f1best.planData?await BD.f1best.planData({source:'best',plan:v.plan},x):null; }catch(e){}
   if(p) return Object.assign({},p,{fitsLots:v.fitsLots||p.lotsFitted});
   const id=String(v.plan); return {id,typology:typ,MW:+v.MW,_stub:true,_pub:v.publicProgramPct,_st:v.storeys,fitsLots:v.fitsLots,security:/_shared_/.test(id)?'shared':'separate',density:/_high_/.test(id)?'high':'standard',storeys:[],shares:{total:null,byZone:[]},checks:{}}; }
@@ -114,7 +115,7 @@ async function build(x,mode){
       if(le&&le.best&&le.best.board){ const bp=await full({plan:le.best.plan,MW:le.best.MW,storeys:le.best.storeys},le.best.typology,x); plans.unshift(Object.assign(bp,{_ref:true})); }     if(le&&le.status==='plan fits') for(const a of [le.best,...(le.alternatives||[])].filter(Boolean)){ if(/^board/.test(a.plan)||plans.some(q=>q.id===a.plan)) continue; plans.push(Object.assign(await full({plan:a.plan,MW:a.MW,storeys:a.storeys,fitsLots:a.lotsFitted},a.typology,x),{_alt:true})); }
       try{ const F=await getLF(), rows=F&&F.lots&&F.lots.van&&F.lots.van[dk]; if(Array.isArray(rows)){ const have=new Set(plans.map(p=>p.id)), more=rows.map(i=>stubOf(F,i)).filter(p=>!have.has(p.id)).sort((a,b)=>(+b.MW||0)-(+a.MW||0)); plans.push(...more); } }catch(e){ console.warn('every fitting layout',e); }    
       if(plans.length) D={plans,away:plans.every(p=>BD.f1best.away(p.id,lot)),byTyp:true,none}; } }catch(err){ console.warn('by typology',err); } }
-  if(!D&&x.city==='van'){ try{ const r=await fetch(`${AB()}f1/plans/van_${lot}.json`); D=r.ok?await r.json():null; }catch(e){} }
+  if(!D&&x.city==='van'){ try{ D=await planFile(lot); }catch(e){} }
    
   if((!D||!D.plans||!D.plans.length)&&(x.city==='van'||x.city==='edm')&&BD.f1best&&BD.f1best.index){ try{ const I=await BD.f1best.index(x.city), e=I&&I.index&&I.index[lot];    
     if(e&&e.status==='plan fits'&&e.best){ const ps=[]; for(const a of [e.best,...(e.alternatives||[])]){ if(/^board/.test(a.plan)) continue; const p=await BD.f1best.planData({source:'best',plan:a.plan},x); if(p&&!ps.some(q=>q.id===p.id)) ps.push(p); } if(ps.length) D={plans:ps,away:true}; } }catch(e){} }
@@ -147,7 +148,7 @@ async function chosen(x,o){ const lot=x&&x.sel&&String(x.sel.id); let id=BD.f1be
   if(!id&&x&&x.city==='van'&&BD.f1best&&BD.f1best.index){ try{ const I=await BD.f1best.index('van'), e=I&&I.index&&I.index[lot]; if(e&&e.status==='plan fits'&&e.best&&e.best.plan&&!/^board/.test(e.best.plan)&&!/^V339/.test(e.best.plan)){ id=topFor(e).plan; var STANDIN=true; } }catch(err){} }
   if(!id||(x.city!=='van'&&x.city!=='edm')) return null;
   if(x.city==='edm'&&BD.f1edm){ const Y=await BD.f1edm.layout(id); return Y?Object.assign(JSON.parse(JSON.stringify(Y)),{typName:TN[Y.typology]||Y.typology}):null; }
-  let D=ST&&ST.lot===lot?{plans:ST.plans}:null; if(!D&&x.city==='van'){ try{ const r=await fetch(`${AB()}f1/plans/van_${lot}.json`); D=r.ok?await r.json():null; }catch(e){} }
+  let D=ST&&ST.lot===lot?{plans:ST.plans}:null; if(!D&&x.city==='van'){ try{ D=await planFile(lot); }catch(e){} }
   let p=D&&D.plans&&D.plans.find(q=>q.id===id); if(!p&&BD.f1best&&BD.f1best.planData){ try{ p=await BD.f1best.planData({source:'best',plan:id},x); }catch(e){} }     return p?Object.assign(o&&o.raw?JSON.parse(JSON.stringify(p)):streetDown(p),{typName:TN[p.typology]||p.typology},typeof STANDIN!=='undefined'&&STANDIN?{_best:true}:{}):null; }    
 BD.f1pick3=Object.assign({streetDown,build,chosen,pie,ZS,pass,pubPct,haLine,HA,apLines},api);
 })();

@@ -62,9 +62,9 @@ function render(storeys,o){ o=o||{}; const tcol=(z,t)=>(o.zoneFill&&o.zoneFill[z
   if(o.context){ const dc=RC[0]+RC[1]; const ds=b=>{ const c=b.ring.reduce((t,q)=>[t[0]+q[0]/b.ring.length,t[1]+q[1]/b.ring.length],[0,0]); const r=rot(c[0],c[1]); return r[0]+r[1]; };
     const near=o.context.filter(b=>{ const c=b.ring[0]; return Math.hypot(c[0]-RC[0],c[1]-RC[1])<(o.ctxR||140); }).map(b=>[ds(b),b]).sort((p,q)=>p[0]-q[0]);
     ctxDraw(near.filter(x=>x[0]<dc).map(x=>x[1])); CTX.push(...near.filter(x=>x[0]>=dc).map(x=>x[1])); }
-  const corners=[];
+  const corners=[], HZ=[], FPA=[];    
   sts.forEach((st,si)=>{ out.push(`<g class="f1m-st" data-st="${st.st}">`);    
-    const G=grid(st), zbE=si*(gap+thick), zb=st.z0+(zbE-st.z0)*T, zt=st.z1+(zbE+thick-st.z1)*T, {U,V,cell}=G, ni=U.length-1, nj=V.length-1, own=(i,j)=>i>=0&&j>=0&&i<ni&&j<nj?cell[i][j]:null;
+    const G=grid(st), zbE=si*(gap+thick), zb=st.z0+(zbE-st.z0)*T, zt=st.z1+(zbE+thick-st.z1)*T, {U,V,cell}=G, ni=U.length-1, nj=V.length-1, own=(i,j)=>i>=0&&j>=0&&i<ni&&j<nj?cell[i][j]:null; HZ.push({st,zt});
      
      
     const faces=[];
@@ -88,16 +88,18 @@ function render(storeys,o){ o=o||{}; const tcol=(z,t)=>(o.zoneFill&&o.zoneFill[z
       if(!own(i-1,j)) E([U[i],V[j],zt],[U[i],V[j+1],zt]); if(!own(i+1,j)) E([U[i+1],V[j],zt],[U[i+1],V[j+1],zt]); if(!own(i,j-1)) E([U[i],V[j],zt],[U[i+1],V[j],zt]); if(!own(i,j+1)) E([U[i],V[j+1],zt],[U[i+1],V[j+1],zt]); }
     out.push(`<path d="${edge.join('')}" fill="none" stroke="#1E2A47" stroke-width="0.7" stroke-linecap="round"/>`);
      
-    if(o.fire!==false){ const red=[], navy=[], SEP=st.separations&&(st.separations.fire2h||st.separations.enclosures)?st.separations:null; const L=(a,b,arr)=>{ const p=pr(...a), q=pr(...b); arr.push(`M${p[0].toFixed(1)},${p[1].toFixed(1)}L${q[0].toFixed(1)},${q[1].toFixed(1)}`); };
+    if(o.fire!==false){ const red=[], navy=[], FP=[], SEP=st.separations&&(st.separations.fire2h||st.separations.enclosures)?st.separations:null; const L=(a,b,arr)=>{ const p=pr(...a), q=pr(...b); arr.push(`M${p[0].toFixed(1)},${p[1].toFixed(1)}L${q[0].toFixed(1)},${q[1].toFixed(1)}`); };
       const kind=(x,y)=>{ const z=own(x,y); return !z?null:DCSIDE.has(z)?'dc':PUBSIDE.has(z)?'pub':null; };
       for(let i=0;i<ni;i++) for(let j=0;j<nj;j++){ const z=cell[i][j]; if(!z) continue;
         for(const [di,dj] of [[1,0],[0,1]]){ const z2=own(i+di,j+dj); if(!z2||z2===z) continue; const a=di?[U[i+1],V[j],zt]:[U[i],V[j+1],zt], b=[U[i+1],V[j+1],zt];
           const k1=kind(i,j), k2=kind(i+di,j+dj), core=/^core/.test(z)||/^core/.test(z2);
-          if(!SEP&&(core||(k1&&k2&&k1!==k2))) L(a,b,red); else if((z==='circ-pub'&&z2==='circ-dc')||(z==='circ-dc'&&z2==='circ-pub')) L(a,b,navy); } }
+          if(!SEP&&(core||(k1&&k2&&k1!==k2))){ L(a,b,red); if(!core) FP.push([a,b]); } else if((z==='circ-pub'&&z2==='circ-dc')||(z==='circ-dc'&&z2==='circ-pub')) L(a,b,navy); } }
        
-      if(SEP){ for(const g of SEP.fire2h||[]) L([g[0],g[1],zt],[g[2],g[3],zt],red); for(const R of SEP.enclosures||[]) for(let q=0;q<R.length;q++) L([R[q][0],R[q][1],zt],[R[(q+1)%R.length][0],R[(q+1)%R.length][1],zt],red); }
+      if(SEP){ for(const g of SEP.fire2h||[]){ L([g[0],g[1],zt],[g[2],g[3],zt],red); FP.push([[g[0],g[1],zt],[g[2],g[3],zt]]); } for(const R of SEP.enclosures||[]) for(let q=0;q<R.length;q++) L([R[q][0],R[q][1],zt],[R[(q+1)%R.length][0],R[(q+1)%R.length][1],zt],red); }
       else for(let i=0;i<ni;i++) for(let j=0;j<nj;j++){ const z=cell[i][j]; if(!z||!/^core/.test(z)) continue;
         if(!own(i-1,j)) L([U[i],V[j],zt],[U[i],V[j+1],zt],red); if(!own(i+1,j)) L([U[i+1],V[j],zt],[U[i+1],V[j+1],zt],red); if(!own(i,j-1)) L([U[i],V[j],zt],[U[i+1],V[j],zt],red); if(!own(i,j+1)) L([U[i],V[j+1],zt],[U[i+1],V[j+1],zt],red); }
+      if(o.firePlane&&FP.length){ const lo=T>0.5?zt:zb, hi=T>0.5?zt+Math.max(1.5,(st.z1-st.z0)*0.5):zt, fc=typeof o.firePlane==='string'?o.firePlane:'#C0262D';    
+        FPA.push(`<g data-fireplane="1" fill="${fc}" fill-opacity="0.55">`+FP.map(([a,b])=>{ const P=[pr(a[0],a[1],lo),pr(b[0],b[1],lo),pr(b[0],b[1],hi),pr(a[0],a[1],hi)]; return `<polygon points="${P.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}"/>`; }).join('')+'</g>'); }
       if(navy.length) out.push(`<path d="${navy.join('')}" fill="none" stroke="#3D5185" stroke-width="0.9"/>`);
       if(red.length) out.push(`<path d="${red.join('')}" fill="none" stroke="#C0262D" stroke-width="1.3" stroke-linecap="round" data-fire="1"/>`); }
      
@@ -124,6 +126,19 @@ function render(storeys,o){ o=o||{}; const tcol=(z,t)=>(o.zoneFill&&o.zoneFill[z
     if(cand.length){ const L=cand.reduce((m,q)=>(q[0]-q[1])<(m[0]-m[1])?q:m), Rr=cand.reduce((m,q)=>(q[0]-q[1])>(m[0]-m[1])?q:m), seg=[];
       for(const [u,v] of (L===Rr?[L]:[L,Rr])) for(let k=0;k<corners.length-1;k++){ const p=pr(u,v,corners[k].zt), q=pr(u,v,corners[k+1].zb); seg.push(`M${p[0].toFixed(1)},${p[1].toFixed(1)}L${q[0].toFixed(1)},${q[1].toFixed(1)}`); }
       guides=`<path d="${seg.join('')}" stroke="#8A94AA" stroke-width="0.7" stroke-dasharray="3 3" fill="none" data-guide="1"/>`; } }
+  if(FPA.length) out.push(...FPA);    
+  if(o.heatPath){ const HP=typeof o.heatPath==='object'?o.heatPath:{}, HC='#7A4FE0', bw=(HP.w||2.5)*k;    
+    const cen=z=>{ let b=null; for(const h of HZ){ let A=0,cu=0,cv=0; for(const q of h.st.zones) if(q.zone===z) for(const r of q.rects){ const a=(r[1]-r[0])*(r[3]-r[2]); A+=a; cu+=a*(r[0]+r[1])/2; cv+=a*(r[2]+r[3])/2; } if(A>0&&(!b||A>b.A)) b={A,u:cu/A,v:cv/A,z:h.zt}; } return b; };
+    const pts=[cen('hall'),cen('heat-recovery'),cen('public-program')||cen('public')].filter(Boolean);
+    if(pts.length>=2){ const P=q=>pr(q.u,q.v,q.z), d=pts.map((q,i)=>(i?'L':'M')+P(q).map(x=>x.toFixed(1)).join(',')).join('');
+      out.push('<g data-heatpath="1"><path d="'+d+'" fill="none" stroke="'+HC+'" stroke-width="'+bw.toFixed(1)+'" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="0.9"/>');
+      const ring=HP.lot||(o.ground&&o.ground[0]&&o.ground[0].ring), last=pts[pts.length-1];
+      if(ring&&ring.length>2){ let best=null; for(let i=0;i<ring.length;i++){ const a=ring[i], c=ring[(i+1)%ring.length], du=c[0]-a[0], dv=c[1]-a[1], L2=du*du+dv*dv||1, t=Math.max(0,Math.min(1,((last.u-a[0])*du+(last.v-a[1])*dv)/L2)), u=a[0]+t*du, v=a[1]+t*dv, dd=(u-last.u)**2+(v-last.v)**2; if(!best||dd<best.dd) best={u,v,dd}; }
+        const p=P(last), q=pr(best.u,best.v,0), hid=id+'hp';
+        out.push('<defs><pattern id="'+hid+'" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#F3EEFD"/><rect width="2" height="6" fill="'+HC+'" fill-opacity="0.55"/></pattern></defs>'
+          +'<path d="M'+p.map(x=>x.toFixed(1)).join(',')+'L'+q.map(x=>x.toFixed(1)).join(',')+'" fill="none" stroke="url(#'+hid+')" stroke-width="'+bw.toFixed(1)+'" stroke-linecap="butt"/>'
+          +'<path d="M'+p.map(x=>x.toFixed(1)).join(',')+'L'+q.map(x=>x.toFixed(1)).join(',')+'" fill="none" stroke="'+HC+'" stroke-width="1.2" stroke-dasharray="5 3"/>'); }
+      out.push('</g>'); } }
   const ylab=YL.map(l=>{ const f=(o.fs||12); const side=!!o.yardFigures, hw=Math.max(l.t.length,(l.t2||'').length)*f*0.27, tx=side?Math.max(l.x+f*0.6,X1+f*0.8):l.x, ty=side?l.y+f*0.35:l.y+f*1.9;     if(side){ const w=Math.max(l.t.length,(l.t2||'').length,(l.t3||'').length)*f*0.54; X1=Math.max(X1,tx+w); Y1=Math.max(Y1,ty+f*2.6); }     else { X0=Math.min(X0,l.x-hw); X1=Math.max(X1,l.x+hw); Y1=Math.max(Y1,l.y+f*(l.t2?3.5:2.3)); } return `${side?`<line x1="${l.x.toFixed(1)}" y1="${l.y.toFixed(1)}" x2="${(tx-f*0.3).toFixed(1)}" y2="${l.y.toFixed(1)}" stroke="#8A94AA" stroke-width="0.8"/><circle cx="${l.x.toFixed(1)}" cy="${l.y.toFixed(1)}" r="1.8" fill="#1E2A47"/>`:''}<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${side?'start':'middle'}" font-size="${f.toFixed(1)}" fill="#4A5672" stroke="#fff" stroke-width="${(f*0.3).toFixed(1)}" paint-order="stroke" stroke-linejoin="round" font-family="IBM Plex Sans,system-ui,sans-serif">${l.t}${l.t2?`<tspan x="${tx.toFixed(1)}" dy="${(f*1.2).toFixed(1)}">${l.t2}</tspan>`:''}${l.t3?`<tspan x="${tx.toFixed(1)}" dy="${(f*1.2).toFixed(1)}">${l.t3}</tspan>`:''}</text>`; }).join('');
   let pyl=-1e9; const plab=PLB.sort((a,b)=>a.y-b.y).map(l=>{ const f=(o.fs||12)*0.9, tx=X1+f*0.8, ty=Math.max(l.y,pyl+f*1.5); pyl=ty; const w=l.t.length*f*0.56; X1=Math.max(X1,tx+w+4); Y1=Math.max(Y1,ty+f*0.5);
     return '<path d="M'+l.x.toFixed(1)+','+l.y.toFixed(1)+' L'+(tx-f*0.3).toFixed(1)+','+ty.toFixed(1)+'" fill="none" stroke="#8A94AA" stroke-width="0.8"/><circle cx="'+l.x.toFixed(1)+'" cy="'+l.y.toFixed(1)+'" r="'+(f*0.15).toFixed(1)+'" fill="#4A5672"/><text x="'+tx.toFixed(1)+'" y="'+(ty+f*0.35).toFixed(1)+'" font-size="'+f.toFixed(1)+'" fill="#4A5672" data-plantlab="1">'+l.t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</text>'; }).join('');    

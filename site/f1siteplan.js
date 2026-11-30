@@ -74,7 +74,7 @@ function render(S,o){ o=o||{}; const lot=S.lot, us=lot.map(p=>p[0]), vs=lot.map(
     if(named.has(lab)) continue; named.add(lab);    
     out.push(`<text x="${(tx+nv*4).toFixed(1)}" y="${(ty+(nu?-nu*fs*0.9:fs*0.35)).toFixed(1)}" text-anchor="${nv>0?'start':nv<0?'end':'middle'}" font-size="${(fs*0.9).toFixed(1)}" font-weight="${main?600:400}" fill="${main?INK:INK2}" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(d.label||DOORLAB[d.kind]||d.kind)}</text>`); }
   const xDepth=X(V1)+(MARG.R||0)+fs*1.8;    
-  if(o.key&&SIDE.length){ const x0=xDepth+fs*1.6, used=[];
+  if(o.key&&SIDE.length){ const x0=xDepth+fs*1.6, used=[Y(U1)];    
     for(const q of SIDE.sort((a,b)=>b.u-a.u)){ const B=q.box||[q.u,q.u,q.v,q.v]; let hit=null;
       for(let i=0;i<=12&&!hit;i++){ const f0=0.5+(i%2?1:-1)*Math.ceil(i/2)/14, u=B[0]+(B[1]-B[0])*Math.max(0.05,Math.min(0.95,f0)), y=Y(u);
         if(used.some(z=>Math.abs(z-y)<fs*1.5)) continue; let clear=true; for(let v=B[3]+0.3;v<=V1+3;v+=0.5){ if(inFP(u,v)){ clear=false; break; } } if(clear) hit={u,y,v:B[3]}; }

@@ -125,7 +125,12 @@ $('clear').addEventListener('click',()=>{ $('q').value=''; state.q=''; state.raw
 $('groups').addEventListener('click',e=>{ const b=e.target.closest('.more'); if(!b) return; const g=b.dataset.g; state.shown[g]=(state.shown[g]||PAGE)+PAGE; state.open[g]=true; const y=window.scrollY; draw(); const el=[...document.querySelectorAll('details.g')].find(x=>x.querySelector('h2').textContent===g); if(el) el.open=true; window.scrollTo(0,y); });
 $('groups').addEventListener('toggle',e=>{ const d=e.target; if(d.matches&&d.matches('details.g')&&!state.q) state.open[d.querySelector('h2').textContent]=d.open; },true);
 
-fetch('data/sources_public.json').then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).then(init).catch(()=>{ $('groups').innerHTML='<p class="err">The source list could not be loaded. Try reloading the page.</p>'; $('count').textContent=''; });
+const FIX={vertivVR3300:{year:2025,citation:'Vertiv, VR Rack brochure SL-20819 (R06/25). 2025.'},vertivLi5:{year:2026,citation:'Vertiv, EnergyCore Li5 data sheet SL-71271 (R06/26). 2026.'},coolloopSpec:{year:2025,citation:'Vertiv, CoolLoop Thermal Wall Guide Specifications SL-70701 (rev 11-25) s.1.2. 2025.'},
+  arch_inv_cologixVan5Sheet2026:{citation:'Cologix, VAN5 Spec Sheet (VAN5.E.062026.R3). 2026. Operator claim.',title:'VAN5 Spec Sheet (VAN5.E.062026.R3)',publisher:'Cologix',year:2026}};    
+const ADD=[{id:'surreyCR_R187',group:'Research and government reports',citation:'City of Surrey. Corporate Report R187, 20 Nov 2023 (district energy pipe contract award, incl. GST).',title:'Corporate Report R187',publisher:'City of Surrey',year:2023,link:null,licence:'cited only: rights stay with the publisher'},
+  {id:'surreyCR_R190',group:'Research and government reports',citation:'City of Surrey. Corporate Report R190, 29 Sep 2025 (district energy pipe contract award, incl. GST).',title:'Corporate Report R190',publisher:'City of Surrey',year:2025,link:null,licence:'cited only: rights stay with the publisher'}];    
+const fixSrc=d=>{ const L=(d&&d.sources)||[]; for(const q of L) if(FIX[q.id]) Object.assign(q,FIX[q.id]); for(const q of ADD) if(!L.some(x=>x.id===q.id)) L.push(q); return d; };
+fetch('data/sources_public.json').then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).then(fixSrc).then(init).catch(()=>{ $('groups').innerHTML='<p class="err">The source list could not be loaded. Try reloading the page.</p>'; $('count').textContent=''; });
 })();
 </script>
 </body>

@@ -60,7 +60,7 @@ function install(){ const C=BD.f1cards; if(installed||!C||!C.get) return install
    
   { const hf=C.get('architecture','Heat flow'); if(hf) C.add('architecture','Where the heat goes',{chip:hf.chip,async build(x){ const ch=BD.f1pick3&&BD.f1pick3.chosen?await BD.f1pick3.chosen(x):null;
       const K7=BD.f1card7, r2=v=>Array.isArray(v)?(K7&&K7.s2?K7.s2(v[0])+' to '+K7.s2(v[1]):n0(v[0])+' to '+n0(v[1])):n0(v);
-      const SRC='Heat figures: the layout’s own estimates in the tool’s layout library; PUE and load factor from the engine; heat pump COP from the register (waste-heat heat pumps to 70 °C).';
+      const SRC='Heat figures: the layout’s own estimates in the tool’s layout library; PUE and load factor from the engine; heat pump COP from the Danish Energy Agency, Technology Data for Electricity and District Heating Production (August 2026), sheet 40: waste-heat heat pumps to 70 °C.';
       const card=async(MW,D,who)=>({draw:K7.heat({MW,D,where:await whereOf(x)}),lead:who+': where its power and heat go in a year, and where the spare heat could go.',hero:Array.isArray(D)&&D[1]>0?[{v:r2(D),u:' MWh',l:'a year of heat the public floors use (estimate)'}]:[],rows:[],src:[SRC]});
       if(!K7||!K7.heat){ return await hf.build(x)||{}; }
       if(!ch&&x.sel&&String(x.sel.id)==='63819485'&&K7.ref){ const d=await K7.ref(); if(d&&+d.MW>0){ const c=await card(+d.MW,null,'The reference layout for 339'); c.draw=K7.heat({MW:+d.MW,D:null,of:'the reference layout’s',where:await whereOf(x)}); return c; } }

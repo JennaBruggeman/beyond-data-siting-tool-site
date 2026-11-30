@@ -30,7 +30,7 @@ function svg(id,P,o){ o=o||{}; const W=o.W, H=o.H, fs=o.fs||12, cf=o.collFs||fs,
       const away=lc&&((x-lc[0])*-sa+(y-lc[1])*ca)>0?1:-1, offs=[0,away*d,-away*d];
       let ok=false, X=x, Y=y;
       for(const o of offs){ X=x-sa*o; Y=y+ca*o;
-      const pts=[]; for(const u of [-1,-0.5,0,0.5,1]) for(const v of [-1,0,1]) pts.push([X+ca*u*half-sa*v*hh, Y+sa*u*half+ca*v*hh]);
+      const pts=[]; for(let k=0;k<=16;k++){ const u=-1+k/8; for(const v of [-1,0,1]) pts.push([X+ca*u*half-sa*v*hh, Y+sa*u*half+ca*v*hh]); }    
       if(pts.some(([px,py])=>px<pad||py<pad||px>W-pad||py>H-pad)) continue;
       if(lotPts.length>2&&pts.some(([px,py])=>pip(px,py,lotPts)||edgeD(px,py,lotPts)<cf*0.4)) continue;
       if(avoid.some(([x0,y0,x1,y1])=>pts.some(([px,py])=>px>x0-cf*0.2&&px<x1+cf*0.2&&py>y0-cf*0.2&&py<y1+cf*0.2))) continue;
