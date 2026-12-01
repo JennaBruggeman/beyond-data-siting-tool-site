@@ -53,7 +53,7 @@ function zoneArea(mw,A){ const s=sizeFor(mw,A), k=s.k, g=k.gap||[0,0], w=k.wall|
   const blk=(r,c)=>(c*k.L+(c-1)*g[0]+2*w[0])*(r*k.W+(r-1)*g[1]+2*w[1]);
   let lo=null; for(let r=1;r<=nLo;r++){ const c=Math.ceil(nLo/r), a=blk(r,c); if(!lo||a<lo.a) lo={a,r,c}; }
   const hi=Math.max(blk(1,nHi),blk(nHi,1));
-  return {lo:lo.a,hi,nLo,nHi,arr:[lo.r,lo.c],unit:k.L*k.W,name:k.name,L:k.L,W:k.W,wall:w.slice(),gap:g.slice(),gapSrc:k===KIND.towerS||k===KIND.towerL?'set in plant.js, no register id (?)':'evapcoLayout2026'}; }
+  return {lo:lo.a,hi,nLo,nHi,arr:[lo.r,lo.c],unit:k.L*k.W,name:k.name,L:k.L,W:k.W,wall:w.slice(),gap:g.slice(),gapSrc:k===KIND.towerS||k===KIND.towerL?'set by the tool; no source in the register (not checked)':'evapcoLayout2026'}; }
 function localBounds(F,ring){ let a=1e9,b=-1e9,c=1e9,d=-1e9; for(let i=0;i<ring.length;i+=2){ const [u,v]=F.toL(ring[i],ring[i+1]); a=Math.min(a,u); b=Math.max(b,u); c=Math.min(c,v); d=Math.max(d,v); } return [a,b,c,d]; }
 
 BD.plant={

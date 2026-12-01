@@ -2217,7 +2217,7 @@ function plantLayout(C, W, Da, MW, rooms, landings) {
     return { id: pre[it.kind] + k, n: nm[it.kind](k), kind: it.kind === 'chill' ? 'chiller' : it.kind === 'hub' ? 'gen' : it.kind, hub: it.kind === 'hub' || undefined, r: it.r.map(r2), z: (it.zone || it.r).map(r2), keep: (it.zone || it.r).map(r2) }; });
   roofCh.forEach(i => { cnt.chill = (cnt.chill || 0) + 1; items.push(Object.assign({}, i, { id: 'c' + cnt.chill })); });
   const why = best.why ? `${best.why} does not fit in the yard` : null;
-  return Object.assign({}, old, { ok: !best.why, why, whyAll: why, items, hubSetOut, packer: roofCh.length ? 'shared (tool/plantfit.js) in the yard; chillers on the lower roof by the older packer (spec rule 1)' : 'shared (tool/plantfit.js,  11k + addition 1)',
+  return Object.assign({}, old, { ok: !best.why, why, whyAll: why, items, hubSetOut, packer: roofCh.length ? 'the tool\u2019s shared plant packer in the yard; chillers on the lower roof by the older packer' : 'the tool\u2019s shared plant packer',
     rules: old.rules.concat(['placed by the hub’s shared packer ( at 11k + addition 1): every clearance packed to D1 (0.5 m), tank and pad distances to the building only, Edmonton set test noise 3.13 m (data centre) and 1.25 m (hub set) from lot lines']) });
 }
  

@@ -3418,14 +3418,14 @@ P['P2'] = (function (module) {
 const f1 = x => (Math.round(x * 10) / 10).toFixed(1);
 function row(o) {
   const floor = o.mwFloor != null ? o.mwFloor : 0.3, W = o.buildW, D = o.buildD, wide = Math.max(W, D), narrow = Math.min(W, D);
-  if (o.pool25Fits) return { id: 'P2', title: 'Learner pool fallback', status: 'n/a', text: 'the 25 m pool fits: no fallback', src: 'spec rule 15 step 8', detail: {} };
+  if (o.pool25Fits) return { id: 'P2', title: 'Learner pool fallback', status: 'n/a', text: 'the 25 m pool fits: no fallback', src: 'the project\u2019s pool-size ladder, last step: a learner pool where the 25 m pool does not fit', detail: {} };
   const bathers = o.city === 'edm' ? Math.floor(91 / 1.5 + 1e-9) : Math.floor(91 / 0.93 + 1e-9);
   const fits = narrow >= 15.6 - 1e-9 && wide >= 16.6 - 1e-9;
   const mwOk = o.mwLeft == null || o.mwLeft >= floor - 1e-9;
   const status = fits && mwOk ? 'pass' : 'fail';
   const why = !fits ? `buildable ${f1(W)} x ${f1(D)} m: the learner hall needs 15.6 m (hall 10.6 + corridor 2.0 + stair 3.0) on the short side` : !mwOk ? `data centre left ${o.mwLeft} MW, under the ${floor} MW floor: doesn't fit` : `learner pool 13 x 7 m = 91 m² water, hall 16.6 x 10.6 m = 176 m², "smaller program"; ${bathers} bathers`;
   return { id: 'P2', title: 'Learner pool fallback (ladder step 8)', status, text: why, detail: { bathers, narrow, mwOk },
-    src: 'community_pool.md rule 15 (project decision, 9 Nov); mwFloor 0.3; Sport England DGN pp. 44-45 (benchmark); project decision, 13 Nov: step not built in the engine' };
+    src: 'the project\u2019s pool-size ladder, last step: a learner pool where the 25 m pool does not fit (project decision, 9 Nov); at least 0.3 MW of data centre left; Sport England, Swimming Pools Design Guidance, pp. 44-45 (benchmark); this step is not built into the layout generator (project decision, 13 Nov)' };
 }
 const api = { row, toHubRow: r => [r.status, r.title, r.src, r.text], version: 'P2 patch 17 Nov' };
 if (typeof module === 'object' && module.exports) module.exports = api; else (root.BD = root.BD || {}).P2 = api;

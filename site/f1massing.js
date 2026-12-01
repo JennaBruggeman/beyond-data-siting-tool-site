@@ -9,7 +9,7 @@ const tint=(hex,f)=>{ const n=parseInt(hex.slice(1),16); return '#'+[n>>16&255,n
 const TK=()=>BD.TOK||{pubProgram:'#F28C38',pubSupport:'#FDE5D0'};
 const colour=(z,typ)=>{ const t=TK(); if(z==='public'||z==='flex'||z==='clinic'||z==='public-program') return t.pubProgram; if(z==='public-support') return t.pubSupport; if(z==='shell-dc') return BASE.dc||'#E9ECF1'; return BASE[z]||'#E9ECF1'; };        
 const shade=(hex,f)=>{ const n=parseInt(hex.slice(1),16); return '#'+[n>>16&255,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*f))).toString(16).padStart(2,'0')).join(''); };
-const ORDER=['unassigned','circulation','circ-pub','circ-dc','loading','plant','dc','shell-dc','hall','clinic','public-support','public','public-program','core-public','core-dc'];    
+const ORDER=['ghost','unassigned','circulation','circ-pub','circ-dc','loading','plant','dc','shell-dc','hall','heat-recovery','clinic','public-support','public','public-program','core-public','core-dc'];    
 let UID=0;
  
 function grid(st){ const us=new Set(), vs=new Set(); for(const z of st.zones) for(const r of z.rects){ us.add(+r[0].toFixed(3)); us.add(+r[1].toFixed(3)); vs.add(+r[2].toFixed(3)); vs.add(+r[3].toFixed(3)); }
@@ -62,9 +62,16 @@ function render(storeys,o){ o=o||{}; const tcol=(z,t)=>(o.zoneFill&&o.zoneFill[z
   if(o.context){ const dc=RC[0]+RC[1]; const ds=b=>{ const c=b.ring.reduce((t,q)=>[t[0]+q[0]/b.ring.length,t[1]+q[1]/b.ring.length],[0,0]); const r=rot(c[0],c[1]); return r[0]+r[1]; };
     const near=o.context.filter(b=>{ const c=b.ring[0]; return Math.hypot(c[0]-RC[0],c[1]-RC[1])<(o.ctxR||140); }).map(b=>[ds(b),b]).sort((p,q)=>p[0]-q[0]);
     ctxDraw(near.filter(x=>x[0]<dc).map(x=>x[1])); CTX.push(...near.filter(x=>x[0]>=dc).map(x=>x[1])); }
-  const corners=[], HZ=[], FPA=[];    
+  const corners=[], HZ=[], FPA=[]; let PREV=null;
+  const solid=(Q,z0,z1,col)=>{ const o2=[]; const c=[Q.reduce((a,q)=>a+q[0],0)/Q.length,Q.reduce((a,q)=>a+q[1],0)/Q.length]; const F=[];
+    for(let i=0;i<Q.length;i++){ const a=Q[i], b=Q[(i+1)%Q.length], nu=b[1]-a[1], nv=-(b[0]-a[0]), mid=[(a[0]+b[0])/2,(a[1]+b[1])/2], out=(mid[0]-c[0])*nu+(mid[1]-c[1])*nv>0?1:-1, fu=nu*out, fv=nv*out;
+      if(fu+fv>1e-9){ const d=mid[0]+mid[1]; F.push({d,pts:[pr(a[0],a[1],z0),pr(b[0],b[1],z0),pr(b[0],b[1],z1),pr(a[0],a[1],z1)],f:shade(col,fu>fv?0.82:0.7)}); } }    
+    F.sort((p,q)=>p.d-q.d).forEach(f=>o2.push('<polygon points="'+f.pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')+'" fill="'+f.f+'" stroke="'+f.f+'" stroke-width="0.4"/>'));
+    o2.push('<polygon points="'+Q.map(q=>pr(q[0],q[1],z1)).map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')+'" fill="'+col+'" stroke="'+shade(col,0.8)+'" stroke-width="0.5"/>'); return o2.join(''); };    
   sts.forEach((st,si)=>{ out.push(`<g class="f1m-st" data-st="${st.st}">`);    
     const G=grid(st), zbE=si*(gap+thick), zb=st.z0+(zbE-st.z0)*T, zt=st.z1+(zbE+thick-st.z1)*T, {U,V,cell}=G, ni=U.length-1, nj=V.length-1, own=(i,j)=>i>=0&&j>=0&&i<ni&&j<nj?cell[i][j]:null; HZ.push({st,zt});
+    if(o.shafts&&T>0.5&&PREV){ const cores=st.zones.filter(z=>/^core/.test(z.zone)); let sh=''; for(const pz of PREV.cores) for(const r of pz.rects){ const hit=cores.some(z=>z.zone===pz.zone&&z.rects.some(q=>Math.min(q[1],r[1])-Math.max(q[0],r[0])>0.3&&Math.min(q[3],r[3])-Math.max(q[2],r[2])>0.3)); if(!hit) continue; sh+=solid([[r[0],r[2]],[r[1],r[2]],[r[1],r[3]],[r[0],r[3]]],PREV.zt,zb,tcol(pz.zone==='core-public'?'core-public':'core-dc',typ)); }
+      if(sh) out.push('<g data-shafts="1">'+sh+'</g>'); }    
      
      
     const faces=[];
@@ -98,7 +105,9 @@ function render(storeys,o){ o=o||{}; const tcol=(z,t)=>(o.zoneFill&&o.zoneFill[z
       if(SEP){ for(const g of SEP.fire2h||[]){ L([g[0],g[1],zt],[g[2],g[3],zt],red); FP.push([[g[0],g[1],zt],[g[2],g[3],zt]]); } for(const R of SEP.enclosures||[]) for(let q=0;q<R.length;q++) L([R[q][0],R[q][1],zt],[R[(q+1)%R.length][0],R[(q+1)%R.length][1],zt],red); }
       else for(let i=0;i<ni;i++) for(let j=0;j<nj;j++){ const z=cell[i][j]; if(!z||!/^core/.test(z)) continue;
         if(!own(i-1,j)) L([U[i],V[j],zt],[U[i],V[j+1],zt],red); if(!own(i+1,j)) L([U[i+1],V[j],zt],[U[i+1],V[j+1],zt],red); if(!own(i,j-1)) L([U[i],V[j],zt],[U[i+1],V[j],zt],red); if(!own(i,j+1)) L([U[i],V[j+1],zt],[U[i+1],V[j+1],zt],red); }
-      if(o.firePlane&&FP.length){ const lo=T>0.5?zt:zb, hi=T>0.5?zt+Math.max(1.5,(st.z1-st.z0)*0.5):zt, fc=typeof o.firePlane==='string'?o.firePlane:'#C0262D';    
+      if(o.fireSolid&&FP.length){ const lo=T>0.5?zt:zb, hi=T>0.5?zt+Math.max(1.5,(st.z1-st.z0)*0.5):zt, h=(o.fireT||0.3)/2, fc=typeof o.fireSolid==='string'?o.fireSolid:'#C0262D';
+        out.push('<g data-firesolid="1">'+FP.map(([a,b])=>{ const du=b[0]-a[0], dv=b[1]-a[1], L=Math.hypot(du,dv)||1, nu=-dv/L*h, nv=du/L*h; return solid([[a[0]+nu,a[1]+nv],[b[0]+nu,b[1]+nv],[b[0]-nu,b[1]-nv],[a[0]-nu,a[1]-nv]],lo,hi,fc); }).join('')+'</g>'); }    
+      else if(o.firePlane&&FP.length){ const lo=T>0.5?zt:zb, hi=T>0.5?zt+Math.max(1.5,(st.z1-st.z0)*0.5):zt, fc=typeof o.firePlane==='string'?o.firePlane:'#C0262D';    
         FPA.push(`<g data-fireplane="1" fill="${fc}" fill-opacity="0.55">`+FP.map(([a,b])=>{ const P=[pr(a[0],a[1],lo),pr(b[0],b[1],lo),pr(b[0],b[1],hi),pr(a[0],a[1],hi)]; return `<polygon points="${P.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}"/>`; }).join('')+'</g>'); }
       if(navy.length) out.push(`<path d="${navy.join('')}" fill="none" stroke="#3D5185" stroke-width="0.9"/>`);
       if(red.length) out.push(`<path d="${red.join('')}" fill="none" stroke="#C0262D" stroke-width="1.3" stroke-linecap="round" data-fire="1"/>`); }
@@ -109,7 +118,7 @@ function render(storeys,o){ o=o||{}; const tcol=(z,t)=>(o.zoneFill&&o.zoneFill[z
       const lp=pr(U[0],V[nj],zt); if(o.labels!==false) labels.push({x:lp[0],y:lp[1],n:st.st,t:two});
       corners.push({st,zb,zt,G}); }
     if(o.tags) for(const g of o.tags) if(g.st===st.st){ const P0=pr(g.u,g.v,zt); TG.push({x:P0[0],y:P0[1],t:g.t,st:st.st}); }
-    out.push('</g>'); });
+    out.push('</g>'); PREV={zt,cores:st.zones.filter(z=>/^core/.test(z.zone))}; });    
   PU.filter(front).sort((a,b)=>(a.rect[0]+a.rect[2])-(b.rect[0]+b.rect[2])).forEach(ubox);    
   if(PU.length&&o.plantLabels===true){ const KN={gen:['generator','generators'],pad:['transformer pad','transformer pads'],chiller:['chiller','chillers']}, by={};
     for(const q of PU){ (by[q.kind]=by[q.kind]||[]).push(q); }
