@@ -2639,7 +2639,7 @@ Built by `publish/build_public.py` from `tool/` (13 Nov 2026). 3288 files, 374.4
 | `f1place.js` | 6,247 | Beyond Data tool code and page (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1plans.js` | 59,931 | Beyond Data tool code and page (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1plantdraw.js` | 1,223 | Beyond Data tool code and page (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
-| `f1racks.js` | 21,822 | Beyond Data tool code and page (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `f1racks.js` | 21,868 | Beyond Data tool code and page (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1report8.js` | 29,511 | Beyond Data tool code and page (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1reportA3.js` | 43,626 | Beyond Data tool code and page (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1reportA3v5.js` | 23,031 | Beyond Data tool code and page (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
