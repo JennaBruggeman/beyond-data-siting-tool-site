@@ -11,8 +11,13 @@ async function figures(x){ const lb=BD.f1best&&BD.f1best.forLot?await BD.f1best.
   try{ if(x.city==='edm'){ const L=BD.f1edm&&BD.f1edm.layout?await BD.f1edm.layout(lb.plan):null; if(L){ MW=+L.MW||MW; H=0; for(const s of L.storeys||[]){ let a=0; for(const z of s.zones||[]) if(z.zone==='hall') a+=+z.areaM2||0; if(a) S.push({st:s.st,area:a,rects:null}); H+=a; } } }
     else { const P=BD.f1best.planData?await BD.f1best.planData(lb,x):null; if(P){ MW=+P.MW||MW; H=0; for(const s of P.storeys||[]){ const R=[]; for(const z of s.zones||[]) if(z.zone==='hall') for(const r of z.rects||[]) R.push(r); const a=R.reduce((t,r)=>t+(r[1]-r[0])*(r[3]-r[2]),0); if(a) S.push({st:s.st,area:a,rects:R}); H+=a; } } } }catch(e){ H=null; }
   if(!MW) return null; if(!H){ H=MW*RATE; from='rate'; S=[]; }
+  if(BD.f1twin&&BD.f1twin.on()){ const T=await BD.f1twin.get(lb.plan,x.city);    
+    if(T){ const S2=(T.perStorey||[]).filter(q=>q.hallM2>0).map(q=>({st:q.st,area:+q.hallM2,rects:x.city==='edm'?null:((q.rects&&q.rects.hall)||null)}));
+      const IT=T.hallITM2!=null?+T.hallITM2:+T.hallM2, HL=T.hallITM2!=null?+T.hallM2:+T.hallM2+(+T.cduM2||0);    
+      return {H:HL,IT,MW:+T.MW,per:[IT/T.racks,IT/T.racks],racks:[T.racks,T.racks],from:'twin',S:S2,city:x.city,twin:T,base:+T.hallM2Base||H}; }
+    var noTwin=true; }
   const per=[H/MW*KW[0]/1000, H/MW*KW[1]/1000], racks=[MW*1000/KW[1], MW*1000/KW[0]];    
-  return {H,MW,per,racks,from,S,city:x.city}; }
+  return {H,MW,per,racks,from,S,city:x.city,noTwin:!!noTwin}; }
 
  
 function hallShape(F){ const s=F.S.slice().sort((a,b)=>b.area-a.area)[0];
@@ -75,21 +80,40 @@ function rackLiquidSvg(){ const s=120, W=RK.w*s, H=RK.h*s, x=10, y=8, n=21, uh=(
     `<path d="M${x+W-2},${y+H-60} H${x+W+16}" stroke="#2F7FD1" stroke-width="3"/><path d="M${x+W-2},${y+H-50} H${x+W+16}" stroke="#D64534" stroke-width="3"/>`);
   return `<svg class="rk-p rk-rack" viewBox="0 0 ${W+80} ${H+16}" role="img" aria-label="One liquid-cooled server rack: coolant lines to each server and a coolant distribution unit beside it" font-family="IBM Plex Sans, system-ui, sans-serif">${out.join('')}</svg>`; }
 
+ 
+function outerEdges(L){ const E=[], ov=(a0,a1,b0,b1)=>[Math.max(a0,b0),Math.min(a1,b1)], cut=(segs,c0,c1)=>segs.flatMap(([a,b])=>c1<=a||c0>=b?[[a,b]]:[[a,Math.min(b,c0)],[Math.max(a,c1),b]].filter(([x,y])=>y-x>0.05));
+  L.forEach((r,i)=>{ const sides=[['u',r[0],r[2],r[3],-1],['u',r[1],r[2],r[3],1],['v',r[2],r[0],r[1],-1],['v',r[3],r[0],r[1],1]];
+    for(const [ax,at,s0,s1,dir] of sides){ let segs=[[s0,s1]]; L.forEach((q,j)=>{ if(j===i) return; const qa=ax==='u'?(dir<0?q[1]:q[0]):(dir<0?q[3]:q[2]); if(Math.abs(qa-at)>0.05) return; const [c0,c1]=ax==='u'?[q[2],q[3]]:[q[0],q[1]]; segs=cut(segs,c0,c1); }); for(const [a,b] of segs) E.push(ax==='u'?[at,at,a,b]:[a,b,at,at]); } }); return E; }
+function twinPlan(T){ const st=(T.perStorey||[]).filter(q=>q.rects&&((q.rects.hall||[]).length||(q.rects.freedStorage||[]).length||(q.rects.freedPublic||[]).length)); if(!st.length) return '';
+  const typ=T.typology, M=BD.f1mass, pubC=(BD.TOK&&BD.TOK.pubOf?BD.TOK.pubOf(typ).program:'#F28C38'), coreC=M&&M.colour?M.colour('core-public',typ):'#8C93A0', STOR='#E3E6EB', R=q=>[].concat(q.rects.hall||[],q.rects.cdu||[],q.rects.freedPublic||[],q.rects.freedStorage||[],q.rects.publicCoreUp||[]);
+  return '<div class="rk-tp">'+st.map(q=>{ const A=R(q); const u0=Math.min(...A.map(r=>r[0])),u1=Math.max(...A.map(r=>r[1])),v0=Math.min(...A.map(r=>r[2])),v1=Math.max(...A.map(r=>r[3])), k=Math.min(480/(v1-v0),260/(u1-u0)), W=(v1-v0)*k, H=(u1-u0)*k;
+    const rr=(L,fill)=>(L||[]).map(r=>`<rect x="${((r[2]-v0)*k).toFixed(1)}" y="${((u1-r[1])*k).toFixed(1)}" width="${((r[3]-r[2])*k).toFixed(1)}" height="${((r[1]-r[0])*k).toFixed(1)}" fill="${fill}" stroke="${fill}" stroke-width="0.6"/>`).join('');
+    const sep=T.sepMovesToHallEdge&&(q.rects.freedPublic||[]).length?outerEdges(q.rects.freedPublic).map(e=>`<line x1="${((e[2]-v0)*k).toFixed(1)}" y1="${((u1-e[0])*k).toFixed(1)}" x2="${((e[3]-v0)*k).toFixed(1)}" y2="${((u1-e[1])*k).toFixed(1)}" stroke="#C0262D" stroke-width="2"/>`).join(''):'';
+    const has=key=>(q.rects[key]||[]).length>0, sw=c=>`<span style="display:inline-block;width:10px;height:10px;background:${c};vertical-align:middle"></span>`;
+    return `<figure style="margin:14px 0 0"><svg viewBox="-2 -2 ${(W+4).toFixed(0)} ${(H+4).toFixed(0)}" width="100%" style="max-width:${(W+4).toFixed(0)}px;display:block" role="img" aria-label="Storey ${q.st} of the twin: the kept hall, the freed floor and the public stair and lift">${rr(q.rects.freedStorage,STOR)}${rr(q.rects.freedPublic,pubC)}${rr(q.rects.hall,HALL)}${rr(q.rects.cdu,'#B9C5DA')}${rr(q.rects.publicCoreUp,coreC)}${sep}</svg><figcaption style="font-size:13px;color:${INK2};margin-top:6px">Storey ${q.st} of the twin, from above: ${[sw(HALL)+' kept hall',has('freedPublic')?sw(pubC)+' freed, public flex':'',has('freedStorage')?sw(STOR)+' freed, data-centre storage':'',has('publicCoreUp')?sw(coreC)+' public stair and lift, extended up':'',sep?'<span style="display:inline-block;width:12px;height:0;border-top:2px solid #C0262D;vertical-align:middle"></span> 2 h fire separation':''].filter(Boolean).join(' · ')}</figcaption></figure>`; }).join('')+'</div>'; }
 async function build(x){ css(); const F=await figures(x);
   if(!F) return {draw:'<p class="f1v-empty">No layout fits this lot, so there is no data hall to fill.</p>',lead:'How many server racks the data hall holds, and the power they draw.'};
-  const HD=/[?&]rackhd\b/.test(location.search);    
-  if(HD){ F.racks=[F.MW*1000/30,F.MW*1000/30]; }
+  const HD=!!F.twin, T=F.twin;    
   const sh=hallShape(F), mid=(F.racks[0]+F.racks[1])/2, want=Math.round(mid*sh.area/F.H), racks=spread(sh,want), rr=HD?nf(rnd(F.racks[0])):nf(rnd(F.racks[0]))+'–'+nf(rnd(F.racks[1]));
   const SS=storeyShapes(F), list=SS.map(s=>{ const n=Math.round(mid*s.area/F.H), r=spread(s,n); return {sh:s,racks:r,label:'Storey '+s.st+': '+nf(s.area)+' m², about '+nf(rnd(n))+' racks'}; });
   const op=s=>`<div class="rk-op" aria-hidden="true">${s}</div>`;
-  const draw=`${HD?'<p class="f1c-note" style="margin:0 0 10px">Proposal preview: high-density twin. The twin’s smaller hall and its area per rack wait for Code’s figures; drawn here on this layout’s hall.</p>':''}<div class="rk-g">
+  const draw=`${HD?`<p class="f1c-note" style="margin:0 0 10px">${BD.f1twin.LINE}</p>`:F.noTwin?'<p class="f1c-note" style="margin:0 0 10px">This layout has no 30 kW twin: the smaller hall would leave a piece too narrow to use. Shown with today’s air-cooled racks.</p>':''}<div class="rk-g">
     <div class="rk-c">${hallsSvg(list,false)}${hallsSvg(list,true)}<p class="rk-cap">${nf(F.H)} m² of data hall${list.length>1?' on '+list.length+' storeys':''} · about ${rr} racks</p></div>
     ${op('×')}
-    <div class="rk-c">${HD?rackLiquidSvg():rackSvg()}<p class="rk-cap">${HD?'about 30 kW each (new-build design)':'7.1–8 kW each, on average'}</p></div>
+    <div class="rk-c">${HD?rackLiquidSvg():rackSvg()}<p class="rk-cap">${HD?'about 30 kW each, liquid-cooled':'7.1–8 kW each, on average'}</p></div>
     ${op('=')}
     <div class="rk-c"><div class="rk-mw"><b>${F.MW.toFixed(2)}</b><span>MW of server power</span></div></div>
   </div>`;
-  const how=`<p class="rk-note" style="font-size:13.5px;color:#1E2A47;margin:16px 0 0;max-width:72ch">Every layout assumes today’s air-cooled racks, about 7-8 kW each. High-power (AI) racks would need a smaller hall and free more floor for public use; those layouts come later.</p><details class="rk-how"><summary>How it is worked out</summary>
+  const freed=HD?`<p class="rk-note" style="font-size:13.5px;color:#1E2A47;margin:16px 0 0;max-width:72ch">The hall shrinks from ${nf(F.base)} m² to ${nf(F.H)} m², including ${r1(T.cduM2)} m² for ${T.cduUnits} coolant distribution units${F.IT>F.MW*150*1.02?` (about ${nf(F.MW*150)} m² of rack floor is needed at 150 m² a MW; ${nf(F.IT)} m² is kept, in whole bays)`:''}. ${+T.publicCoreUpM2?`The public stair and lift continue up through the old hall (${nf(T.publicCoreUpM2)} m²). `:''}${nf(T.freedM2)} m² is freed: ${nf(T.freedPublicM2)} m² public flex space and ${nf(T.freedStorageM2)} m² data-centre storage${T.freedPublicM2?'. Each public piece has two ways out by those stairs, and the 2 h fire separation moves to the new hall edge':' (no public stair reaches it from two sides, so it stays storage)'}.</p>${F.city==='edm'?'':twinPlan(T)}`:'';
+  if(HD){ return {draw:draw+freed+`<details class="rk-how"><summary>How it is worked out</summary>
+    <p><b>Racks</b> = server power ÷ 30 kW = ${F.MW.toFixed(2)} MW × 1,000 ÷ 30 = ${nf(T.racks)}. <b>Rack floor</b> = ${F.MW.toFixed(2)} MW × 150 m² per MW, kept in whole bays at the end nearest the data-centre stair, so it can come out over (${nf(F.IT)} m² here); the hall adds the coolant distribution units (${nf(F.H)} m² in all). Old hall = kept hall + public stair and lift + freed floor.</p>
+    <p><b>Floor per rack, about ${r1(F.per[0])} m², all in</b>: the rack floor ÷ the racks. The building, its storeys, stairs, plant and fire separations stay as they are; the plant is still sized for air cooling, so it is overstated for a liquid-cooled hall.</p>
+    <p><b>The drawing:</b> ${F.city==='edm'?'the kept hall drawn as a rectangle of the same area (Edmonton public data has areas, not shapes); ':''}${nf(T.racks)} racks at true size (600 × 1200 mm) spread over the kept hall. A picture of the count, not a rack layout.</p></details>`,
+    lead:'How many server racks the data hall holds, and the power they draw.',
+    hero:[{v:'about '+nf(T.racks),l:'30 kW racks in the kept hall'},{v:F.MW.toFixed(2)+' MW',l:'server power, the same as the air-cooled layout'}],
+    keyHtml:`<p class="f1c-note">${nf(T.racks)} racks × 30 kW gives the same ${F.MW.toFixed(2)} MW on ${nf(F.H)} m² of hall instead of ${nf(F.base)} m².</p>`,rows:[],
+    src:[BD.f1twin.RACK_SRC,BD.f1twin.HALL_SRC,BD.f1twin.CDU_SRC,'Public flex needs two ways out: Vancouver Building By-law 2025, s. 3.4.2.1(1), at least two exits from a floor area; a freed piece becomes public only where it touches two extended public stairs (the one-exit exception is not used).','Freed floor: the old hall minus the kept hall and CDUs, public flex where two extended public stairs reach it and it is at least 3 m across, with the 2 h fire separation moved to the new hall edge; else data-centre storage.','Kept hall shape: this layout’s data-hall zones, cut at the end away from the data-centre stair'+(F.city==='edm'?'; Edmonton public data gives areas only':'')+'.']}; }
+  const how=`<p class="rk-note" style="font-size:13.5px;color:#1E2A47;margin:16px 0 0;max-width:72ch">Racks here are today’s air-cooled racks, about 7–8 kW each. For the 30 kW liquid-cooled version, choose “High-density twin” under Rack density on card 3.</p><details class="rk-how"><summary>How it is worked out</summary>
     <p><b>Racks</b> = hall area ÷ floor per rack. <b>Server power</b> = racks × kW per rack.</p>
     <p><b>Floor per rack, about ${r1(F.per[0])}–${r1(F.per[1])} m², all in</b>: the rack, its share of the hot and cold aisles, room air units, cross aisles, walkways and power. It is our arithmetic from two figures: the tool’s ${RATE} m² of data hall per MW × 7.1–8 kW per rack.</p>
     <p><b>7.1–8 kW per rack, on average</b>: Uptime Institute, Global Data Center Survey 2024, p. 10. An industry survey, so a claim.</p>
