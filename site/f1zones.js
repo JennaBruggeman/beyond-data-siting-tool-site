@@ -23,11 +23,11 @@ let RED=RED0;
  
 const TYPO_HUE={};
  
-const PB={typo:{emergency_hub:['#F28C38','#FBC9A0'],shelter_laundry:['#F2C230','#F9E3A0'],community_pool:['#3FA9E0','#BFE0F5'],warm_bath:['#2EC4B6','#B8EAE2'],heat_cascade:['#F4A6B8','#F9D0DA'],aquaponics:['#6CC24A','#CDEBB8'],conservatory:['#C2D63A','#E4EDA8'],food_hub:['#C9A26B','#E8D5BC']},
+const PB={typo:{emergency_hub:['#F28C38','#FBC9A0'],shelter_laundry:['#F2C230','#F9E3A0'],community_pool:['#2EC4B6','#BCECE8'],warm_bath:['#8B5E3C','#DACBC1'],heat_cascade:['#F4A6B8','#F9D0DA'],aquaponics:['#6CC24A','#CDEBB8'],conservatory:['#ABBC33','#E4EABE'],food_hub:['#C9A26B','#E8D5BC']},
   hall:'#8C9DBD',dcsup:'#B9C5DA',dccirc:'#D5DCEA',dcdots:'#3D5185',dccore:'#3D5185',plant:'#6B7590',load:'#C9CCD1',pubcirc:'#FFFFFF',pubcore:'#FFFFFF',red:'#C0262D'};
 const usePB=()=>!!(BD.F1FLAGS&&BD.F1FLAGS.paletteB)||/[?&]paletteB\b/.test(location.search);    
 const colOf=(z,typ,side)=>{ if(usePB()){ const t=PB.typo[typ]||PB.typo.emergency_hub;
-    if(z==='pub'||z==='clin'||z==='flex') return (BD.TOK&&BD.TOK.pubProgram)||t[0]; if(z==='psup') return (BD.TOK&&BD.TOK.pubSupport)||t[1]; if(z==='hrr'||z==='spare') return PB.dcsup;     if(z==='hall') return PB.hall; if(z==='dcsup') return PB.dcsup; if(z==='plant') return PB.plant; if(z==='load') return PB.load;
+    const pp=BD.TOK&&BD.TOK.pubOf?BD.TOK.pubOf(typ):null; if(z==='pub'||z==='clin'||z==='flex') return (pp&&pp.program)||t[0]; if(z==='psup') return (pp&&pp.support)||t[1];     if(z==='hrr'||z==='spare') return PB.dcsup;     if(z==='hall') return PB.hall; if(z==='dcsup') return PB.dcsup; if(z==='plant') return PB.plant; if(z==='load') return PB.load;
     if(z==='circ') return side==='dc'?PB.dccirc:PB.pubcirc; if(z==='core') return side==='dc'?PB.dccore:PB.pubcore; return '#FFFFFF'; }
   return z==='pub'&&typ&&TYPO_HUE[typ]?TYPO_HUE[typ]:(ZN[z]||ZN.spare)[2]; };
 const DC=new Set(['hall','dcsup','load']);
@@ -165,7 +165,7 @@ function legend(typ){ if(usePB()) return legendB(typ); const sw=inner=>`<svg wid
   return `<div class="f1z-legend" style="display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12px;color:${INK2};margin:6px 0">${items.map(([a,b])=>`<span style="white-space:nowrap">${a}${b}</span>`).join('')}</div>`; }
 function legendB(typ){ const t=PB.typo[typ]||PB.typo.emergency_hub, sw=inner=>`<svg width="26" height="12" style="vertical-align:-2px;margin-right:6px" aria-hidden="true">${inner}</svg>`, box=(c,extra)=>sw(`<rect x="1" y="1" width="24" height="10" fill="${c}" stroke="${INK}" stroke-width="0.8"/>${extra||''}`), dots=c=>[5,10,15,20].map(x=>`<circle cx="${x}" cy="6" r="0.9" fill="${c}"/>`).join('');
   const TK=BD.TOK||{}, redBox=c=>sw(`<rect x="1" y="1" width="24" height="10" fill="${c}" stroke="${PB.red}" stroke-width="1.6"/>`);    
-  const items=[[box(TK.pubProgram||t[0])+icon(typ,14),'Public program'],[box(TK.pubSupport||t[1]),'Public support'],[box(PB.hall),'Data hall'],[box(PB.dcsup),'Data-centre support'],[box(PB.dccirc,dots(PB.dcdots)),'Data-centre circulation'],[box('#FFFFFF',dots(INK)),'Public circulation'],[redBox(PB.dccore),'Data-centre stair or lift'],[redBox(PB.pubcore),'Public stair or lift'],[box(PB.plant),'Plant'],[box(PB.load),'Loading'],[sw(`<line x1="1" y1="6" x2="25" y2="6" stroke="${PB.red}" stroke-width="3" stroke-dasharray="7 3"/>`),'Fire separation']];
+  const PPL=TK.pubOf?TK.pubOf(typ):{program:TK.pubProgram,support:TK.pubSupport}; const items=[[box(PPL.program||t[0])+icon(typ,14),'Public program'],[box(PPL.support||t[1]),'Public support'],[box(PB.hall),'Data hall'],[box(PB.dcsup),'Data-centre support'],[box(PB.dccirc,dots(PB.dcdots)),'Data-centre circulation'],[box('#FFFFFF',dots(INK)),'Public circulation'],[redBox(PB.dccore),'Data-centre stair or lift'],[redBox(PB.pubcore),'Public stair or lift'],[box(PB.plant),'Plant'],[box(PB.load),'Loading'],[sw(`<line x1="1" y1="6" x2="25" y2="6" stroke="${PB.red}" stroke-width="3" stroke-dasharray="7 3"/>`),'Fire separation']];
   return `<div class="f1z-legend" style="display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12px;color:${INK2};margin:6px 0">${items.map(([a,b])=>`<span style="white-space:nowrap">${a}${b}</span>`).join('')}</div>`; }
  
 const icon=(typ,px)=>typ?`<img class="f1z-ico" src="f1/l2/i_${typ}.svg" alt="" width="${px||16}" height="${px||16}" style="vertical-align:-3px;margin-right:5px" onerror="this.remove()">`:'';

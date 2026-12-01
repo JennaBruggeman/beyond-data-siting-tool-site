@@ -6,7 +6,7 @@ const INK='#1E2A47', INK2='#4A5672', INK3='#6B7590';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const n0=v=>Math.round(+v||0).toLocaleString('en-CA');
 const J={}; const get=u=>J[u]||(J[u]=fetch((BD.ASSET_BASE||'')+u).then(r=>r.ok?r.json():null).catch(()=>null));
-const col=z=>BD.f1mass&&BD.f1mass.colour?BD.f1mass.colour(z):'#C3CAD6';
+let ROOMTYP=null; const col=z=>BD.f1mass&&BD.f1mass.colour?BD.f1mass.colour(z,ROOMTYP):'#C3CAD6';    
 const pub=t=>BD.f1cards&&BD.f1cards.pubFull?BD.f1cards.pubFull(String(t||'')):String(t||'');
 async function record(id){ if(!id||/\s/.test(String(id))) return null;     const k=String(id).split('_')[0].replace(/^L/,''); const D=await get(`f1/rooms/${k}.json`); return D&&(D.plans||[]).find(p=>p.id===id)||null; }
  
@@ -17,7 +17,7 @@ function cite(t,city){ let s=String(t||'');
   return s.replace(/\s*\((?:\d{1,2} (?:Oct|Nov|Dec)|ruling \d+)[^()]*ruling[^()]*\)/g,'').replace(/\s*\(\d{1,2} (?:Oct|Nov|Dec) ruling\)/g,'').replace(/;?\s*\bruling \d+[a-z]?\b/gi,''); }    
 const sizedRooms=Z=>(Z&&Z.rooms||[]).filter(r=>+r.m2>0);    
 const ZONES=[['public-program','Public program',true],['public-support','Public support',true],['dc','Data-centre support',false]];
-function chart(P,o){ o=o||{}; const W=o.W||920, ZB={}; for(const z of P.zones||[]) ZB[z.zone]=z;
+function chart(P,o){ ROOMTYP=(P&&(P.typology||(String(P.id||'').match(/_(emergency_hub|shelter_laundry|community_pool|warm_bath|heat_cascade|aquaponics|conservatory|food_hub)_/)||[])[1]))||null; o=o||{}; const W=o.W||920, ZB={}; for(const z of P.zones||[]) ZB[z.zone]=z;
   const tot=Math.max(...ZONES.map(([z])=>+(ZB[z]&&ZB[z].area)||0),1), sc=W/tot; let out='';
   for(const [z,lab,sized] of ZONES){ const Z=ZB[z]; if(!Z) continue; if(!sized&&!(Z.holds||[]).length) continue;     const area=+Z.area||0;
     out+=`<div class="rm-z"><div class="rm-h"><b>${esc(lab)}</b>${sized?`<b>${n0(area)} m²<span class="rm-all"> all storeys</span></b>`:''}</div>`;

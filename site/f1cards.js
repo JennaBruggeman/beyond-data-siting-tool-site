@@ -138,6 +138,7 @@ function noWork(s){ s=s.split(/\s*‖\s*/)[0];
   s=s.replace(/\(([^()]*)\)/g,(m,inner)=>{ const parts=inner.split(/;\s*/).filter(p=>!WORKN.test(p)); return parts.length?'('+parts.join('; ')+')':''; });
   return s.replace(/,\s*(?=[—–]|$)/g,'').replace(/\s{2,}/g,' ').trim(); }
 function pub(t){ let s=noWork(String(t==null?'':t).replace(/&quot;/g,'"').replace(/&amp;/g,'&'));
+  s=s.replace(/\s*\[script;\s*([^\]]*)\]/g,' ($1)').replace(/\s*\[script\]/g,'');    
   s=s.replace(/\bH1 Hub generator, KD\d+ in its enclosure/g,'Refuge generator (72 h), 80 kW, in its enclosure').replace(/\s*\(KD\d+, row 'Hub generator \(72 h\)'\)/g,'').replace(/\bHub generator \(72 h\)/g,'Refuge generator (72 h)').replace(/\bKD\d{2,4}\b/g,'diesel set');
   s=s.replace(/\bBylaw 14600\b/g,'Bylaw C14600').replace(/\b(the|this|a zone) plan\b(?! of the lot)/g,'$1 layout').replace(/\bThis plan\b/g,'This layout').replace(/\bCode’s public source list\b/g,'The tool’s public source list').replace(/\bevery plan\b/g,'every layout').replace(/\bthe plan record\b/g,'the layout record');
   s=s.replace(/\bLeftover floor\b/g,'Flexible shell (data-centre side)').replace(/\bleftover floor\b/g,'flexible shell (data-centre side)').replace(/\bDC support\b/g,'Data-centre support').replace(/\bseparate entries\b/g,'separate entrances').replace(/\bshared entry\b/g,'shared entrance');    

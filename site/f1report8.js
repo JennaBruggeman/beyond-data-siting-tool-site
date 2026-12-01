@@ -18,7 +18,7 @@ const mz=s=>({st:s.st,z0:s.z0,z1:s.z1,zones:s.zones.map(z=>({zone:z.zone,rects:z
 const CSS=`<style>.r8 svg{max-width:100%} .r8 .ax svg{width:100%;height:auto;max-height:520px} .r8 .pl svg{display:block;width:100%;height:auto;max-height:560px} .r8 .sp svg{display:block;width:100%;height:auto;max-height:600px} .r8 .rp{margin:0} .r8 .rp figcaption{font-size:11.5px;color:#4A5672;margin-bottom:2px} .r8 .rp figcaption b{color:#1E2A47} .r8 .rp svg{display:block;width:100%;height:auto;max-height:var(--rph,560px)} .r8 .lg{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:11.5px;color:#4A5672} .r8 .lg .f1m-lg{display:inline-flex;align-items:center;gap:5px} .r8 .lg .f1m-lg svg{flex:none} .r8 table{border-collapse:collapse;width:100%;font-size:12px} .r8 td,.r8 th{text-align:left;padding:3px 6px;border-bottom:1px solid #ECEEF2;vertical-align:top} .r8 th{font-weight:400;color:#8A94AA}</style>`;
 
  
-function section(ch,X0,O){ O=O||{}; const FS=O.fs||11; const S=ch.section; if(!S||!S.storeys||!S.storeys.length) return '<p class="ld">No section cut in this plan record.</p>';
+function section(ch,X0,O){ O=O||{}; const FS=O.fs||11; const S=ch.section; if(!S||!S.storeys||!S.storeys.length) return '<p class="ld">No section cut in this layout record.</p>';
    
   const M=BD.f1mass, typ=ch.typology, all=S.storeys.flatMap(s=>s.segments), ztop=Math.max(...S.storeys.map(s=>s.z1));
    
@@ -101,7 +101,7 @@ function storeyPage(ch,i,box){ box=box||{W:1080,H:860}; const M=BD.f1mass, sts=s
   const shapes=z=>(z.rings&&z.rings.length)?z.rings:(z.rects||[]).map(r=>[[r[0],r[2]],[r[1],r[2]],[r[1],r[3]],[r[0],r[3]]]);
   let U0=1e9,U1=-1e9,V0=1e9,V1=-1e9; for(const t of sts) for(const z of t.zones) for(const R of shapes(z)) for(const q of R){ U0=Math.min(U0,q[0]); U1=Math.max(U1,q[0]); V0=Math.min(V0,q[1]); V1=Math.max(V1,q[1]); }
   const seen=[]; for(const z of s.zones){ const zk=z.zone==='circulation-dc'?'circ-dc':z.zone; if(!seen.includes(zk)) seen.push(zk); }
-  const KI=seen.map(zk=>({zk,t:((M.NAME&&M.NAME[zk])||zk).replace(/^./,c=>c.toUpperCase())})).concat([{fire:1,t:'2 h fire separation'},{note:1,t:'Dimensions in metres; every storey at the same scale'}]);
+  const KI=seen.map(zk=>({zk,t:((M.NAME&&M.NAME[zk])||zk).replace(/^./,c=>c.toUpperCase())})).filter((k,i,A)=>A.findIndex(x=>x.t===k.t)===i).concat([{fire:1,t:'2 h fire separation'},{note:1,t:'Dimensions in metres; every storey at the same scale'}]);
   const KW=t=>t.length*7.1+24+22; let kr=1, kx=0; for(const it of KI){ const w=KW(it.t); if(kx+w>box.W-120&&kx>0){ kr++; kx=0; } kx+=w; }
   const mL=96, mT=86, mR=24, mB=96+kr*24, W=box.W, H=box.H, k=Math.min((W-mL-mR)/Math.max(1,V1-V0),(H-mT-mB)/Math.max(1,U1-U0));
   const X=v=>mL+(v-V0)*k, Y=u=>mT+(U1-u)*k, INK='#1E2A47', INK2='#4A5672', INK3='#8A94AA', f1=v=>(Math.round(v*10)/10).toFixed(1);

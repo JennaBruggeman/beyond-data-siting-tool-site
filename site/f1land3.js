@@ -15,7 +15,7 @@ const ZN={public:'Public program',clinic:'Clinic',hall:'Data hall',dc:'Data-cent
 const HEAT='#7A4FE0', INK='#1E2A47', INK2='#4A5672', RULE='#D6DEEB';
 const shade=(hex,f)=>{ const n=parseInt(hex.slice(1),16); return '#'+[n>>16&255,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*f))).toString(16).padStart(2,'0')).join(''); };
 const TYPN={emergency_hub:'Emergency hub',community_pool:'Community pool',warm_bath:'Warm bath',heat_cascade:'Heat cascade',aquaponics:'Aquaponics',conservatory:'Conservatory',food_hub:'Food hub',shelter_laundry:'Shelter + laundry'};
-const TYPHUE={emergency_hub:'#F28C38',shelter_laundry:'#F2C230',community_pool:'#3FA9E0',warm_bath:'#2EC4B6',heat_cascade:'#F4A6B8',aquaponics:'#6CC24A',conservatory:'#C2D63A',food_hub:'#C9A26B'};
+const TYPHUE={emergency_hub:'#F28C38',shelter_laundry:'#F2C230',community_pool:'#2EC4B6',warm_bath:'#8B5E3C',heat_cascade:'#F4A6B8',aquaponics:'#6CC24A',conservatory:'#ABBC33',food_hub:'#C9A26B'};
 
  
 const nav=v=>`<header class="l3-head"><a class="l3-brand" href="#" data-go="top">Beyond Data</a><nav aria-label="Site"><a href="#" data-go="lib">Library</a><a href="#" data-go="decides">How each lot is laid out</a><a href="#" data-go="logic">Source breakdown</a><a href="sources.html">Sources</a></nav><button class="l3-cta s" data-start="architecture">Find a lot</button></header>`;
