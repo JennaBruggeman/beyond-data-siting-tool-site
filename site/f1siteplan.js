@@ -43,7 +43,7 @@ function render(S,o){ o=o||{}; const lot=S.lot, us=lot.map(p=>p[0]), vs=lot.map(
   const bFits=fu.length&&(X(bv1)-X(bv0))>fs*0.56*16&&(Y(bu0)-Y(bu1))>fs*3;
   if(fu.length&&(!o.key||bFits)) out.push(`<text x="${X((bv0+bv1)/2).toFixed(1)}" y="${Y((bu0+bu1)/2).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="#fff">Building</text><text x="${X((bv0+bv1)/2).toFixed(1)}" y="${(Y((bu0+bu1)/2)+fs*1.2).toFixed(1)}" text-anchor="middle" font-size="${fs}" fill="#fff">storey 1 outline</text>`);
   if(S.yard&&S.yard.rings&&S.yard.rings.length){ const yp=S.yard.rings.flat(), cu=(Math.min(...yp.map(p=>p[0]))+Math.max(...yp.map(p=>p[0])))/2, cv=(Math.min(...yp.map(p=>p[1]))+Math.max(...yp.map(p=>p[1])))/2;
-    const yTxt=`${S.yard.area?` \u00b7 ${Math.round(S.yard.area).toLocaleString('en-CA')} m\u00b2${S.yard.pctOfLot!=null?` \u00b7 ${S.yard.pctOfLot} % of the lot`:''}`:''}`;
+    const yTxt=S.yard.area?' \u00b7 '+(BD.yardTxt?BD.yardTxt(S.yard):''):''    ;
     if(o.key&&!o.sideLabels) KX.push(`<b style="font-weight:600">Plant yard</b> (mid grey)${yTxt}`);
     else if(o.sideLabels) SIDE.push({u:cu,v:cv,box:[Math.min(...yp.map(p=>p[0])),Math.max(...yp.map(p=>p[0])),Math.min(...yp.map(p=>p[1])),Math.max(...yp.map(p=>p[1]))],t:`<tspan font-weight="600">Plant yard</tspan>${yTxt}`}); else { const ut=Math.max(...yp.map(p=>p[0])), yl=('Plant yard'+(S.yard.area?' \u00b7 0000 m\u00b2 \u00b7 00.0 % of the lot':'')).length*fs*0.5, VW=W+60, yx=Math.max(4+yl/2,Math.min(VW-4-yl/2,X(cv))); out.push(`<text x="${yx.toFixed(1)}" y="${(Y(cu)+fs*0.35).toFixed(1)}" text-anchor="middle" font-size="${fs}" fill="${INK}" stroke="#fff" stroke-width="3.5" paint-order="stroke"><tspan font-weight="600">Plant yard</tspan>${S.yard.area?` \u00b7 ${Math.round(S.yard.area).toLocaleString('en-CA')} m\u00b2 \u00b7 ${S.yard.pctOfLot} % of the lot`:''}</text>`); } }    
   if(crt.length){ const cp=crt.flat(), cu=(Math.min(...cp.map(p=>p[0]))+Math.max(...cp.map(p=>p[0])))/2, cv=(Math.min(...cp.map(p=>p[1]))+Math.max(...cp.map(p=>p[1])))/2, cw=(Math.max(...cp.map(p=>p[1]))-Math.min(...cp.map(p=>p[1])))*k, ch=(Math.max(...cp.map(p=>p[0]))-Math.min(...cp.map(p=>p[0])))*k;
@@ -124,7 +124,7 @@ function turn(P){ const side=P.street&&P.street.side; if(!side||side==='u-low') 
   if(q.farm&&Array.isArray(q.farm.rects)) q.farm.rects.forEach(rect);    
   if(q.court) rect(q.court); (q.plant||[]).forEach(u=>{ if(Array.isArray(u.rect)) rect(u.rect); });     if(q.yard){ (q.yard.rings||[]).forEach(R=>R.forEach(pt)); if(q.yard.truckCourt&&q.yard.truckCourt.rect) rect(q.yard.truckCourt.rect); }
   if(q.site){ (q.site.lot||[]).forEach(pt); (q.site.edges||[]).forEach(e=>{ if(e.a) pt(e.a); if(e.b) pt(e.b); }); if(Array.isArray(q.site.north)) pt(q.site.north); }
-  if(q.truckAccess&&q.truckAccess.path) q.truckAccess.path.forEach(pt); const swap=side==='v-low'||side==='v-high'; for(const d of q.doors||[]){ if(d.at) pt(d.at); if(swap&&d.wall) d.wall=d.wall==='h'?'v':'h'; }
+  if(q.truckAccess&&q.truckAccess.path) q.truckAccess.path.forEach(pt); if(q.frontGarden&&Array.isArray(q.frontGarden.ring)) q.frontGarden.ring.forEach(pt); const swap=side==='v-low'||side==='v-high'; for(const d of q.doors||[]){ if(d.at) pt(d.at); if(swap&&d.wall) d.wall=d.wall==='h'?'v':'h'; }
   q.street=Object.assign({},q.street,{side:'u-low'}); return q; }
 function fromPlan(P,o){ o=o||{}; if(o.turn!==false) P=turn(P); const st=P.site; if(!st||!st.lot) return null;
   const s1=(P.storeys||[]).find(s=>s.st===1)||{zones:[]}, fp=(s1.zones||[]).flatMap(z=>(z.rings&&z.rings.length)?z.rings:(z.rects||[]).map(r=>[[r[0],r[2]],[r[1],r[2]],[r[1],r[3]],[r[0],r[3]]]));
@@ -150,6 +150,7 @@ function fromPlan(P,o){ o=o||{}; if(o.turn!==false) P=turn(P); const st=P.site; 
     doors:(P.doors||[]).filter(d=>d.storey===1&&d.at).map(d=>({p:d.at,kind:d.kind,wall:d.wall,width:d.width})),
     north:st.north||null, neighbours:o.neighbours||[], lanes, drive, driveW,
     driveLabel:dl, driveCrosses:crosses, driveOffStreet:offStreet, plant:(P.plant||[]).filter(u=>!u.roof&&Array.isArray(u.rect)), farm:f1farm.on()?(P.farm||null):null,
+    frontGarden:P.frontGarden&&Array.isArray(P.frontGarden.ring)&&P.frontGarden.ring.length>2?{ring:P.frontGarden.ring,area:P.frontGarden.area||null,public:!!P.frontGarden.public}:null,
     credit:o.credit, note:o.note}; }
 function crop(root,pad){ pad=pad==null?14:pad; (root||document).querySelectorAll('svg[data-spcrop]').forEach(svg=>{ try{ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   for(const el of svg.children){ if(el.tagName==='defs'||el.hasAttribute('data-nocrop')) continue; const b=el.getBBox(); if(!b.width&&!b.height) continue; x0=Math.min(x0,b.x); y0=Math.min(y0,b.y); x1=Math.max(x1,b.x+b.width); y1=Math.max(y1,b.y+b.height); }

@@ -18,7 +18,7 @@ function cite(t,city){ let s=String(t||'');
 const sizedRooms=Z=>(Z&&Z.rooms||[]).filter(r=>+r.m2>0);    
 const ZONES=[['public-program','Public program',true],['public-support','Public support',true],['dc','Data-centre support',false]];
 function chart(P,o){ ROOMTYP=(P&&(P.typology||(String(P.id||'').match(/_(emergency_hub|shelter_laundry|community_pool|warm_bath|heat_cascade|aquaponics|conservatory|food_hub)_/)||[])[1]))||null; o=o||{}; const W=o.W||920, ZB={}; for(const z of P.zones||[]) ZB[z.zone]=z;
-  const tot=Math.max(...ZONES.map(([z])=>+(ZB[z]&&ZB[z].area)||0),1), sc=W/tot; let out='';
+  const tot=Math.max(...ZONES.map(([z])=>+(ZB[z]&&ZB[z].area)||0),1), sc=W/tot, pc=w=>(w/W*100).toFixed(2)+'%'; let out='';    
   for(const [z,lab,sized] of ZONES){ const Z=ZB[z]; if(!Z) continue; if(!sized&&!(Z.holds||[]).length) continue;     const area=+Z.area||0;
     out+=`<div class="rm-z"><div class="rm-h"><b>${esc(lab)}</b>${sized?`<b>${n0(area)} m²<span class="rm-all"> all storeys</span></b>`:''}</div>`;
     const noA=sized?(Z.rooms||[]).filter(r=>!(+r.m2>0)):[];
@@ -27,21 +27,21 @@ function chart(P,o){ ROOMTYP=(P&&(P.typology||(String(P.id||'').match(/_(emergen
     const plan=PR.length?`<div class="rm-plan"><b>Drawn in this layout</b><ul>${PR.map(r=>`<li>${esc(r.name)}, ${n0(r.m2)} m²${r.storeys&&r.storeys.length?', '+stl(r.storeys):''}</li>`).join('')}</ul><p>Rooms as the layout draws them, inside the ${esc(String(lab).toLowerCase())} area above.</p></div>`:'';
     if(sized&&sizedRooms(Z).length){ const rooms=sizedRooms(Z), sum=rooms.reduce((a,r)=>a+(+r.m2||0),0), big=rooms.reduce((m,r,i)=>(+r.m2>(+rooms[m].m2))?i:m,0);
       let bar='', num=0; const listed=[];
-      rooms.forEach((r,i)=>{ const w=(+r.m2||0)*sc; if(i===big&&w>160){ bar+=`<div class="rm-s rm-big" style="width:${w.toFixed(1)}px;background:${col(z)}"><b>${esc(r.name)}</b><span>${n0(r.m2)} m²${r.grows?', the rest of the zone':''}</span></div>`; }
-        else { num++; listed.push([num,r]); bar+=`<div class="rm-s" style="width:${Math.max(3,w).toFixed(1)}px;background:${col(z)}" title="${esc(r.name)}: ${n0(r.m2)} m²">${w>16?num:''}</div>`; } });
-      const rest=area-sum; if(rest>1) bar+=`<div class="rm-s rm-rest" style="width:${(rest*sc).toFixed(1)}px"></div><span class="rm-rl">not split into rooms, ${n0(rest)} m²</span>`;
-      out+=`<div class="rm-bar">${bar}</div>${listed.length?`<ol class="rm-l">${listed.map(([k,r])=>`<li><b>${k}</b> ${esc(r.name)}, ${n0(r.m2)} m²</li>`).join('')}</ol>`:''}`;
+      rooms.forEach((r,i)=>{ const w=(+r.m2||0)*sc; if(i===big&&w>160){ bar+=`<div class="rm-s rm-big" style="width:${pc(w)};background:${col(z)}"><b>${esc(r.name)}</b><span>${n0(r.m2)} m²${r.grows?', the rest of the zone':''}</span></div>`; }
+        else { num++; listed.push([num,r]); bar+=`<div class="rm-s" style="width:max(3px,${pc(w)});background:${col(z)}" title="${esc(r.name)}: ${n0(r.m2)} m²">${w>16?num:''}</div>`; } });
+      const rest=area-sum; let restL=''; if(rest>1){ bar+=`<div class="rm-s rm-rest" style="width:${pc(rest*sc)}"></div>`; restL=`<p class="rm-rl">Dashed: not split into rooms, ${n0(rest)} m²</p>`; }
+      out+=`<div class="rm-bar">${bar}</div>${restL}${listed.length?`<ol class="rm-l">${listed.map(([k,r])=>`<li><b>${k}</b> ${esc(r.name)}, ${n0(r.m2)} m²</li>`).join('')}</ol>`:''}`;
       out+=plan; if(noA.length) out+=`<p class="rm-hold">Also in this zone, not sized: ${noA.map(r=>esc(cite(pub(r.name),P.city))).join('; ')}.</p>`;
       const srcs=rooms.filter(r=>r.src).map(r=>`${esc(r.name)}: ${esc(cite(pub(r.src),P.city))}`); if(srcs.length) out+=`<p class="rm-src">${srcs.join('<br>')}</p>`; }
-    else if(sized){ out+=`<div class="rm-bar"><div class="rm-s" style="width:${(area*sc).toFixed(1)}px;background:${col(z)}"></div></div><p class="rm-src">${esc(Z.note||'Not split into rooms in this layout.')}</p>${plan}`; }
+    else if(sized){ out+=`<div class="rm-bar"><div class="rm-s" style="width:${pc(area*sc)};background:${col(z)}"></div></div><p class="rm-src">${esc(Z.note||'Not split into rooms in this layout.')}</p>${plan}`; }
     else { out+=(Z.holds||[]).length?`<p class="rm-hold">The data-centre rooms sit on the data-centre floors with the data hall; their suggested sizes are under “Design suggestions for the data-centre floors”, where a source gives one: ${Z.holds.map(h=>esc(cite(pub(h.name),P.city))).join('; ')}.</p>`:''; }
     out+='</div>'; }
-  return `<div class="rm" style="max-width:${W}px"><h3 class="rm-t">Suggested room breakdown (schematic, from research)</h3>${out}</div>`; }
-const CSS=`.rm{font-size:13px;color:#1E2A47}.rm-t{font-size:18px;margin:0 0 14px}.rm-z{margin:0 0 22px}.rm-all{font-weight:400;font-size:12px;color:#5E6782;margin-left:4px}.rm-h{display:flex;justify-content:space-between;font-size:15px;margin:0 0 6px}
+  return `<div class="rm" style="width:100%;max-width:${W}px;box-sizing:border-box"><h3 class="rm-t">Suggested room breakdown (schematic, from research)</h3>${out}</div>`; }
+const CSS=`.rm{font-size:13px;color:#1E2A47}.rm-t{font-size:18px;margin:0 0 14px}.rm-z{margin:0 0 22px}.rm-all{font-weight:400;font-size:12px;color:#5E6782;margin-left:4px}.rm-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:15px;margin:0 0 6px}.rm{overflow-wrap:anywhere}.rm-src{overflow-wrap:anywhere}
 .rm-bar{display:flex;align-items:center;flex-wrap:nowrap}.rm-s{height:34px;border-right:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;box-sizing:border-box;overflow:hidden;flex:0 0 auto}
 .rm-big{flex-direction:column;align-items:flex-start;justify-content:center;padding:0 8px;font-weight:400}.rm-big b{font-size:12.5px}.rm-big span{font-size:12px}
-.rm-rest{border:1.4px dashed #8A94AA;background:#fff;height:34px}.rm-rl{margin-left:10px;font-size:12px;color:#4A5672}
-.rm-l{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 20px;margin:8px 0 0;padding:0;font-size:12.5px;color:#4A5672}.rm-l b{color:#1E2A47;margin-right:4px}
+.rm-rest{border:1.4px dashed #8A94AA;background:#fff;height:34px}.rm-rl{margin:4px 0 0;font-size:12px;color:#4A5672}
+.rm-l{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 20px;margin:8px 0 0;padding:0;font-size:12.5px;color:#4A5672}.rm-l b{color:#1E2A47;margin-right:4px}
 .rm-via{font-size:13px;color:#4A5672;margin:0 0 14px;max-width:920px;text-align:left}.rm-chg{font:inherit;font-size:13px;background:none;border:0;padding:0;margin-left:6px;color:#1E2A47;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .rm-plan{margin:12px 0 0;padding:10px 12px;border:1px solid #E3E6EC;border-radius:4px;font-size:12.5px;line-height:1.5}.rm-plan ul{margin:4px 0 4px;padding-left:1.2em}.rm-plan p{margin:0;color:#6B7590;font-size:12px}.rm-core{margin:0 0 14px;padding:8px 10px;border:1px solid #E3E6EC;border-radius:4px;background:#F4F5F8;font-size:13.5px;line-height:1.5;color:#1E2A47}.dc7{margin-top:22px}.dc7-t{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0}.dc7-t th{text-align:left;color:#5E6782;font-weight:400;padding:3px 6px;border-bottom:1px solid #E3E6EC}.dc7-t td{vertical-align:top;padding:5px 6px;border-bottom:1px solid #EEF0F4;color:#1E2A47}.dc7-t td:first-child{width:34%;font-weight:600}.dc7-d{color:#6B7590}.dc7-s{margin:6px 0;padding-left:1.2em;font-size:12.5px}@media (max-width:700px){.dc7-t thead{display:none}.dc7-t td{display:block;width:auto!important;border:0;padding:1px 0}.dc7-t tr{display:block;border-bottom:1px solid #E3E6EC;padding:6px 0}}.rm-src{font-size:12px;color:#6B7590;margin:8px 0 0;line-height:1.5}.rm-hold{font-size:12.5px;color:#1E2A47;margin:8px 0 0;line-height:1.5}
 @media (max-width:700px){ .rm-l{grid-template-columns:1fr} }`;

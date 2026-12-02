@@ -669,7 +669,9 @@ async function select(sel){
     sel.floodD=sel.city==='van'?floodShare(sel,'designated'):0; }
   S.sel=sel; S.view2=null; window.BD&&BD.scene3d&&BD.scene3d.hide(); document.body.classList.remove('wide'); if(sel.city!==S.city) await setCity(sel.city,true);
   const c=sel.ring?centroid(sel.ring):sel.pt; if(c&&(S.view.s<1.2||Math.abs(c[0]-S.view.cx)*S.view.s>W/2||Math.abs(c[1]-S.view.cy)*S.view.s>H/2)) flyTo(c[0],c[1],Math.max(S.view.s,2));
-  try{ const tk=sel.tile.replace(/-/g,'m'); history.replaceState(null,'','#'+sel.city+'-'+tk+'-'+sel.id); }catch(e){}
+  try{ const cur=window.BD&&BD.f1&&BD.f1.cur?BD.f1.cur():null;    
+    if(cur==='architecture'||cur==='engineering'){ const u=new URL(location.href); u.hash=''; ['card','addr','old'].forEach(k=>u.searchParams.delete(k)); u.searchParams.set('open',cur==='engineering'?'eng':'arch'); u.searchParams.set('city',sel.city); u.searchParams.set('lot',String(sel.id)); history.replaceState(null,'',u.pathname+u.search); }
+    else if(!window.BD_PUBLIC){ const tk=sel.tile.replace(/-/g,'m'); history.replaceState(null,'','#'+sel.city+'-'+tk+'-'+sel.id); } }catch(e){}
   if(covered()){ const s0=S.sel; (window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>{ if(S.sel===s0) card(); },{timeout:4000}); } else card(); draw();    
   if(window.BD&&BD.setup&&!sel.quiet) BD.setup.start();
 }
@@ -823,6 +825,7 @@ window.BD={S,$,esc,fmt,getJSON,addrHits,addrLabel,pathOf,draw,centroid,pip,area,
 (async function init(){
   resize();
   const h=(location.hash||'').slice(1).match(/^(van|edm)-(m?\d+)_(m?\d+)-(.+)$/);
+  if(h&&(window.BD_PUBLIC||!/[?&]old\b/.test(location.search))){ location.replace(location.pathname+'?open=arch&city='+h[1]+'&lot='+encodeURIComponent(h[4])); return; }    
   const city=h?h[1]:'van';
   await setCity(city);
   if(h){ const tile=h[2].replace('m','-')+'_'+h[3].replace('m','-'); await select({city,tile,id:h[4]}); }

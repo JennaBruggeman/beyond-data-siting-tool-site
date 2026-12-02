@@ -62,7 +62,7 @@ function landing(){ let L=document.getElementById('f1'); if(L) L.remove(); L=doc
     <div class="f1-about-r"><h3>The goals</h3><ol>${GOALS.map(g=>`<li>${g}</li>`).join('')}</ol></div></section>
    <section class="f1-ex" id="f1-ex" hidden><div class="f1-sechead"><h2>Example lots with a pre-drawn layout</h2><p>The Architecture template shows a building only where its layout was drawn and checked ahead of time. Open one of these lots.</p></div><ul class="f1-exlots" data-exlist></ul></section>
    <section class="f1-how" id="f1-how"><div><h2>How it works</h2><p>One logic runs under all four templates. Every number in it is tied to a source and a check status, so a reader can follow any figure back to where it came from.</p><button class="f1-link" data-go="logic">Open the source breakdown</button></div>${howSvg()}</section>
-   <footer class="f1-foot"><span>Beyond Data · ARCH 540, UBC School of Architecture and Landscape Architecture · 2026</span><span>Data: City of Vancouver and City of Edmonton open data. Contains information licensed under the Open Government Licence – Canada (Public Safety Canada, Canada Structures), the Open Government Licence – Vancouver and the Open Government Licence – City of Edmonton. Maker and operator figures are labelled as claims.</span><a href="#" class="f1-old" data-go="old">Archive: the earlier tool</a></footer></div>`;
+   <footer class="f1-foot"><span>Beyond Data · ARCH 540, UBC School of Architecture and Landscape Architecture · 2026</span><span>Data: City of Vancouver and City of Edmonton open data. Contains information licensed under the Open Government Licence – Canada (Public Safety Canada, Canada Structures), the Open Government Licence – Vancouver and the Open Government Licence – City of Edmonton. Maker and operator figures are labelled as claims.</span>${window.BD_PUBLIC?'':'<a href="#" class="f1-old" data-go="old">Archive: the earlier tool</a>'}</footer></div>`;
   document.body.appendChild(L); if(L3) BD.f1land3.after(L); else if(L2) BD.f1land2.after(L);
    
   try{ document.documentElement.lang='en-CA'; const hush=()=>{ const w=document.getElementById('welcome'); if(!w||!L.isConnected) return; w.setAttribute('inert',''); if(w.contains(document.activeElement)||document.activeElement===document.body) (L.querySelector('a,button')||L).focus({preventScroll:true}); }; hush(); setTimeout(hush,150); setTimeout(hush,800); }catch(e){}
@@ -275,7 +275,7 @@ function svgMin(dr){ if(!dr) return; dr.querySelectorAll('svg').forEach(sv=>{ if
   const fs=T.map(t=>parseFloat(getComputedStyle(t).fontSize)||0).filter(Boolean); if(!fs.length) return; const mn=Math.min(...fs);
   if(mn*k>=PXMIN-0.05) return;
   if(k<0.7){ need=vb.width*(PXMIN/mn); if(!sv.parentElement.classList.contains('f1-svgscroll')){ const d=document.createElement('div'); d.className='f1-svgscroll'; sv.parentNode.insertBefore(d,sv); d.appendChild(sv); }
-    sv.style.minWidth=Math.ceil(need)+'px'; k=PXMIN/mn; }
+    sv.style.minWidth=Math.ceil(need)+'px'; k=PXMIN/mn; if(sv.hasAttribute('data-scroll-centre')){ const sc=sv.parentElement; requestAnimationFrame(()=>{ sc.scrollLeft=Math.max(0,(sc.scrollWidth-sc.clientWidth)/2); }); } }    
   T.forEach((t,i)=>{ const f=parseFloat(getComputedStyle(t).fontSize)||0; if(f&&f*k<PXMIN-0.05) t.style.fontSize=(PXMIN/k).toFixed(2)+'px'; }); }); }
 BD.f1svgMin=svgMin;    
 let SVGMT=null; window.addEventListener('resize',()=>{ clearTimeout(SVGMT); SVGMT=setTimeout(()=>{ const d=document.querySelector('#f1v .f1v-draw'); if(d) svgMin(d); },200); });
@@ -309,8 +309,8 @@ async function trustTags(pb,title,tab,res){ if(!pb) return; await trReady(); let
 BD.f1trust={tags:trustTags,word:trWord,TRW,ready:trReady,TAB,LEG:`<p class="f1-trl">${TRFULL}</p>`,LINE:TRLINE,cell:(tpl,title,lab,txt,res)=>trSpan(trustOf(TAB[tpl]||tpl,title,lab,String(txt||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(),res))};
 
  
-function boot(){ if(!BD||!BD.S||!BD.select) return setTimeout(boot,200); let skip=false; try{ skip=localStorage.getItem('bd-f1-skip')==='1'; }catch(e){}
-  if(skip||/[?&]old\b/.test(location.search)||BD.S.sel) return; landing(); }
+function boot(){ if(!BD||!BD.S||!BD.select) return setTimeout(boot,200); let skip=false; try{ skip=!window.BD_PUBLIC&&localStorage.getItem('bd-f1-skip')==='1'; }catch(e){}
+  if(skip||(!window.BD_PUBLIC&&/[?&]old\b/.test(location.search))||BD.S.sel) return; landing(); }    
  
 async function openLot(tpl,city,id,addr){ const tile=(LOTS[city]&&LOTS[city].id===String(id)?LOTS[city].tile:null)||await tileOf(city,id,addr); if(!tile) return false;     viewer(tpl,{noLoad:true}); V.own={city,tile,id:String(id),label:addr||id}; V.city=city; V.pick=false; draw(); await loadLot(city); return true; }
 const EDM_OUT=(tpl,t)=>!!(window.BD_PUBLIC&&(EDM_NEED[tpl]||[]).includes(t));    

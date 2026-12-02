@@ -70,7 +70,7 @@ footer .wrap{padding-top:20px;padding-bottom:40px;font-size:14px;color:var(--ink
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="brand" href="index.html">Beyond Data</a><a class="back" href="index.html">Back to the tool</a></div></header>
+<header class="top"><div class="wrap"><a class="brand" href="index.html">Beyond Data</a><a class="back" href="index.html" data-back>Back to the tool</a></div></header><script> (function(){ try{ const r=document.referrer?new URL(document.referrer):null; if(!r||r.origin!==location.origin||!/\/(?:index\.html)?$/.test(r.pathname)) return; const t=r.pathname+r.search+r.hash; document.querySelectorAll('a[data-back]').forEach(a=>{ a.href=t; }); }catch(e){} })();</script>
 <main class="wrap">
   <h1>Sources</h1>
   <p class="lede" id="lede">Every source the tool uses: codes and by-laws, open data, research and the claims of operators and makers, each with its licence.</p>

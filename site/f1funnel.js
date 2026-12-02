@@ -32,7 +32,7 @@ function steps(P,LB){ const lot=P.site&&P.site.lot; if(!lot||!lot.length) return
   const genTxt=GU?`${GU.n} data-centre generator${GU.n>1?'s':''} of ${n0(GU.kW)} kW${RG?` and the hub’s own ${n0(RG.kW)} kW generator`:''}`:`${gens?`${gens} data-centre generator${gens>1?'s':''}`:''}${plant.some(q=>/^h/.test(q.id))?', the hub’s own generator':''}${tx?`, ${tx} transformer pad${tx>1?'s':''}`:''}${ch?`, ${ch} chiller${ch>1?'s':''}`:''}`;
   const out=[
     ['The lot and its yards',svg(L1(true)),`Zoning yards: ${['side','rear','front'].filter(k=>sb[k]!=null).map(k=>`${k} ${n1(sb[k])} m`).join(', ')}.`],
-    ['Plant yard and truck court',svg(L1(false)+L2(true)),`${n0(LB&&LB.yardM2||Y.area)} m² of yard${genTxt?`: ${genTxt.replace(/^, /,'')}`:''}${tc?`; the truck court, ${n0(Y.truckCourt.area)} m²`:''}.${GU&&gens&&gens!==GU.n?` Drawn with an earlier generator size; the figures use ${GU.n} × ${n0(GU.kW)} kW.`:''}`],    
+    ['Plant yard and truck court',svg(L1(false)+L2(true)),`${Y&&BD.yardDrawnM2&&BD.yardDrawnM2(Y)?(BD.yardTxt?BD.yardTxt(Y,{pct:false}):''):n0(LB&&LB.yardM2||Y.area)+' m²'} of yard${genTxt?`: ${genTxt.replace(/^, /,'')}`:''}${tc?`; the truck court, ${n0(Y.truckCourt.area)} m²`:''}.${GU&&gens&&gens!==GU.n?` Drawn with an earlier generator size; the figures use ${GU.n} × ${n0(GU.kW)} kW.`:''}`],    
     ['The building at grade',svg(L1(false)+L2(false)+L4('all')),'Zones fill what is left: the public part at the street, the data centre behind.'],
     ['Cores',svg(L1(false)+L2(false)+L4('core')),'Stairs and lifts (navy), through every storey.'],
     ['Public rooms',svg(L1(false)+L2(false)+L4('pub')),'Public rooms at the street, where people come in.']];

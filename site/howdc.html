@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beyond Data · How data centres work</title>
+<meta name="robots" content="noindex">
+<style>
+ 
+@font-face{font-family:"IBM Plex Sans";font-weight:300;font-display:swap;src:url(fonts/IBMPlexSans-Light-Latin1.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:400;font-display:swap;src:url(fonts/IBMPlexSans-Regular-Latin1.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:600;font-display:swap;src:url(fonts/IBMPlexSans-SemiBold-Latin1.woff2) format("woff2")}
+:root{--bd-font:"IBM Plex Sans",system-ui,sans-serif;--bd-ink:#1E2A47;--bd-ink-2:#4A5672;--bd-ink-3:#5E6782;--bd-rule:#D6DEEB;--bd-ground:#F4F6FA;--navy:#3D5185}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--bd-ink);font:400 16px/1.55 var(--bd-font)}
+a{color:var(--navy);text-underline-offset:2px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+header.top{border-bottom:1px solid var(--bd-rule)}
+header.top .wrap{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-top:18px;padding-bottom:18px}
+.brand{font-weight:600;color:var(--bd-ink);text-decoration:none}
+h1{font-size:44px;line-height:1.08;font-weight:600;margin:48px 0 12px;letter-spacing:-.01em}
+.lede{font-size:18px;color:var(--bd-ink-2);max-width:44em;margin:0 0 20px}
+
+nav.toc{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;margin:0 0 40px;padding:0 0 20px;border-bottom:1px solid var(--bd-rule)}
+section.piece{margin:0 0 64px}
+section.piece h2{font-size:28px;font-weight:600;line-height:1.2;margin:0 0 16px}
+details.src{margin:14px 0 0;font-size:14px;color:var(--bd-ink-2)}
+details.src summary{cursor:pointer;color:var(--bd-ink-3)}
+details.src ul{margin:8px 0 0;padding-left:1.2em}
+.off{font-size:18px;color:var(--bd-ink-2);margin:60px 0}
+footer{border-top:1px solid var(--bd-rule);margin-top:40px;padding:20px 0 40px;font-size:13px;color:var(--bd-ink-3)}
+@media (max-width:760px){ h1{font-size:32px;margin-top:28px} section.piece h2{font-size:22px} .wrap{padding:0 16px} }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="index.html">Beyond Data</a><a href="index.html" data-back>Back to the tool</a></div></header><script> (function(){ try{ const r=document.referrer?new URL(document.referrer):null; if(!r||r.origin!==location.origin||!/\/(?:index\.html)?$/.test(r.pathname)) return; const t=r.pathname+r.search+r.hash; document.querySelectorAll('a[data-back]').forEach(a=>{ a.href=t; }); }catch(e){} })();</script>
+<main class="wrap" id="main">
+<h1>How data centres work</h1>
+<p class="lede">What is inside a data centre, and how power, air, water and heat move through it. Each piece plays when it comes into view; the equipment is drawn to its makers’ sizes, and everything else is drawn generically.</p>
+
+<div id="pieces"></div>
+</main>
+<footer><div class="wrap">A feasibility study from public data; not a design, quote or approval.</div></footer>
+<script src="f1lift.js"></script>
+<script src="f1tokens.js"></script>
+<script src="f1anim.js"></script>
+<script>
+ 
+const ORDER=[['power'],['battery'],['generator'],['rack'],['airflow'],['cooling'],['heatcap'],['water'],['fire'],['security'],['fibre']];
+const ON=BD.previewOn?BD.previewOn():/[?&]preview\b/.test(location.search);    
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ 
+const srcLine=t=>String(t).replace(/^kit3d\.js SPEC\s+([a-z0-9_ -]+):\s*/i,(m,k)=>k.charAt(0).toUpperCase()+k.slice(1).replace(/_/g,' ')+': ');
+(async()=>{ const box=document.getElementById('pieces');
+  if(!ON){ box.innerHTML='<p class="off">This page is being built. It opens with the rest of the tool once its pieces are checked.</p>'; return; }
+  const get=n=>fetch(`f1/anim/${n}/${n}.json`).then(r=>r.ok?r.json():null).catch(()=>null);
+  const list=(await Promise.all(ORDER.map(async names=>{ for(const n of names){ const m=await get(n); if(m) return [n,m]; } return null; }))).filter(Boolean);
+  box.innerHTML=`<nav class="toc" aria-label="On this page">${list.map(([n,m])=>`<a href="#p-${n}">${esc(m.title)}</a>`).join('')}</nav>`+
+    list.map(([n,m])=>`<section class="piece" id="p-${n}" aria-labelledby="h-${n}"><h2 id="h-${n}">${esc(m.title)}</h2><div data-anim="${n}"></div>
+      <details class="src"><summary>Sources and what is drawn generically</summary><ul>${(m.sources||[]).map(s=>`<li>${esc(srcLine(s))}</li>`).join('')}${(m.drawn_generically||[]).length?`<li>Drawn generically: ${esc(m.drawn_generically.join('; '))}.</li>`:''}</ul></details></section>`).join('');
+  BD.anim.mountAll(box); })();
+</script>
+</body>
+</html>

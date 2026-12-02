@@ -779,7 +779,7 @@ function auditGeom0(S, name = '', fold = '') {
         if (mw === 3.4 && fold.startsWith('e')) { mw = 3.3; basis = 'Edmonton Zoning Bylaw Table 7.2: 9.0 x 3.3 m'; }
         const [hw, ha] = hard(x.n);
         if (w + 1e-6 < mw) { issue.push(`clear width ${f2(w)} < ${pyF(mw)}`); kind.push(hw ? 'hard' : 'judged'); }
-        if (/corridor/.test(nl) && w + 1e-6 < CORRIDOR_CODE) { issue.push(`clear width ${f2(w)} < ${pyF(CORRIDOR_CODE)} (code)`); kind.push('hard'); }
+        if (/corridor/.test(nl) && w + 1e-6 < CORRIDOR_CODE) { issue.push(`clear width ${f2(w)} < ${pyF(CORRIDOR_CODE)} (building code)`); kind.push('hard'); }
         if (ma && A + 1e-6 < ma) { issue.push(`area ${pyFixed(A, 1)} < ${pyF(ma)}`); kind.push(ha ? 'hard' : 'judged'); }
         if (/universal wc|clinic universal/.test(nl) && !(bigW >= 1.7 - 1e-6 && bigL >= 3.2 - 1e-6)) { issue.push(`${f2(bigW)} x ${f2(bigL)}: needs 1.7 x 3.2 (1.7 m circle beside a 1.6 x 1.5 m WC + 0.9 m transfer zone, our arithmetic ?)`); kind.push('hard'); }
       } else basis = 'no rule';
@@ -2229,7 +2229,7 @@ function nearestOnPoly(p, P) {
 }
 
 const SRC = {
-  AE: 'NBC 2023 (AE) 3.2.5.4-3.2.5.6, 3.2.5.15 (read 16 Nov, main pass 9: SOURCES_nbcae_pass9); Edmonton Fire Rescue Services Fire Access Plan (Dec 2021) adds no dimensions (project notes); hydrants: City of Edmonton open data (EPCOR), 16 Nov 2026',
+  AE: 'NBC 2023 (AE) 3.2.5.4-3.2.5.6, 3.2.5.15 (read 16 Nov, main pass 9: the project’s source notes); Edmonton Fire Rescue Services Fire Access Plan (Dec 2021) adds no dimensions (project notes); hydrants: City of Edmonton open data (EPCOR), 16 Nov 2026',
   VBBL: 'VBBL 2025 3.2.5.4-3.2.5.6, 3.2.5.15 (read 16 Nov by the hub: project notes, 3.2.5 section)'
 };
 
@@ -2606,7 +2606,7 @@ function bathDecks(plan, hc, city) {
       out.push(`${hid} (whirlpool): entry side ${ent} ${f2(g[ent])} m (needs 1.8), others ${keys.filter(k => k !== ent).map(k => k + ' ' + f2(g[k])).join(', ')} m (need 1.2)`);
     } else {
       const s1 = m >= 1.8 - E ? 'pass' : (city === 'van' && m >= 1.2 - E ? 'tight' : 'fail'); st = W(st, s1);
-      out.push(`${hid} (pool): least deck ${f2(m)} m (${f2(g.W)} W, ${f2(g.E)} E, ${f2(g.S)} S, ${f2(g.N)} N; needs 1.8${city === 'van' ? ', 1.2 m BC minimum' : ''})`);
+      out.push(`${hid}: least deck ${f2(m)} m (${f2(g.W)} W, ${f2(g.E)} E, ${f2(g.S)} S, ${f2(g.N)} N; needs 1.8${city === 'van' ? ', 1.2 m BC minimum' : ''})`);
     }
   }
   return { id: 'F6-bath-deck', title: 'Bath decks: whirlpool 1.8 m at the entry, 1.2 m elsewhere; other pools 1.8 m all round', status: st, least,
@@ -5275,8 +5275,8 @@ P['plant-deck'] = (function (module) {
   const lots = {
     'V339_warm_bath': 'the empty 0.8 m strip between spa_hall and bath_plant joins the plant (about 7 m²); they share a wall; with bath_plant in the halls\' accessOnlyVia (WB definition 18 Nov) finish() draws the locked door; MW unchanged',
     'P339_community_pool': 'unchanged (pool_plant shares 9.1 m with pool_hall; door already drawn)',
-    'P4103_community_pool': 'flagged plant-deck:rooms-between (lob, desk): the family puts the plant behind the lobby; engine family fix needed (Code)',
-    'P10003_community_pool': 'flagged plant-deck:rooms-between (xcor): the cross corridor runs between hall and plant; engine family fix needed (Code)',
+    'P4103_community_pool': 'flagged plant-deck:rooms-between (lob, desk): the family puts the plant behind the lobby; engine family fix needed',
+    'P10003_community_pool': 'flagged plant-deck:rooms-between (xcor): the cross corridor runs between hall and plant; engine family fix needed',
     'E06B_warm_bath': 'flagged plant-deck:rooms-between (lob)'
   };
   return { hooks, lots, corridorEnd };

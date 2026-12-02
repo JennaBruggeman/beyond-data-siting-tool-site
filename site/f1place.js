@@ -26,6 +26,9 @@ function onLot(raw,pl,site){ if(!raw||!pl||!pl.place||!site) return null; const 
   if(q.farm&&Array.isArray(q.farm.rects)) q.farm=Object.assign({},q.farm,{rects:q.farm.rects.map(r=>{ const c=r.slice(); rect(c); return c; })});    
   if(q.truckAccess&&Array.isArray(q.truckAccess.path)) q.truckAccess.path.forEach(pt);
   for(const d of q.doors||[]) if(Array.isArray(d.at)) pt(d.at);
+  for(const u of q.plant||[]){ if(Array.isArray(u.rect)) rect(u.rect); if(Array.isArray(u.rectStored)) rect(u.rectStored); }    
+  if(q.frontGarden&&Array.isArray(q.frontGarden.ring)) q.frontGarden.ring.forEach(pt);
+  if(Math.abs(m[0])<0.5) for(const d of q.doors||[]) if(d.wall) d.wall=d.wall==='h'?'v':'h';    
   if(q.street&&Array.isArray(q.street.door)) pt(q.street.door);
   q.site=Object.assign({},q.site||{},{lot:site.lot,edges:site.edges,north:site.north||null,lotAreaM2:null});
    

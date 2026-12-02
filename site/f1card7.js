@@ -3,7 +3,7 @@
 const BD=window.BD=window.BD||{};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const n0=v=>Math.round(+v||0).toLocaleString('en-CA'), f2=v=>(+v).toFixed(2), r10=v=>Math.round(v/10)*10;
-const INK='#1E2A47', INK2='#4A5672', ELEC='#9AA3B5', HALL='#8C9DBD', DCS='#B9C5DA', HEAT='#E5338F', HEATL='#F3A2C8', PROG='#F28C38', SUP='#FDE5D0', LOW='#8A3B00';
+const INK='#1E2A47', INK2='#4A5672', ELEC='#1E2A47', HALL='#1E2A47', DCS='#1E2A47', HEAT='#7A4FE0', HEATL='#C5CAD3', LOSS='#C5CAD3', HFILL='#F1ECFD', HLINE='#B9A3F2',     PROG='#F28C38', SUP='#FDE5D0', LOW='#8A3B00';
 let D=null; const get=()=>D||(D=fetch('f1/l3/card7_339.json').then(r=>r.ok?r.json():null).catch(()=>null));
 
 function energy(d){ const R=(BD.eng&&BD.eng.R)||{}, P=R.pue||[1.4,1.55], LF=R.lfR||[0.4,0.6], MW=+d.MW, FAC=MW*P[1], OVH=FAC-MW, yr=p=>LF.map(l=>r10(p*8760*l));
@@ -12,9 +12,9 @@ function energy(d){ const R=(BD.eng&&BD.eng.R)||{}, P=R.pue||[1.4,1.55], LF=R.lf
   const band=(x0,a0,b0,x1,a1,b1,fill,op,dash)=>{ const m=(x0+x1)/2; return `<path d="M${x0},${a0}C${m},${a0} ${m},${a1} ${x1},${a1}L${x1},${b1}C${m},${b1} ${m},${b0} ${x0},${b0}Z" fill="${dash?'none':fill}" fill-opacity="${op||1}"${dash?` stroke="${fill}" stroke-width="1.6" stroke-dasharray="4 3"`:''}/>`; };
   const node=(x,y,h,fill)=>`<rect x="${x}" y="${y}" width="14" height="${h}" fill="${fill}"/>`;
   const o=[ node(xA,top,hF,ELEC), t(xA-12,top+hF/2-8,'Power in',15,600,INK,'end'), t(xA-12,top+hF/2+14,`${f2(MW*P[0])}–${f2(FAC)} MW at the meter`,13,400,INK2,'end'), t(xA-12,top+hF/2+36,`${n0(yr(MW*P[0])[0])}–${n0(yr(FAC)[1])} MWh a year`,13,400,INK2,'end'),
-    band(xA+14,top,top+hI,xB,yI,yI+hI,ELEC,.55), band(xA+14,top+hI,top+hF,xB,yO,yO+hO,ELEC,.35), node(xB,yI,hI,HALL), node(xB,yO,hO,DCS),
-    band(xB+14,yI,yI+hI,xC,yH,yH+hI,ELEC,.55), band(xB+14,yO,yO+hO,xC,yH+hI,yH+hF,ELEC,.35), node(xC,yH,hF,HEAT),
-    band(xC+14,yH,yH+hF,xD,yH+40,yH+40+hF,HEATL,.85), node(xD,yH+40,hF,HEATL), band(xC+14,yH,yH+22,xD,yP,yP+22,HEAT,1,true), `<rect x="${xD}" y="${yP}" width="14" height="22" fill="none" stroke="${HEAT}" stroke-width="1.6" stroke-dasharray="4 3"/>`,
+    band(xA+14,top,top+hI,xB,yI,yI+hI,ELEC,1), band(xA+14,top+hI,top+hF,xB,yO,yO+hO,ELEC,1), node(xB,yI,hI,HALL), node(xB,yO,hO,DCS),
+    band(xB+14,yI,yI+hI,xC,yH,yH+hI,ELEC,1), band(xB+14,yO,yO+hO,xC,yH+hI,yH+hF,ELEC,1), node(xC,yH,hF,HEAT),
+    band(xC+14,yH,yH+hF,xD,yH+40,yH+40+hF,HEATL,1), node(xD,yH+40,hF,HEATL), band(xC+14,yH,yH+22,xD,yP,yP+22,HEAT,1,true), `<rect x="${xD}" y="${yP}" width="14" height="22" fill="none" stroke="${HEAT}" stroke-width="1.6" stroke-dasharray="4 3"/>`,
     t(xB+7,yI-34,'Servers',15,600,INK,'middle',1), t(xB+7,yI-12,`${f2(MW)} MW · ${n0(yr(MW)[0])}–${n0(yr(MW)[1])} MWh a year`,13,400,INK2,'middle',1),
     t(xB+7,yO+hO+20,'Cooling and power losses',15,600,INK,'middle',1), t(xB+7,yO+hO+44,`${f2(MW*P[0]-MW)}–${f2(OVH)} MW (PUE ${P[0]}–${P[1]})`,13,400,INK2,'middle',1),
     t(xC+7,yH+hF+22,'Heat out',15,600,INK,'middle',1), t(xC+7,yH+hF+46,`up to ${f2(FAC)} MW (upper bound)`,13,400,INK2,'middle',1),
@@ -56,7 +56,7 @@ async function html(){ const d=await get(); if(!d) return ''; return `${CSS}<sec
  
 const s2=v=>{ v=+v; if(!(v>0)) return '0'; const p=Math.pow(10,Math.floor(Math.log10(v))-1); return (Math.round(v/p)*p).toLocaleString('en-CA'); };
 const HCOP=[3.1,3.6];    
-const VIO='#7A4FE0', RED='#C0392B';
+const VIO='#7A4FE0', RED='#1E2A47';    
 function heatFlow(o){ const R=(BD.eng&&BD.eng.R)||{}, P=R.pue||[1.4,1.55], LF=R.lfR||[0.4,0.6], MW=+o.MW; if(!(MW>0)) return '';
   const h=8760, S=[MW*h*LF[0],MW*h*LF[1]], F=[S[0]*P[0],S[1]*P[1]], L=[F[0]-S[0],F[1]-S[1]], D=Array.isArray(o.D)&&o.D[1]>0?o.D:null;
   const N=D?[Math.max(0,S[0]-D[1]),Math.max(0,S[1]-D[0])]:null, E=D?[D[0]/HCOP[1],D[1]/HCOP[0]]:null;
@@ -67,24 +67,24 @@ function heatFlow(o){ const R=(BD.eng&&BD.eng.R)||{}, P=R.pue||[1.4,1.55], LF=R.
   const node=(x,y,hh,fill)=>'<rect x="'+x+'" y="'+y+'" width="'+nw+'" height="'+Math.max(1.2,hh)+'" fill="'+fill+'"/>';
   const T=(x,y,str,o2)=>{ o2=o2||{}; return '<text class="hf-t" x="'+x+'" y="'+y+'" font-size="'+(o2.sz||15)+'" font-weight="'+(o2.w||400)+'" fill="'+(o2.c||INK)+'" text-anchor="'+(o2.a||'start')+'">'+esc(str)+'</text>'; };
   const num=(x,y,n,c)=>'<g class="hf-n"><circle cx="'+x+'" cy="'+y+'" r="11" fill="#fff" stroke="'+(c||INK)+'" stroke-width="1.4"/><text x="'+x+'" y="'+y+'" dominant-baseline="central" font-size="14" font-weight="600" fill="'+(c||INK)+'" text-anchor="middle">'+n+'</text></g>';
-  const out=[], key=[];
+  const out=['<defs><pattern id="c7h" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="'+HFILL+'"/><line x1="0" y1="0" x2="0" y2="10" stroke="'+HLINE+'" stroke-width="4"/></pattern></defs>'], key=[];
    
-  out.push(node(xA,yA,hF,ELEC), band(xA+nw,yA,yA+hS,xB,yBs,yBs+hS,ELEC,.55), band(xA+nw,yA+hS,yA+hF,xB,yBl,yBl+hL,ELEC,.35), node(xB,yBs,hS,HALL), node(xB,yBl,hL,DCS));
+  out.push(node(xA,yA,hF,ELEC), band(xA+nw,yA,yA+hS,xB,yBs,yBs+hS,ELEC,1), band(xA+nw,yA+hS,yA+hF,xB,yBl,yBl+hL,ELEC,1), node(xB,yBs,hS,HALL), node(xB,yBl,hL,DCS));
   key.push(['Power in',s2(F[0])+'–'+s2(F[1])+' MWh a year (servers × PUE '+P[0]+'–'+P[1]+')'],['Servers',MW.toFixed(2)+' MW · '+s2(S[0])+'–'+s2(S[1])+' MWh a year; all of it becomes heat'],['Cooling and power losses',s2(L[0])+'–'+s2(L[1])+' MWh a year']);
   out.push(num(xA-22,yA+hF/2,1), T(xA-40,yA+hF/2-6,'Power in',{a:'end',w:600}), T(xA-40,yA+hF/2+14,s2(F[0])+'–'+s2(F[1]),{a:'end',sz:13,c:INK2}), T(xA-40,yA+hF/2+31,'MWh a year',{a:'end',sz:13,c:INK2}));
   out.push(num(xB+nw/2,yBs-16,2), T(xB+nw/2,yBs-34,'Servers '+MW.toFixed(2)+' MW',{a:'middle',w:600,sz:14}), num(xB+nw/2,yBl+hL+18,3), T(xB+nw/2,yBl+hL+48,'Cooling and power losses',{a:'middle',sz:13,c:INK2}));
    
-  if(D){ out.push(band(xB+nw,yBs,yBs+D[1]*K,xC,yCd,yCd+hD,VIO,.95), node(xC,yCd,hD,VIO));
+  if(D){ out.push(band(xB+nw,yBs,yBs+D[1]*K,xC,yCd,yCd+hD,VIO,1), node(xC,yCd,hD,VIO));
     const bw=84, hx=Math.round((xB+nw+xC)/2-bw/2), hy=Math.round((yBs+yCd)/2)-12; out.push('<rect x="'+hx+'" y="'+hy+'" width="'+bw+'" height="24" rx="3" fill="#fff" stroke="'+VIO+'" stroke-width="1.4"/>', T(hx+bw/2,hy+16,'heat pump',{a:'middle',sz:12,c:VIO,w:600}), '<path d="M'+(hx+bw/2)+','+(hy-22)+' L'+(hx+bw/2)+','+hy+'" stroke="'+ELEC+'" stroke-width="2.2"/>', T(hx+bw/2+8,hy-12,'+ electricity '+s2(E[0])+'–'+s2(E[1])+' MWh',{sz:11,c:INK2}));
     out.push(num(xC+nw+16,yCd+hD/2,4,VIO), T(xC+nw+32,yCd+hD/2-4,'To the public floors',{w:600,c:VIO}), T(xC+nw+32,yCd+hD/2+14,s2(D[0])+'–'+s2(D[1])+' MWh a year, all of their heat need',{sz:13,c:INK2}));
     key.push(['To the public floors',s2(D[0])+'–'+s2(D[1])+' MWh a year, all of their heat need, with a heat pump (COP '+HCOP[0].toFixed(1)+'–'+HCOP[1].toFixed(1)+'; electricity in about '+s2(E[0])+'–'+s2(E[1])+' MWh a year)']);
-    out.push(band(xB+nw,yBs+D[1]*K,yBs+hS,xC,yCn,yCn+hN,VIO,.08), band(xB+nw,yBs+D[1]*K,yBs+hS,xC,yCn,yCn+hN,VIO,1,true), '<rect x="'+xC+'" y="'+yCn+'" width="'+nw+'" height="'+hN+'" fill="none" stroke="'+VIO+'" stroke-width="1.4" stroke-dasharray="4 3"/>');    
-    out.push(num(xC+nw+16,yCn+hN/2,5,VIO), T(xC+nw+32,yCn+hN/2-4,'Could go to neighbours (up to)',{w:600,c:VIO}), T(xC+nw+32,yCn+hN/2+14,'up to about '+s2(N[0])+'–'+s2(N[1])+' MWh a year at about 18 °C',{sz:13,c:INK2}), T(xC+nw+32,yCn+hN/2+31,'if the cooling runs through water; less with outside air',{sz:13,c:INK2}));
-    key.push(['Could go to neighbours (up to)','up to about '+s2(N[0])+' to '+s2(N[1])+' MWh a year at about 18 °C, if the cooling runs through water. Less if it cools with outside air. If no one takes it, it is thrown away at the plant too.']); }
-  else { out.push(band(xB+nw,yBs,yBs+hS,xC,yCn,yCn+hS,VIO,.35), node(xC,yCn,hS,VIO), num(xC+nw+16,yCn+hS/2,4,VIO), T(xC+nw+32,yCn+hS/2-4,'The servers’ heat',{w:600,c:VIO}), T(xC+nw+32,yCn+hS/2+14,'the public floors’ share: not known',{sz:13,c:INK2}));
+    out.push(band(xB+nw,yBs+D[1]*K,yBs+hS,xC,yCn,yCn+hN,'url(#c7h)',1), band(xB+nw,yBs+D[1]*K,yBs+hS,xC,yCn,yCn+hN,VIO,1,true), '<rect x="'+xC+'" y="'+yCn+'" width="'+nw+'" height="'+hN+'" fill="url(#c7h)" stroke="'+VIO+'" stroke-width="1.4" stroke-dasharray="4 3"/>');    
+    out.push(num(xC+nw+16,yCn+hN/2,5,VIO), T(xC+nw+32,yCn+hN/2-4,'Could go to neighbours (up to)',{w:600,c:VIO}), T(xC+nw+32,yCn+hN/2+14,'up to about '+s2(N[0])+'–'+s2(N[1])+' MWh a year',{sz:13,c:INK2}), T(xC+nw+32,yCn+hN/2+31,'if the cooling runs through water; less with outside air',{sz:13,c:INK2}));
+    key.push(['Could go to neighbours (up to)','up to about '+s2(N[0])+' to '+s2(N[1])+' MWh a year, if the cooling runs through water. Less if it cools with outside air. If no one takes it, it is thrown away at the plant too.']); }
+  else { out.push(band(xB+nw,yBs,yBs+hS,xC,yCn,yCn+hS,'url(#c7h)',1), '<path d="M'+(xB+nw)+','+yBs+'C'+((xB+nw+xC)/2)+','+yBs+' '+((xB+nw+xC)/2)+','+yCn+' '+xC+','+yCn+'M'+(xB+nw)+','+(yBs+hS)+'C'+((xB+nw+xC)/2)+','+(yBs+hS)+' '+((xB+nw+xC)/2)+','+(yCn+hS)+' '+xC+','+(yCn+hS)+'" fill="none" stroke="'+VIO+'" stroke-width="1.4" stroke-dasharray="6 4"/>', '<rect x="'+xC+'" y="'+yCn+'" width="'+nw+'" height="'+hS+'" fill="url(#c7h)" stroke="'+VIO+'" stroke-width="1.4" stroke-dasharray="4 3"/>', num(xC+nw+16,yCn+hS/2,4,VIO), T(xC+nw+32,yCn+hS/2-4,'The servers’ heat',{w:600,c:VIO}), T(xC+nw+32,yCn+hS/2+14,'the public floors’ share: not known',{sz:13,c:INK2}));
     key.push(['The servers’ heat','how much of it the public floors use is not known for this layout']); }
    
-  out.push(band(xB+nw,yBl,yBl+hL,xC,yCr,yCr+hL,RED,.5), node(xC,yCr,hL,RED), num(xC+nw+16,yCr+hL/2,D?6:5,RED), T(xC+nw+32,yCr+hL/2-4,'Thrown away at the plant',{w:600,c:RED}), T(xC+nw+32,yCr+hL/2+14,s2(L[0])+'–'+s2(L[1])+' MWh a year of losses',{sz:13,c:INK2}), T(xC+nw+32,yCr+hL/2+31,'plus any server heat not sent on',{sz:13,c:INK2}));
+  out.push(band(xB+nw,yBl,yBl+hL,xC,yCr,yCr+hL,LOSS,1), node(xC,yCr,hL,LOSS), num(xC+nw+16,yCr+hL/2,D?6:5,RED), T(xC+nw+32,yCr+hL/2-4,'Thrown away at the plant',{w:600,c:RED}), T(xC+nw+32,yCr+hL/2+14,s2(L[0])+'–'+s2(L[1])+' MWh a year of losses',{sz:13,c:INK2}), T(xC+nw+32,yCr+hL/2+31,'plus any server heat not sent on',{sz:13,c:INK2}));
   key.push(['Thrown away at the plant',s2(L[0])+'–'+s2(L[1])+' MWh a year: the cooling and power losses, as heat, plus any server heat not sent on to the public floors or neighbours']);
   const H=Math.max(yCr+hL,yBl+hL)+70;
   const svg='<svg class="hf" data-fit="1" viewBox="0 0 '+Wv+' '+H+'" role="img" aria-label="Where the power and heat go in a year, to scale in MWh" style="width:100%;height:auto;font-family:\'IBM Plex Sans\',system-ui,sans-serif">'+out.join('')+'</svg>';
