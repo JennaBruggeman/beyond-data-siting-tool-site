@@ -48,7 +48,7 @@
       nb: ['Could go to neighbours or a district network', 'if the building is designed to send it', 'up to about ' + D.nb + ' MWh a year', 'if the cooling runs through water; less with outside air'].concat(D.nbWhere ? [D.nbWhere] : []),
       rej: ['Thrown away at the plant', 'cooling and power losses, ' + D.losses + ' MWh a year', 'plus any server heat not sent on'] };
     var xA = x0 + (xE - x0) * (narrow ? 0.14 : 0.13), xR = x0 + (xE - x0) * (narrow ? 0.30 : 0.24), xP = xR + rw + (narrow ? 16 : 34), xQ = xP + (narrow ? 44 : 84);
-    var hpw = narrow ? 64 : 70, xH = xQ + (narrow ? 10 : 22);
+    var hpw = narrow ? 72 : 76, xH = xQ + (narrow ? 10 : 22);
     
     var maxR = Math.max(24, Math.floor((xE - (xH + hpw + 16)) / (sz * 0.82 * 0.5))), pubL = narrow ? [] : wrapR(txt.pub, maxR), pubH = narrow ? 0 : (pubL.length - 1) * sz * 1.12 + sz;
     var yPub = (narrow ? 44 : Math.max(96, 30 + pubH + 14)), top = yPub + hp + (narrow ? 46 : 64);
@@ -67,8 +67,8 @@
     s += R(xP, top + hp + 1.5, xE - xP, hs - hp - 1.5, 'url(#hA)', ' stroke="' + VIO + '" stroke-width="1.4" stroke-dasharray="6 4"');
     
     var ex = xH + hpw / 2;
-    s += R(ex - he / 2, yPub - 36, he, 28, NAVY) + (narrow ? T(ex - he / 2 - 5, yPub - 24, '+ heat pump electricity', 11, SUB, 400, 'end') : T(ex - he / 2 - 6, yPub - 24, '+ heat pump electricity', 12.5, SUB, 400, 'end'));
-    s += R(xH, yPub - 8, hpw, hp + 16, '#FFFFFF', ' stroke="' + VIO + '" stroke-width="1.4" rx="2"') + T(ex, yPub + hp / 2 + 4, 'heat pump', narrow ? 10.5 : 12, VIO, 500, 'middle');
+    s += R(ex - he / 2, yPub - 36, he, 28, NAVY) + (narrow ? T(ex - he / 2 - 5, yPub - 24, '+ heat pump electricity', 12, SUB, 400, 'end') : T(ex - he / 2 - 6, yPub - 24, '+ heat pump electricity', 12.5, SUB, 400, 'end'));
+    s += R(xH, yPub - 8, hpw, hp + 16, '#FFFFFF', ' stroke="' + VIO + '" stroke-width="1.4" rx="2"') + T(ex, yPub + hp / 2 + 4, 'heat pump', 12, VIO, 500, 'middle');
     var yb = yL + hl, out = '';
     if (!narrow) {
       out += endBlock(xE, yPub - 12, pubL, sz, true)[0];

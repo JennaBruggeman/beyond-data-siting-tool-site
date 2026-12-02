@@ -77,7 +77,7 @@ const NA=[[/^Sky rooms/i,'this layout has no sky rooms'],[/^Rooms kept apart/i,'
 const plainD=r=>{ if(r.status==='n/a'){ for(const [re,t] of NA) if(re.test(r.name)) return t; return ''; } const d=String(r.detail||''); return CODEY.test(d)?'':d; };
 const BYLAW=r=>/Parking By-law 6059/i.test(r.name)?'City of Vancouver Parking By-law 6059, s. 5.2.5':/Bylaw 20001/i.test(r.name)?'City of Edmonton Zoning Bylaw 20001, Table 7.2':null;
 const NOROWS={exits:'Exit stairs: the layout record has no result for their number and spacing yet.',corridors:'Corridor widths: set when rooms and corridors are drawn, a later design stage.',room:'Room-level rules: they need rooms, and the layout is zones only.'};
-function checks(ch){ const G=ch.checks||{}, P=[], F=[], X=[], NA=[], N=[];
+function checks(ch){ const G=ch.checks||{}, P=[], F=[], X=[], NA=[], N=[], PK=6;    
   for(const [k,g] of Object.entries(G)){ const rows=g.rows||[];
     if(!rows.length){ if(k!=='dd') N.push(NOROWS[k]||`${g.label||k}: no result in the layout record.`); continue; }
     if(k==='room'){ N.push(NOROWS.room+` (${rows.length} in the layout record, not judged.)`); continue; }
@@ -87,10 +87,12 @@ function checks(ch){ const G=ch.checks||{}, P=[], F=[], X=[], NA=[], N=[];
   const li=(r,word)=>`<li style="padding:5px 0;border-top:1px solid ${RULE};line-height:1.4"><div>${esc(PB_(r.t))}${word?`: <b style="font-weight:600${r.st==='fail'?`;color:${AMBER}`:''}">${word}</b>`:''}${r.st==='tight'?' (with little margin)':''}.</div>${r.d?`<div style="color:${INK2};font-size:13px">${esc(PB_(r.d))}</div>`:''}${r.s?`<div style="color:${MUTE};font-size:12.5px">Source: ${esc(r.s)}</div>`:''}</li>`;
   const col=(h,n,body)=>`<section style="break-inside:avoid"><h3 style="margin:0 0 4px;font-size:20px;font-weight:600">${h} <span style="color:${MUTE};font-weight:400">${n}</span></h3><ul style="list-style:none;margin:0 0 20px;padding:0">${body}</ul></section>`;
   const html=`<div style="width:100%;align-self:flex-start;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;${T}">`
-   +`<div>${X.length?col(`<span style="color:${AMBER}">Fails</span>`,X.length,X.map(r=>li(r,'fails')).join('')):''}${col('Passed',P.length,P.map(r=>li(r,'passes')).join(''))}</div>`
+   +`<div>${X.length?col(`<span style="color:${AMBER}">Fails</span>`,X.length,X.map(r=>li(r,'fails')).join('')):''}${col('Passed',P.length,P.slice(0,PK).map(r=>li(r,'passes')).join('')+(P.length>PK?`<li style="padding:8px 0;border-top:1px solid ${RULE};color:${INK2}">${P.length-PK} more passed checks continue on the next page.</li>`:''))}</div>`
    +`<div>${col('Flagged for a later stage',F.length,F.length?F.map(r=>li(r,'')).join(''):`<li style="padding:8px 0;border-top:1px solid ${RULE};color:${INK2}">Nothing flagged.</li>`)}</div>`
    +`<div>${col('Not checked at zone stage',N.length,N.map(t=>`<li style="padding:8px 0;border-top:1px solid ${RULE}">${esc(t)}</li>`).join(''))}${NA.length?`<h4 style="margin:6px 0 4px;font-size:16px;font-weight:600">Did not apply to this layout <span style="color:${MUTE};font-weight:400">${NA.length}</span></h4><ul style="list-style:none;margin:0;padding:0">${NA.map(r=>`<li style="padding:6px 0;border-top:1px solid ${RULE};font-size:14px">${esc(r.t)}<span style="color:${INK2}">: ${esc(r.d)}</span></li>`).join('')}</ul>`:''}</div></div>`;
-  return {html,counts:{pass:P.length,flag:F.length,fail:X.length,notChecked:N.length,na:NA.length}}; }
+  const RESTP=P.slice(PK), more=[]; for(let i=0;i<RESTP.length;i+=24){ const pg=RESTP.slice(i,i+24), cols=[pg.slice(0,8),pg.slice(8,16),pg.slice(16,24)];    
+    more.push(`<div style="width:100%;align-self:flex-start;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;${T}">`+cols.map((c,ci)=>`<div>${ci===0?`<h3 style="margin:0 0 4px;font-size:20px;font-weight:600">Passed, continued <span style="color:${MUTE};font-weight:400">${PK+i+1}–${PK+i+pg.length} of ${P.length}</span></h3>`:'<h3 style="margin:0 0 4px;font-size:20px">&nbsp;</h3>'}<ul style="list-style:none;margin:0 0 20px;padding:0">${c.map(r=>li(r,'passes')).join('')}</ul></div>`).join('')+'</div>'); }
+  return {html,more,counts:{pass:P.length,flag:F.length,fail:X.length,notChecked:N.length,na:NA.length}}; }
 
  
 const OPEN=[

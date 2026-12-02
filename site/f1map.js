@@ -75,8 +75,11 @@ function apply(S) { clamp(S); S.body.setAttribute('transform', `translate(${S.tx
   { const u = upp(S) / S.z; S.body.querySelectorAll('text').forEach(t => { if (t.closest('[data-fac],[data-mk],.f1m-lab')) return; if (t.dataset.fs0 == null) t.dataset.fs0 = parseFloat(getComputedStyle(t).fontSize) || 12;
       const f = Math.max(+t.dataset.fs0, 12 * u); t.style.fontSize = f.toFixed(3) + 'px'; });
      
-    const u0 = upp(S); S.svg.querySelectorAll('[data-map-static] text').forEach(t => { const tx = (t.textContent || '').trim(); if (/^(?:[\d.,]+\s*(?:m|km)?|N\s*↑?)$/.test(tx)) return;
-      if (t.dataset.fs0 == null) t.dataset.fs0 = parseFloat(getComputedStyle(t).fontSize) || 12; t.style.fontSize = Math.max(+t.dataset.fs0, 12 * u0).toFixed(3) + 'px';
+    const u0 = upp(S), PREV = new Map(); S.svg.querySelectorAll('[data-map-static] text').forEach(t => { const tx = (t.textContent || '').trim(); if (/^(?:[\d.,]+\s*(?:m|km)?|N\s*↑?)$/.test(tx)) return;
+      if (t.dataset.fs0 == null) t.dataset.fs0 = parseFloat(getComputedStyle(t).fontSize) || 12; const fNew = Math.max(+t.dataset.fs0, 12 * u0); t.style.fontSize = fNew.toFixed(3) + 'px';
+        if (t.dataset.y0 == null) t.dataset.y0 = t.getAttribute('y') || ''; const par = t.parentNode, pv = PREV.get(par), y0 = parseFloat(t.dataset.y0);
+      if (pv && isFinite(y0) && isFinite(pv.y0) && y0 > pv.y0 && y0 - pv.y0 < pv.fs0 * 2.6) t.setAttribute('y', (pv.y + (y0 - pv.y0) * Math.max(1, (fNew + pv.f) / (+t.dataset.fs0 + pv.fs0))).toFixed(2)); else if (isFinite(y0)) t.setAttribute('y', t.dataset.y0);
+      PREV.set(par, { y0, y: parseFloat(t.getAttribute('y')), f: fNew, fs0: +t.dataset.fs0 });
        
       if (t.dataset.x0 == null) t.dataset.x0 = t.getAttribute('x') || ''; if (t.dataset.x0 !== '') t.setAttribute('x', t.dataset.x0);
       try { const vb = S.svg.viewBox.baseVal, bb = t.getBBox(), over = bb.x + bb.width - (vb.x + vb.width - 4 * u0); if (over > 0 && t.dataset.x0 !== '') t.setAttribute('x', (+t.dataset.x0 - over).toFixed(2)); } catch (e) {} }); }

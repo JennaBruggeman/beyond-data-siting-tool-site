@@ -89,7 +89,7 @@ function section(G,o){ const W=o.W, Hh=o.H, pL=14+(o.labL||0), pR=o.lab||0, pT=2
   if(o.flagWants) o.flagWants.forEach(f=>wants.unshift(f));
   const ground=`<line x1="${SX(d0)}" y1="${SY(0)}" x2="${SX(d1)}" y2="${SY(0)}" stroke="${K.ink}" stroke-width="1.8"/><text x="${SX(d0)}" y="${SY(0)+16}" font-size="11.5" fill="${K.mute}">street</text>`;
   const lim=G.s.H?`<line x1="${SX(d0)}" y1="${SY(G.s.H)}" x2="${SX(d1)}" y2="${SY(G.s.H)}" stroke="${K.faint}" stroke-width="0.8" stroke-dasharray="5 3"/><text x="${SX(d1)}" y="${SY(G.s.H)-5}" text-anchor="end" font-size="11.5" fill="${K.mute}">height limit ${n1(G.s.H)} m</text>`:'';
-  const sb=C.scaleBar(SX(d1)-10*k-4,Hh-pB+14,10,k,'10 m');
+  const SBm=[10,20,25,50,100,200,250,500,1000].find(q=>q*k>=40)||1000, sb=C.scaleBar(SX(d1)-SBm*k-4,Hh-pB+14,SBm,k,SBm+' m');    
   const lead=solveLeaders(polys,wants,W-pR+14,o.gap,o.labL?o.labL-6:null); const placed=new Set(lead.map(l=>l.w.o+'|'+l.w.t));
   const off=wants.filter(w=>!placed.has(w.o+'|'+w.t)).map(w=>w.t);
   const gutter=(o.lab?`<g>${leaderSvg(lead,W-pR+14,o.labL?o.labL-6:null)}</g>`:'');
@@ -203,7 +203,7 @@ function axon(G,o){ const k=o.k, zk=k*0.9, c=0.866*k, s5=0.5*k, SXa=(d,xx)=>(xx+
   return {body,polys,SXa,SYa}; }
 C.add(T,'Drawing styles',{chip:CHIP,async build(x){ const P=await x.arch(); if(!P) return noP(); const V=C.v1(P), G=G1(P), fl=V?{}:flagIds(P), W=960, still=await still3d(P);
    
-  const pp=plan(G,{w:560,h:420,items:G.items,plant:true,fs:13,noNames:false}), planSvg=`<svg viewBox="0 0 560 420" width="560" height="420" font-family="${FONT}" role="img" aria-label="Plan of the site: every block at its footprint">${pp.svg}${C.scaleBar(14,396,10,pp.k,'10 m')}</svg>`;
+  const pp=plan(G,{w:560,h:420,items:G.items,plant:true,fs:13,noNames:false}), planSvg=`<svg viewBox="0 0 560 420" width="560" height="420" font-family="${FONT}" role="img" aria-label="Plan of the site: every block at its footprint">${pp.svg}${(()=>{ const m=[10,20,25,50,100,200,250,500,1000].find(q=>q*pp.k>=40)||1000; return C.scaleBar(14,396,m,pp.k,m+' m'); })()}</svg>`;
   const sec=section(G,{W,H:340,lab:200,labL:200,gap:34,flags:fl,flagWants:Object.keys(fl).map(id=>{ const b=(P.boxes||[]).find(b=>b.id===id); return b?{o:id,t:short(b.p.name),d:'to check (?)',red:true}:null; }).filter(Boolean)});
   const secSvg=`<svg viewBox="0 0 ${W} 340" width="${W}" height="340" font-family="${FONT}" role="img" aria-label="Section">${sec.svg}${sec.scale}</svg>`; BD.f1lastSection=secSvg;    
    

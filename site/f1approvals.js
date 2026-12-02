@@ -11,7 +11,24 @@ function para(x,y,s,size,width,fill,lh,w){ lh=lh||size*1.4; const cw=size*0.53, 
 const PATHW={permitted:['Permitted','As of right'],conditional:['Conditional','The City decides'],rezoning:['Rezoning','Council decides']};
 function pathOf(x){ const P=BD.f1PROC; if(P&&x.status) return P.pathOf(x); const w=(x.status&&x.status.word)||''; return /permitted/.test(w)?'permitted':/conditional|discretionary/.test(w)?'conditional':'rezoning'; }
  
-function route(x,w){ const P=BD.f1PROC, city=x.city==='edm'?'edm':'van', D=P.PROC[city], path=pathOf(x), o=[];
+function routeN(x,w){ const P=BD.f1PROC, city=x.city==='edm'?'edm':'van', D=P.PROC[city], path=pathOf(x), o=[];
+  const cond=city==='edm'?'Discretionary':'Conditional';
+  const PATHS=[['permitted','Permitted','As of right','No decision on the use; a development permit is still needed.'],['conditional',cond,'The City decides',D.decides+'.'],['rezoning','Rezoning','Council decides','After a public hearing.']];
+  const zoneLine=path==='rezoning'?`Zone ${x.zone||'?'} does not list a data centre`:`Zone ${x.zone||'?'} lists a data centre as ${path==='permitted'?'a permitted':city==='edm'?'a discretionary':'a conditional'} use`;
+  let [zl,y]=para(0,14,zoneLine,13,w,INK,18,600); o.push(zl); y+=8;
+  PATHS.forEach(([id,t,who,note])=>{ const on=id===path, y0=y; let r=T(16,y0+22,t,15,600,on?INK:INK3)+T(16+t.length*15*0.56+10,y0+22,who,13,400,on?INK2:INK3);
+    if(on) r+=T(w-12,y0+22,'This lot',12,600,INK,'end'); const [p_,yb]=para(16,y0+42,note,12,w-32,INK3,16); r+=p_; const h=yb-y0+4;
+    o.push(`<rect x="0" y="${y0}" width="${w}" height="${h.toFixed(1)}" rx="4" fill="#FFFFFF" stroke="${on?INK:RULE}" stroke-width="${on?1.8:1}"/>`+(on?`<rect x="0" y="${y0}" width="4" height="${h.toFixed(1)}" fill="${INK}"/>`:'')+r); y=y0+h+8; });
+  const all=path==='rezoning'?D.rezone:D.steps, ap=all.find(s=>s.n==='Appeal'), steps=all.filter(s=>s.n!=='Appeal');
+  y+=18; o.push(T(0,y,'This lot’s steps, in order',13,600,INK)); y+=22; const tops=[]; let di=-1, dy=0;
+  const node=(x0,y0,ww,s,num)=>{ let r=`<circle cx="${(x0+7).toFixed(1)}" cy="${y0+7}" r="7" fill="${INK}"/>`, tx=x0+26; let [p_,y2]=para(tx,y0+12,(num?num+'. ':'')+s.n,15,ww-26,INK,null,600); r+=p_; [p_,y2]=para(tx,y2+2,s.w,13,ww-26,INK2,18); r+=p_; y2+=4; [p_,y2]=para(tx,y2,s.t,12,ww-26,INK3,17); r+=p_; [p_,y2]=para(tx,y2+6,'Source: '+(BD.f1cards&&BD.f1cards.pubFull?BD.f1cards.pubFull(s.c):s.c),12,ww-26,INK3,16); r+=p_; return [r,y2+10]; };
+  steps.forEach((s,k)=>{ tops.push(y); if(/^Decision|decides/i.test(s.n)) di=k; const [r,yb]=node(0,y,w,s,k+1); o.push(r); y=yb+8; });
+  o.push(`<line x1="7" y1="${tops[0]+7}" x2="7" y2="${tops[tops.length-1]+7}" stroke="${INK}" stroke-width="2"/>`);
+  if(ap&&di>=0){ y+=6; o.push(T(26,y,city==='van'?'If the owner appeals the decision (step '+(di+1)+'):':'If the decision is appealed (step '+(di+1)+'):',12,400,INK3)); y+=14;
+    o.push(`<line x1="7" y1="${y-30}" x2="7" y2="${y}" stroke="${INK}" stroke-width="1.6" stroke-dasharray="6 4"/>`); const [r,yb]=node(0,y,w,ap,null); o.push(r); y=yb; }
+  return {svg:`<svg viewBox="0 0 ${w} ${Math.ceil(y+6)}" width="100%" style="display:block;max-width:${w}px" role="img" aria-label="Who approves a data centre on this lot, in order" font-family="IBM Plex Sans, system-ui, sans-serif">${o.join('')}</svg>`,path,D,city}; }
+ 
+function route(x,w){ if(w<700) return routeN(x,w); const P=BD.f1PROC, city=x.city==='edm'?'edm':'van', D=P.PROC[city], path=pathOf(x), o=[];
   const cond=city==='edm'?'Discretionary':'Conditional';
   const PATHS=[['permitted','Permitted','As of right','No decision on the use; a development permit is still needed.'],['conditional',cond,'The City decides',D.decides+'.'],['rezoning','Rezoning','Council decides','After a public hearing.']];
   const zoneLine=path==='rezoning'?`Zone ${x.zone||'?'} does not list a data centre`:`Zone ${x.zone||'?'} lists a data centre as ${path==='permitted'?'a permitted':city==='edm'?'a discretionary':'a conditional'} use`;
@@ -46,7 +63,7 @@ const CSS=`.apv-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 0}.apv-ch
 .f1c-key2:has(.apv-chips)>h4{display:none}.apv-h{font-size:13px;font-weight:600;margin:0 0 6px;color:#1E2A47}`;
 function css(){ if(document.getElementById('apv-css')) return; const s=document.createElement('style'); s.id='apv-css'; s.textContent=CSS; document.head.appendChild(s); }
 async function build(x){ if(!BD.f1PROC) return {draw:'<p class="f1v-empty">Approval steps are not loaded.</p>',lead:''}; css();
-  const R=route(x,960), D=R.D, path=R.path, tg=await tags(x,path), P=BD.f1PROC;
+  const DW=(document.querySelector('#f1v .f1v-draw')||{}).clientWidth||960, R=route(x,!BD.A3&&DW<700?Math.max(320,DW-8):960), D=R.D,     path=R.path, tg=await tags(x,path), P=BD.f1PROC;
   const lead=path==='rezoning'?`A data centre here needs a rezoning: Council decides, after a public hearing. Then the development permit steps follow.`
     :path==='permitted'?(R.city==='edm'?'A data centre here is a permitted use: the Development Planner must approve a permit that meets the bylaw. Neighbours can appeal only if a rule was varied.':'A data centre here is a permitted use: a development permit is still needed.')
     :'A data centre here is a conditional use: the City decides, no rezoning needed. Neighbours may be told; the owner can appeal the decision.';

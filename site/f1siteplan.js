@@ -4,7 +4,14 @@ const BD=window.BD=window.BD||{};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const INK='#1E2A47', INK2='#4A5672', INK3='#8A94AA', POCHE='#2E3440', YARD='#AEB3BB', COURT='#D3D6DA', NB='#E3E5E9', STREET='#F1F2F4';
 const m1=v=>(Math.round(v*10)/10).toLocaleString('en-CA');
-function render(S,o){ o=o||{}; const lot=S.lot, us=lot.map(p=>p[0]), vs=lot.map(p=>p[1]), U0=Math.min(...us), U1=Math.max(...us), V0=Math.min(...vs), V1=Math.max(...vs);
+ 
+const streetOf=()=>{ try{ const c=BD.f1cards&&BD.f1cards.ctx?BD.f1cards.ctx(BD.S&&BD.S.city):null, a=c&&c.addr&&c.addr!=='?'?String(c.addr):''; return a.replace(/^\s*[\d\-–]+[A-Za-z]?\s+/,'').trim(); }catch(e){ return ''; } };
+function render(S,o){ o=o||{}; if(!o.old&&S&&!S.simplified&&BD.f1siteplan2&&BD.f1siteplan2.render){ const W0=+o.W||640, a3=W0>=1000, ph=+o.fs>=20;
+    const DWA=!a3&&!ph&&!BD.A3&&typeof document!=='undefined'?((document.querySelector('#f1v .f1v-draw')||{}).clientWidth||0):0, NRW=DWA>0&&DWA<700&&+o.H!==640;    
+    const sz=a3?{W:1100,H:880,fs:16}:ph?{W:400,H:620,fs:12}:NRW?{W:Math.max(400,DWA-8),H:Math.round(Math.max(400,DWA-8)*1.3),fs:12}:+o.H===640?{W:800,H:800,fs:13}:{W:960,H:760,fs:13};
+    return BD.f1siteplan2.render(S,Object.assign(sz,{label:o.label||'Site plan',street:S.streetName||streetOf()||'Street',noCredit:!!o.noCredit})); }
+  return render0(S,o); }
+function render0(S,o){ o=o||{}; const lot=S.lot, us=lot.map(p=>p[0]), vs=lot.map(p=>p[1]), U0=Math.min(...us), U1=Math.max(...us), V0=Math.min(...vs), V1=Math.max(...vs);
   const pad=o.pad!=null?o.pad:24, W=o.W||640, RES=o.sideLabels?250:0, k=Math.min((W-RES-2*pad*4)/(V1-V0+2*pad),((o.H||760)-80)/(U1-U0+2*pad+14));
   const LM=o.left!=null?o.left:20, X=v=>(v-V0+pad)*k+LM, Y=u=>(U1-u+pad)*k+10, Hh=o.key?Math.max(Y(U0-pad-10)+40,Y(U0)+10*k+(o.fs||12)*5.2+46):Y(U0-pad-10)+40, P=q=>`${X(q[1]).toFixed(1)},${Y(q[0]).toFixed(1)}`, ring=R=>'M'+R.map(P).join('L')+'Z';
   const out=[], fs=o.fs||12; let capS=''; const SIDE=[];    

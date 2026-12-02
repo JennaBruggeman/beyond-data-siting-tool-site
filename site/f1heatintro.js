@@ -58,7 +58,7 @@ async function lotLine(x){ let D=null; try{ D=BD.f1heatnear&&BD.f1heatnear.distr
   if(D&&D.inside) return {t:'A district energy system already serves this area; the data centre could feed heat into it. The utility decides.',d:D};
   return {t:'No heat network here today. The heat could go to a neighbour, several neighbours on a shared loop, or seed a future district system.',d:D}; }
 
-async function build(x){ css(); const narrow=(window.innerWidth||1440)<600, L=await lotLine(x);
+async function build(x){ css(); const narrow=(window.innerWidth||1440)<600||(((document.querySelector('#f1v .f1v-draw')||{}).clientWidth||1440)<700), L=    await lotLine(x);
   const still=!!BD.A3;    
    
   const cost=`<div class="hi-cost"><h4 class="hi-h">Cost of new pipe</h4><p class="hi-p">${esc(COST)}</p><p class="hi-s">Source: City of Surrey Corporate Reports R187 (2023) and R190 (2025).</p><p class="hi-s">A possibility to explore, not a costed network: no pipe routes, no tariffs, no payback years.</p></div>`;

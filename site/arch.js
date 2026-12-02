@@ -157,7 +157,7 @@ function placeOnce(){ const s=site(); if(!s) return null; const {F,G,dir,v0,v1,W
     if(!best){   const R=[], src=[]; const add=(t,ids)=>{ R.push(t); (ids||[]).forEach(x=>{ if(!src.includes(x)) src.push(x); }); };
       const zs=s.M.Z&&s.M.Z.srcId?[s.M.Z.srcId]:(s.city==='van'?['van_zdb_i2','van_zdb_i3']:['edm_bl20001']);
       const sideSrc=q.id==='pool'?['arch_fina_FR2020','arch_sportEngPoolsDGN',s.city==='edm'?'arch_sup_nbcAE7Pools':'arch_bcPoolDesign2025']:null;
-      const sides=`${n0(mA)} × ${n0(mB)} m${sideSrc?'':' (a drawing rule, not a code rule: register id ?)'}`;
+      const sides=`${n0(mA)} × ${n0(mB)} m${sideSrc?'':' (a drawing rule of the tool, not a code rule)'}`;
       if(why.free&&!why.freeG&&!atG) add(`room at grade: no free area of its size with sides of at least ${sides} is left beside the hall, the plant, the plant yard and loading`,sideSrc);
       if(why.tall) add(`height: the ${n0(Hmax)} m limit (register ${zs.join(', ')})`,zs);
       if(why.cov) add(`coverage: the ${n0(RT.cover)} m² footprint set in Ratios, ${n0(Math.max(0,RT.cover-gUsed))} m² left at grade (register arch_ratios)`,['arch_ratios']);

@@ -112,7 +112,7 @@ BD.f1archNoFit=async x=>{ const P=await x.arch(); if(!P) return null;
       lead:'Why the Emergency hub isn’t drawn here, in the placement step’s own words.',rows:[],src:['The tool’s placement step (the Ratios and Arrange cards) and the zone row.'],missing:[]}; }
   if(!hubOn(P)) return null; const PL=planOf(P); return PL&&PL.hub&&PL.hub.doesntFit?noFitCard(P):null; };
 function noFitCard(P){ const w=noFitWhy(P);
-  const list=w.lim.length?`<ol class="f1c-nofit">${w.lim.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:`<p class="f1v-empty">The size search gave no reason (?).</p>`;
+  const list=w.lim.length?`<ol class="f1c-nofit">${w.lim.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:`<p class="f1v-empty">The tool’s size search did not name a single limit for this lot.</p>`;
   return {draw:`<div style="max-width:620px;margin:40px auto;text-align:left"><p class="f1v-empty" style="text-align:left;margin:0 0 10px">${esc(w.head)} ${w.lim.some(t=>/^step \d/.test(t))?'What stops it, at each step of the program ladder (the hub drops a part at each step and tries again):':'What stops it:'}</p>${list}${w.extra.map(t=>`<p class="f1v-empty" style="text-align:left">${esc(t)}</p>`).join('')}</div>`,
     lead:w.frozen&&w.lim.length?w.head+' Why: '+w.lim.slice(1).map(t=>t.split(':')[0].toLowerCase()).join('; ')+' (the board’s failing checks).':w.head+' '+(w.lim.length?(/^step \d/.test(w.lim[w.lim.length-1])?'At the last step: ':'Why: ')+w.lim[w.lim.length-1].replace(/^step \d+ \([^)]*\): /,'')+'.':''),
     rows:w.lim.map(t=>{ const m=/^step (\d+) \(([^)]*)\): (.*)$/.exec(t); return m?[`Step ${m[1]}: ${m[2]}`,esc(m[3])]:['Why',esc(t)]; }),

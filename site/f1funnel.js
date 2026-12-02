@@ -31,13 +31,20 @@ function steps(P,LB){ const lot=P.site&&P.site.lot; if(!lot||!lot.length) return
   const GU=LB&&LB.generatorUnits&&LB.generatorUnits[0], RG=LB&&LB.refugeGenerator;
   const genTxt=GU?`${GU.n} data-centre generator${GU.n>1?'s':''} of ${n0(GU.kW)} kW${RG?` and the hub’s own ${n0(RG.kW)} kW generator`:''}`:`${gens?`${gens} data-centre generator${gens>1?'s':''}`:''}${plant.some(q=>/^h/.test(q.id))?', the hub’s own generator':''}${tx?`, ${tx} transformer pad${tx>1?'s':''}`:''}${ch?`, ${ch} chiller${ch>1?'s':''}`:''}`;
   const out=[
-    ['The lot and its yards',svg(L1(true)),`Zoning yards: ${['side','rear','front'].filter(k=>sb[k]!=null).map(k=>`${k} ${n1(sb[k])} m`).join(', ')}.`],
-    ['Plant yard and truck court',svg(L1(false)+L2(true)),`${Y&&BD.yardDrawnM2&&BD.yardDrawnM2(Y)?(BD.yardTxt?BD.yardTxt(Y,{pct:false}):''):n0(LB&&LB.yardM2||Y.area)+' m²'} of yard${genTxt?`: ${genTxt.replace(/^, /,'')}`:''}${tc?`; the truck court, ${n0(Y.truckCourt.area)} m²`:''}.${GU&&gens&&gens!==GU.n?` Drawn with an earlier generator size; the figures use ${GU.n} × ${n0(GU.kW)} kW.`:''}`],    
+    ['The lot and its yards',svg(L1(true)),(()=>{ const K=['front','side','rear'].filter(k=>sb[k]!=null), on=K.filter(k=>+sb[k]>=0.1), off=K.filter(k=>!(+sb[k]>=0.1)); return `Zoning yards: ${on.length?on.map(k=>`${k} ${n1(sb[k])} m`).join(', '):'none'}${on.length&&off.length?`; none at the ${off.join(' or ')}`:''}.`; })()],
+    ['Plant yard and truck court',svg(L1(false)+L2(true)),`${BD.yardTxt&&rings.length?'Plant yard, '+BD.yardTxt(Y,{pct:false}):n0(LB&&LB.yardM2||Y.area)+' m² of plant yard'}${genTxt?`: ${genTxt.replace(/^, /,'')}`:''}${tc?`; the truck court, ${n0(Y.truckCourt.area)} m²`:''}.`],    
     ['The building at grade',svg(L1(false)+L2(false)+L4('all')),'Zones fill what is left: the public part at the street, the data centre behind.'],
     ['Cores',svg(L1(false)+L2(false)+L4('core')),'Stairs and lifts (navy), through every storey.'],
-    ['Public rooms',svg(L1(false)+L2(false)+L4('pub')),'Public rooms at the street, where people come in.']];
+    ['Public part',svg(L1(false)+L2(false)+L4('pub')),'The public part at the street, where people come in.']];    
   return out; }
 
+ 
+function streetDown(P){ if(!P||!P.site||!P.site.lot) return P; const us=P.site.lot.map(q=>q[0]), U0=Math.min(...us), U1=Math.max(...us), hi=P.street&&P.street.side==='u-high', f=u=>hi?U1-u:u-U0;
+  const pt=q=>[f(q[0]),q[1]], rc=r=>hi?[f(r[1]),f(r[0]),r[2],r[3]]:[f(r[0]),f(r[1]),r[2],r[3]], Q=JSON.parse(JSON.stringify(P));
+  Q.site.lot=P.site.lot.map(pt); Q.site.edges=(P.site.edges||[]).map(e=>Object.assign({},e,{a:pt(e.a),b:pt(e.b)}));
+  if(Q.yard){ Q.yard.rings=(P.yard.rings||[]).map(r=>r.map(pt)); if(P.yard.truckCourt&&P.yard.truckCourt.rect) Q.yard.truckCourt.rect=rc(P.yard.truckCourt.rect); }
+  Q.plant=(P.plant||[]).map(q=>q.rect?Object.assign({},q,{rect:rc(q.rect)}):q); Q.storeys=(P.storeys||[]).map(st=>Object.assign({},st,{zones:(st.zones||[]).map(z=>Object.assign({},z,{rects:(z.rects||[]).map(rc)}))}));
+  return Q; }
  
 function funnel(C){ const T=C.tried||1, rows=[['Layouts tried',`every use, density and setting on the ${C.lots} lots`,C.tried,null],['A layout fits','the generator finds one that meets its rules',C.fits,C.tried-C.fits]];
   let prev=C.fits; for(const b of C.bands){ rows.push([b.t,b.sub,b.n,prev-b.n,b.g]); prev=b.n; }
@@ -57,9 +64,10 @@ const CSS=`.fn h2{font-size:22px;font-weight:600;margin:34px 0 6px;color:${INK}}
 @media (max-width:900px){ .fn-steps{grid-template-columns:repeat(2,minmax(0,1fr))} .fn-row{grid-template-columns:1fr} .fn-bw{justify-content:flex-start} .fn-lost.y,.fn-lost{padding-left:10px}
   .fn-b{width:100%!important;background:linear-gradient(90deg,${NAVY} var(--w),${INK3} var(--w))} .fn-b.on{background:linear-gradient(90deg,${INK} var(--w),${INK3} var(--w))} .fn-b small,.fn-b b{white-space:normal;overflow:visible;text-overflow:clip} }`;    
 
-async function html(){ const [P,C,LBV]=await Promise.all([get('f1/l3/plan339.json'),get('f1/checks135.json'),get('f1/lib_best_van.json')]); const LB=LBV&&LBV.index&&LBV.index['63819485']&&LBV.index['63819485'].best; let out='';
+const EX={lot:'15684026',addr:'8730 Heather St'};    
+async function html(){ const [PF,C,LBV]=await Promise.all([get('f1/plans/van_'+EX.lot+'.json'),get('f1/checks135.json'),get('f1/lib_best_van.json')]); const LB=LBV&&LBV.index&&LBV.index[EX.lot]&&LBV.index[EX.lot].best, P=streetDown(PF&&LB&&(PF.plans||[]).find(p=>p.id===LB.plan)||null); let out='';
   const S=P?steps(P,LB):null;
-  if(S) out+=`<h2>How a layout is drawn</h2><p class="fn-ld">Shown on 339 1st Ave E: its reference Emergency hub layout, ${(+(LB&&LB.MW||P.MW)).toFixed(2)} MW. Each step adds one layer (dark) to the earlier ones (pale).</p><div class="fn-steps">${S.map(([t,svg,cap],i)=>`<figure style="margin:0"><h3>${i+1}&nbsp; ${esc(t)}</h3>${svg}<p>${esc(cap)}</p></figure>`).join('')}</div>`;
+  if(S) out+=`<h2>How a layout is drawn</h2><p class="fn-ld">Shown on ${EX.addr}: the ${esc(String(P.typology||'').replace(/_/g,' ').replace(/^./,c=>c.toUpperCase()))} layout the tool draws there, ${(+(LB&&LB.MW||P.MW)).toFixed(2)} MW, in zones. Each step adds one layer (dark) to the earlier ones (pale).</p><div class="fn-steps">${S.map(([t,svg,cap],i)=>`<figure style="margin:0"><h3>${i+1}&nbsp; ${esc(t)}</h3>${svg}<p>${esc(cap)}</p></figure>`).join('')}</div>`;
   if(C) out+=`<h2>The checks</h2><p class="fn-ld">Each layout goes through these checks in this order. A band is as wide as the layouts still standing; amber marks where some dropped out.</p>${C.sample?`<p class="fn-note">Counts from a sample of ${C.lots} lots in Vancouver and Edmonton.</p>`:''}${funnel(C)}<p class="fn-src">Counts: ${C.sample?`a sample run of ${C.lots} lots in Vancouver and Edmonton (${esc(C.made)})`:'every lot in the library run'}. Rules: the tool’s checks, with their sources in the Source breakdown.</p>`;
   return out?`<style>${CSS}</style><div class="fn">${out}</div>`:''; }
 BD.f1funnel={html,steps,funnel};

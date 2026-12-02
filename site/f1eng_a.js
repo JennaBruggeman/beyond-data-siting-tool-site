@@ -59,7 +59,8 @@ const arr=r=>Array.from(r||[]);
 function plan(x,M,o){ o=o||{}; const r=arr(x.sel.ring);
    
   if(r.length<6||!r.every(Number.isFinite)) return {svg:`<p class="f1v-empty">The lot plan is not drawn here: ${x.city==='edm'?'the public version shows Edmonton as derived results only, without lot lines':'this lot has no outline in the tool'}. The figures beside it still apply.</p>`,P:null,f:null,bb:null};
-  const b=C.bbox(r), cx=(b[0]+b[2])/2, cy=(b[1]+b[3])/2, W=o.W||600, H=o.H||340, half=o.half||Math.max(45,Math.max(b[2]-b[0],b[3]-b[1])*0.78);
+  const DWA=o.fitArea&&!BD.A3&&typeof document!=='undefined'?((document.querySelector('#f1v .f1v-draw')||{}).clientWidth||0):0, NRW=DWA>=480&&DWA<700;        
+  const b=C.bbox(r), cx=(b[0]+b[2])/2, cy=(b[1]+b[3])/2, W=NRW?Math.max(260,Math.min(o.W||600,DWA-(o.LW||210)-24)):(o.W||600), H=o.H||340, half=o.half||Math.max(45,Math.max(b[2]-b[0],b[3]-b[1])*0.78);
   const hh=half, hw=half*W/H, bb=[cx-hw,cy-hh,cx+hw,cy+hh], f=C.frame(bb,W,H,0), P=f.P, LW=o.LW||210;
   const ctx=C.context(x,P,f.I,[0,0,W,H],{skip:x.sel.id});
   const okP=d=>/M/.test(d||'')?d:'', foot=M.foot?okP(C.pathOf([arr(M.foot)],P)):'', sfoot=M.serverFoot&&M.serverFoot!==M.foot?okP(C.pathOf([arr(M.serverFoot)],P)):'';
@@ -70,7 +71,7 @@ function plan(x,M,o){ o=o||{}; const r=arr(x.sel.ring);
       let y0=Math.max(py+4-(n>1?7:0),16); for(const b of ys.slice().sort((a,b)=>a[0]-b[0])) if(y0-11<b[1]+4&&y0-11+n*14>b[0]-4) y0=b[1]+4+11; if(y0+(n-1)*14>H+4) continue; ys.push([y0-11,y0-11+n*14]);
       const ly=n>1?y0+7-4:y0-4, bend=Math.abs(ly-py)>0.5?`<polyline points="${px.toFixed(1)},${py.toFixed(1)} ${(W+4).toFixed(1)},${py.toFixed(1)} ${(W+4).toFixed(1)},${ly.toFixed(1)} ${W+10},${ly.toFixed(1)}" fill="none" stroke="#8E8D88" stroke-width="0.6"/>`:`<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${W+10}" y2="${py.toFixed(1)}" stroke="#8E8D88" stroke-width="0.6"/>`;
       lead+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.4" fill="${K.ink}" stroke="#fff" stroke-width="0.8"/>${bend}`+
-        L.lines.map((t,i)=>`<text x="${W+16}" y="${(y0+i*14).toFixed(1)}" font-size="${i?11.5:13}" font-weight="${i?400:500}" fill="${i?K.ink2:K.ink}">${esc(t)}</text>`).join(''); break; } }
+        L.lines.map((t,i)=>`<text x="${W+16}" y="${(y0+i*14).toFixed(1)}" font-size="${i?(NRW?12:11.5):13}" font-weight="${i?400:500}" fill="${i?K.ink2:K.ink}">${esc(t)}</text>`).join(''); break; } }
   const svg=`<svg viewBox="0 0 ${W+LW} ${H+8}" width="${W+LW}" height="${H+8}" role="img" aria-label="${esc(o.aria||'Plan of the lot')}"><defs><clipPath id="${id}"><rect x="0" y="0" width="${W}" height="${H}"/></clipPath></defs>${ctx}
     <g clip-path="url(#${id})"><path d="${C.pathOf([r],P)}" fill="${K.dcSup}" fill-opacity="0.22" stroke="none"/>${sfoot?`<path d="${sfoot}" fill="${K.fillSup}" stroke="none"/>`:''}${foot?`<path d="${foot}" fill="none" stroke="${K.ink2}" stroke-width="1" stroke-dasharray="5 3"/>`:''}${boxes}${o.under?o.under(P,f):''}<path d="${C.pathOf([r],P)}" fill="none" stroke="${K.ink}" stroke-width="1.6"/>${o.after?o.after(P,f):''}</g>${lead}${C.scaleBar(10,H-30,(()=>{ let L=Math.max(10,Math.round(half/4/10)*10); const m=70/f.s; if(L<m) L=[10,20,25,50,100,200,250,500,1000,2000].find(q=>q>=m)||L; return L; })(),f.s)}</svg>`;    
   return {svg,P,f,bb}; }
@@ -93,8 +94,8 @@ C.add(T,'What fits',{async build(x){
   let bind=null, bindSrc='';
   if(fm==null) bind='No size fits with these choices.';
   else if(why&&why.t){ bind=`At ${n1(why.mw)} MW: ${why.t.replace(/\.$/,'')}.`; bindSrc={setup:'the tool’s set-up check',yard:'the plant-yard depth check (tested range)',floor:'the floor test (hall and room areas)',range:'the size range the site allows'}[why.k]||'the tool’s size search'; }
-  else { bind=`Above ${n1(fm)} MW the tool’s checks stop passing; the engine names no rule (?).`; bindSrc='the tool’s size search'; }
-  const pl=plan(x,M,{aria:'The lot with its building and plant',box:q=>q.name==='standby generators'?K.dcSup:K.dc,
+  else { bind=`Above ${n1(fm)} MW the tool’s checks stop passing; the engine does not name a single rule.`; bindSrc='the tool’s size search'; }
+  const pl=plan(x,M,{fitArea:true,aria:'The lot with its building and plant',box:q=>q.name==='standby generators'?K.dcSup:K.dc,
     leaders:[{pts:[BD.centroid(arr(x.sel.ring))],lines:[x.addr,`${n0(x.sel.lotArea)} m² · ${x.zone}`]},
       ...(M.plant&&M.plant.boxes&&M.plant.boxes.length?[{pts:M.plant.boxes.map(q=>BD.centroid(arr(q.ring))),lines:[`${M.plant.boxes.length} ${M.plant.boxes[0].name}`,'in the yard']}]:[]),
       ...(M.foot?[{pts:[BD.centroid(arr(M.foot))],lines:['Building',`${n0(M.footArea)} m² · ${M.nF[0]===M.nF[1]?M.nF[0]:M.nF[0]+'–'+M.nF[1]} storeys`]}]:[])]});
@@ -160,7 +161,7 @@ C.add(T,'Cooling',{async build(x){
   const setPick=`<div class="f1c-eng-a-set"><span class="g"><span class="m">Inside</span>${pb(INSIDE,pi,'data-f1e-in',nmI)}</span><span class="g"><span class="m">Outside</span>${pb(OUTSIDE,po,'data-f1e-out',nmO)}</span></div>`;
    
   const PN='#1E2A47', PO='#9AA3B5', PH='#DCDFE5', to=(v,d)=>v[0]===v[1]||Math.abs(v[0]-v[1])<0.5?`${n0(v[1])} ${d}`:`${n0(v[0])} to ${n0(v[1])} ${d}`;
-  const chart=(title,keys,set,get,unit,axis)=>{ const ph=!BD.A3&&typeof innerWidth==='number'&&innerWidth<640, W=ph?350:860, X0=0, BW=ph?W:760, vals=keys.map(k=>set[k].fit||(k===po&&hasPlan)?get(set[k]):null)    , mx=Math.max(1,...vals.map(v=>v?v[1]:0));
+  const chart=(title,keys,set,get,unit,axis)=>{ const ph=!BD.A3&&typeof innerWidth==='number'&&(innerWidth<640||((document.querySelector('#f1v .f1v-draw')||{}).clientWidth||innerWidth)<700), PW=innerWidth<640?350:Math.max(350,Math.min(600,((document.querySelector('#f1v .f1v-draw')||{}).clientWidth||600)-8)), W=ph?PW:860, X0=0, BW=ph?W:760, vals=keys.map(k=>set[k].fit||(k===po&&hasPlan)?get(set[k]):null)    , mx=Math.max(1,...vals.map(v=>v?v[1]:0));
     const st=[1,2,2.5,5].map(m=>m*Math.pow(10,Math.floor(Math.log10(mx/5)))).find(t=>mx/t<=6)||Math.pow(10,Math.ceil(Math.log10(mx/5))), top=Math.ceil(mx/st)*st, sx=v=>X0+v/top*BW;
     let y=34, o=`<text x="0" y="14" font-size="15" font-weight="600" fill="${K.ink}">${esc(title)}</text>`; const gy0=y;
     keys.forEach((k,i)=>{ const v=vals[i], pick=k===po, nm=nmO[k]+(pick?(hasPlan?' (this layout)':' (this size)'):'');
@@ -169,7 +170,7 @@ C.add(T,'Cooling',{async build(x){
       else if(v[1]===0) o+=`<line x1="0.5" y1="${y+20}" x2="0.5" y2="${y+38}" stroke="${PN}" stroke-width="1.5"/><text x="10" y="${y+34}" font-size="13" font-weight="${pick?600:400}" fill="${K.ink}">none</text>`;
       else o+=`<rect x="${X0}" y="${y+22}" width="${Math.max(1,sx(v[1])-X0).toFixed(1)}" height="16" fill="${PH}"/><rect x="${X0}" y="${y+22}" width="${Math.max(1,sx(v[0])-X0).toFixed(1)}" height="16" fill="${pick?PN:PO}"/><text x="${ph||sx(v[1])+10+to(v,unit).length*7.4>W?W:(sx(v[1])+10).toFixed(1)}" y="${ph||sx(v[1])+10+to(v,unit).length*7.4>W?y+12:y+35}"${ph||sx(v[1])+10+to(v,unit).length*7.4>W?' text-anchor="end"':''} font-size="13" font-weight="${pick?600:400}" fill="${pick?K.ink:K.ink2}">${esc(to(v,unit))}</text>`;
       y+=58; });
-    let g=''; for(let t=0;t<=top+1e-9;t+=st){ const xx=sx(t).toFixed(1); g+=`<line x1="${xx}" y1="${gy0}" x2="${xx}" y2="${y}" stroke="${K.hair}"/><text x="${xx}" y="${y+18}" font-size="12" fill="${K.mute}" text-anchor="${t===0?'start':'middle'}">${st<1?n1(t):n0(t)}</text>`; }
+    let g=''; for(let t=0;t<=top+1e-9;t+=st){ const xx=sx(t).toFixed(1); g+=`<line x1="${xx}" y1="${gy0}" x2="${xx}" y2="${y}" stroke="${K.hair}"/><text x="${xx}" y="${y+18}" font-size="12" fill="${K.mute}" text-anchor="${t===0?'start':(ph&&t+st>top+1e-9?'end':'middle')}">${st<1?n1(t):n0(t)}</text>`; }    
     return `<svg viewBox="0 0 ${W} ${y+44+(ph?32:0)}" width="100%" style="max-width:${W}px;display:block;overflow:visible" role="img" aria-label="${esc(title)}">${g}${o}${(()=>{ const ln=[]; let cur=''; for(const w of String(axis).split(' ')){ if(ph&&(cur+' '+w).trim().length>52){ ln.push(cur); cur=w; } else cur=(cur+' '+w).trim(); } ln.push(cur); return ln.map((t,i)=>`<text x="0" y="${y+40+i*16}" font-size="12" fill="${K.mute}">${esc(t)}</text>`).join(''); })()}</svg>`; };
   const draw=`<div class="f1c-phw1">${chart('Water used for cooling, by outside option',['dry','towers','hybrid'],O,s=>s.water,'m³','Make-up water, cubic metres a year.')}<div style="height:36px"></div>${chart('Plant space (yard and indoor UPS), by outside option',['dry','towers','hybrid'],O,s=>s.space,'m²','Square metres: cooling units in the yard with the maker’s clear zones, plus UPS and batteries indoors; equipment only.')}</div>`;
   const insFail=INSIDE.filter(([k])=>!I[k].fit).map(([k])=>nmI[k]), outFail=OUTSIDE.filter(([k])=>!O[k].fit).map(([k])=>nmO[k]);
@@ -203,7 +204,7 @@ C.add(T,'Backup power',{async build(x){
   const fac=[mw*R.pue[0],mw*R.pue[1]], fuel12=[fac[0]*1000*R.fuelHours*R.fuelLkWh,fac[1]*1000*R.fuelHours*R.fuelLkWh], tankTot=g&&gT?S.gN*gT.L:null;
   const gb=(P&&P.boxes||[]).filter(q=>q.name==='standby generators'), at=none?null:(A.genAt||'yard');
   const upsMWh=[mw/60*10,mw/60*15];    
-  const pl=plan(x,M,{aria:'Where the generators sit on the lot',box:q=>q.name==='standby generators'?K.dc:K.neut,leaders:[
+  const pl=plan(x,M,{fitArea:true,aria:'Where the generators sit on the lot',box:q=>q.name==='standby generators'?K.dc:K.neut,leaders:[
     ...(gb.length?[{pts:gb.map(q=>BD.centroid(arr(q.ring))),lines:[`${gb.length} generator sets`,`${n1(g.mw)} MW each · ${at==='roof'?'on the roof':'in the yard'}`]}]:[]),
     ...(M.foot?[{pts:[BD.centroid(arr(M.foot))],lines:['UPS and batteries','inside the building, not drawn']}]:[]),
     {pts:[BD.centroid(arr(x.sel.ring))],lines:[x.addr]}]});
@@ -245,7 +246,7 @@ const NR=260;
   const M=await x.eng(), S=M&&M.plant&&M.plant.s, g=S&&S.g, Y=PD.yard||{}, away=BD.f1best&&BD.f1best.away?BD.f1best.away(PB.plan,x.sel&&x.sel.id):false;    
    
   const pts=lot.concat(...(Y.rings||[])), xs=pts.map(q=>q[1]), ys=pts.map(q=>-q[0]), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
-  const ph=!BD.A3&&typeof innerWidth==='number'&&innerWidth<640, VW=ph?340:600, VH=ph?420:700, k=Math.min((VW-40)/(x1-x0),(VH-110)/(y1-y0)), ox=20+((VW-40)-(x1-x0)*k)/2-x0*k, oy=60-y0*k;    
+  const ph=!BD.A3&&typeof innerWidth==='number'&&(innerWidth<640||((document.querySelector('#f1v .f1v-draw')||{}).clientWidth||innerWidth)<700), VW=ph?340:600,     VH=ph?420:700, k=Math.min((VW-40)/(x1-x0),(VH-110)/(y1-y0)), ox=20+((VW-40)-(x1-x0)*k)/2-x0*k, oy=60-y0*k;    
   const P=(u,v)=>[(ox+v*k).toFixed(1),(oy-u*k).toFixed(1)], path=ring=>'M'+ring.map(q=>P(q[0],q[1]).join(',')).join('L')+'Z';
   const rects=s1.zones.flatMap(z=>z.rects||[]), rp=q=>{ const a=P(q[0],q[2]), b=P(q[1],q[3]); return `<rect x="${Math.min(a[0],b[0])}" y="${Math.min(a[1],b[1])}" width="${Math.abs(b[0]-a[0]).toFixed(1)}" height="${Math.abs(b[1]-a[1]).toFixed(1)}"`; };
   const yc=(Y.rings||[[]])[0]||[], yx=yc.length?yc.reduce((t,q)=>t+q[1],0)/yc.length:null, yy=yc.length?yc.reduce((t,q)=>t+q[0],0)/yc.length:null, YP=yx!=null?P(yy,yx):null;
@@ -254,7 +255,7 @@ const NR=260;
   const lg=LG&&LG.gen, lgMW=lg&&lg.kw?lg.kw/1000:null, lgRun=lg&&S&&S.Q&&lgMW?Math.ceil(S.Q/lgMW-1e-9):null, lgN=lg?lg.n:null;
   const gCount=lg?lgN:(g?S.gN:0), gMW=lg?lgMW:(g?g.mw:null), gRun=lg?lgRun:(g?S.gNeed:null);
   const LX=ph?VW-6:VW+20, genTxt=gCount?`${gCount} standby generators, chillers, transformers`:'chillers, transformers';
-  const svg=`<svg viewBox="0 0 ${ph?VW:VW+260} ${VH}" width="100%" style="max-width:${VW+260}px;display:block;margin:0 auto" role="img" aria-label="The lot with its plant yard and the building’s storey 1 outline">
+  const svg=`<svg data-spcrop viewBox="0 0 ${ph?VW:VW+260} ${VH}" width="100%" style="max-width:${VW+260}px;display:block;margin:0 auto" role="img" aria-label="The lot with its plant yard and the building’s storey 1 outline">
     <defs><clipPath id="f1yclip"><path d="${path(lot)}"/></clipPath></defs><g clip-path="url(#f1yclip)">${(Y.rings||[]).map(q=>`<path d="${path(q)}" fill="#AEB2BA"/>`).join('')}</g>
     <g fill="none" stroke="#1E2A47" stroke-width="3">${rects.map(q=>rp(q)+'/>').join('')}</g><g fill="#fff" stroke="#fff" stroke-width="0.9">${rects.map(q=>rp(q)+'/>').join('')}</g>
     <path d="${path(lot)}" fill="none" stroke="#1E2A47" stroke-width="1.2" stroke-dasharray="14 4 3 4"/>
@@ -265,12 +266,12 @@ const NR=260;
   const pgN=(PD.plant||[]).filter(q=>/^g/.test(q.id||'')).length, oldGen=!away&&PB.board&&lg&&pgN&&pgN!==lgN?` Drawn with an earlier generator size; the figures use ${lgN} × ${n0(lg.kw)} kW.`:'';    
    
    
-  const awaySvg=()=>{ const n=gCount||0, run=gRun==null?n:Math.min(n,gRun), hub=LG&&LG.hub&&LG.hub.kw, B=56, G=14, W2=ph?340:860; let o='', yy=26;
+  const awaySvg=()=>{ const n=gCount||0, run=gRun==null?n:Math.min(n,gRun), hub=LG&&LG.hub&&LG.hub.kw, B=56, G=14; let W2=300, o='', yy=26;    
     o+=`<text x="0" y="16" font-size="15" font-weight="600" fill="#1E2A47">Standby generators${gMW?`, ${n1(gMW)} MW each`:''}</text>`;
-    for(let i=0;i<n;i++){ const xx=i*(B+G), on=i<run; o+=`<rect x="${xx}" y="${yy}" width="${B}" height="${B}" fill="${on?'#1E2A47':'#fff'}" stroke="#1E2A47" stroke-width="1.5"/><text x="${xx+B/2}" y="${yy+B+18}" text-anchor="middle" font-size="12" fill="#4A5672">${on?'running':'spare'}</text>`; }
-    if(hub){ const xx=n*(B+G)+28; o+=`<rect x="${xx}" y="${yy+B-34}" width="34" height="34" fill="#fff" stroke="#1E2A47" stroke-width="1.5" stroke-dasharray="4 2"/><text x="${xx+44}" y="${yy+B-20}" font-size="12.5" font-weight="600" fill="#1E2A47">Refuge generator (72 h)</text><text x="${xx+44}" y="${yy+B-5}" font-size="12" fill="#4A5672">${n0(hub)} kW, on its own</text>`; }
+    W2=Math.max(W2,n*(B+G)); for(let i=0;i<n;i++){ const xx=i*(B+G), on=i<run; o+=`<rect x="${xx}" y="${yy}" width="${B}" height="${B}" fill="${on?'#1E2A47':'#fff'}" stroke="#1E2A47" stroke-width="1.5"/><text x="${xx+B/2}" y="${yy+B+18}" text-anchor="middle" font-size="12" fill="#4A5672">${on?'running':'spare'}</text>`; }
+    if(hub){ const xx=n*(B+G)+28; W2=Math.max(W2,xx+44+170); o+=`<rect x="${xx}" y="${yy+B-34}" width="34" height="34" fill="#fff" stroke="#1E2A47" stroke-width="1.5" stroke-dasharray="4 2"/><text x="${xx+44}" y="${yy+B-20}" font-size="12.5" font-weight="600" fill="#1E2A47">Refuge generator (72 h)</text><text x="${xx+44}" y="${yy+B-5}" font-size="12" fill="#4A5672">${n0(hub)} kW, on its own</text>`; }
     yy+=B+56; if(Y.area){ const side=Math.sqrt((BD.yardDrawn&&BD.yardDrawn(Y))||Y.area),     kk=Math.min(5,220/side), sq=side*kk, sb=[5,10,20,25,50].find(q=>q*kk>=60)||50;
-      o+=`<text x="0" y="${yy}" font-size="15" font-weight="600" fill="#1E2A47">Plant yard, ${(BD.yardTxt?BD.yardTxt(Y,{pct:false}):'')}</text><rect x="0" y="${yy+12}" width="${sq.toFixed(1)}" height="${sq.toFixed(1)}" fill="#AEB2BA"/><text x="${(sq+14).toFixed(1)}" y="${yy+28}" font-size="12" fill="#4A5672">drawn as a square of the same area, to scale;</text><text x="${(sq+14).toFixed(1)}" y="${yy+44}" font-size="12" fill="#4A5672">its real shape is the layout’s own</text>`;
+      o+=`<text x="0" y="${yy}" font-size="15" font-weight="600" fill="#1E2A47">Plant yard, ${(BD.yardTxt?BD.yardTxt(Y,{pct:false}):'')}</text><rect x="0" y="${yy+12}" width="${sq.toFixed(1)}" height="${sq.toFixed(1)}" fill="#AEB2BA"/>${(W2=Math.max(W2,sq+14+250,540),'')}<text x="${(sq+14).toFixed(1)}" y="${yy+28}" font-size="12" fill="#4A5672">drawn as a square of the same area, to scale;</text><text x="${(sq+14).toFixed(1)}" y="${yy+44}" font-size="12" fill="#4A5672">its real shape is the layout’s own</text>`;
       yy+=12+sq+14; o+=`<rect x="0" y="${yy}" width="${(sb*kk).toFixed(1)}" height="4" fill="#1E2A47"/><text x="0" y="${yy+18}" font-size="12" fill="#4A5672">0</text><text x="${(sb*kk).toFixed(1)}" y="${yy+18}" text-anchor="middle" font-size="12" fill="#4A5672">${sb} m</text>`; yy+=26; }
     return `<svg viewBox="0 0 ${W2} ${yy+4}" width="100%" style="max-width:${W2}px;display:block" role="img" aria-label="The layout’s standby generators, running and spare, and its plant yard area to scale">${o}</svg><p class="f1v-empty" style="margin-top:14px">${AWAYTXT}</p>`; };
   return Object.assign({},r,{art:true,draw:away?(gCount?awaySvg():`<p class="f1v-empty">${AWAYTXT}</p>`):`<div class="f1c-phw3">${svg}</div>`,
@@ -312,7 +313,7 @@ C.add(T,'Noise',{async build(x){
   const layUnits=P=>{ const NP=BD.S.noisePlan, F=M.F; if(!fromLay||!NP||!F||!F.toW||String(NP.lot)!==String(x.sel.id)) return ''; const ou=NP.origin==='corner'?(F.L||0)/2:0, ov=NP.origin==='corner'?(F.W||0)/2:0;
     return (NP.plant||[]).filter(q=>!q.roof&&(q.rect||[]).length===4).map(q=>{ const [a,b,c,d]=q.rect, pts=[[a,c],[b,c],[b,d],[a,d]].map(([u,v])=>P(...F.toW(u-ou,v-ov)));
       return `<path d="M${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')}Z" fill="${K.dc}" stroke="#fff" stroke-width="0.5"><title>${esc(q.name||'cooling unit')}</title></path>`; }).join(''); };
-  const pl=plan(x,M,{half:Math.max(120,Math.min(NR,(LOT[3]?LOT[3].v.d:80)*1.35+60)),W:620,H:240,aria:'Predicted plant noise at the neighbouring lots against each limit',noBoxes:fromLay,
+  const pl=plan(x,M,{half:Math.max(120,Math.min(NR,(LOT[3]?LOT[3].v.d:80)*1.35+60)),W:620,H:240,fitArea:true,aria:'Predicted plant noise at the neighbouring lots against each limit',noBoxes:fromLay,
     under:(P)=>{ let s=''; for(const l of LOT.slice(0,200)){ s+=`<path d="${C.pathOf([l.r],P)}" fill="${shade(l)}" fill-opacity="0.92" stroke="#fff" stroke-width="0.6" style="cursor:pointer" data-noise="${esc((l.addr?C.titleCase(l.addr):'Lot')+'|'+n0(l.v.lo)+'–'+n0(l.v.hi)+'|'+l.v.L+'|'+n0(l.v.lo0)+'–'+n0(l.v.hi0)+'|'+dm(l.v.d))}"><title>${esc((l.addr||'lot')+' · '+n0(l.v.lo0)+'–'+n0(l.v.hi0)+' dBA in open air · limit '+l.v.L)}</title></path>`; } return s; },
     after:(P)=>{ const [px,py]=D.pc?P(D.pc[0],D.pc[1]):[NaN,NaN]; let s=layUnits(P)+(!isFinite(px)||!isFinite(py)?'':`<g stroke="${K.ink}" stroke-width="1.6"><line x1="${px-6}" y1="${py}" x2="${px+6}" y2="${py}"/><line x1="${px}" y1="${py-6}" x2="${px}" y2="${py+6}"/></g><text x="${px+9}" y="${py+4}" font-size="12" fill="${K.ink}" stroke="#fff" stroke-width="3" paint-order="stroke">plant</text>`);    
       for(const u of D.untested){ const c=cen(u.r), [ux,uy]=P(c[0],c[1]); s+=`<path d="${C.pathOf([u.r],P)}" fill="none" stroke="#6B6A66" stroke-width="1.2" stroke-dasharray="4 3"/>`; if(D.untested.length<4) s+=`<text x="${ux.toFixed(1)}" y="${(uy+9).toFixed(1)}" text-anchor="middle" font-size="12" fill="#6B6A66">not tested</text>`; }    
@@ -348,7 +349,7 @@ if(!window.__bdNoisePick){ window.__bdNoisePick=1; document.addEventListener('cl
 { const s0=C.get(T,'Noise'); C.add(T,'Noise',{chip:s0.chip,async build(x){ const r=await s0.build(x); const M=await x.eng(), nc=M&&M.noise; if(!r||!nc||!(nc.receivers||[]).length) return r;
   const U=nc.unenclosed||{}, up=a=>String(a||'').toUpperCase(), rc=nc.receivers.slice(0,3).map(q=>{ const w=up(q.addr)===up(U.addr)&&U.lo!=null; return {addr:C.titleCase(q.addr||'a lot'),d:q.d,zt:String(q.zt||''),lo:w?U.lo:q.openAir,hi:w?U.hi:q.openAir,L:q.limit}; });
   const vals=rc.flatMap(q=>[q.lo,q.hi,q.L]).filter(isFinite), a0=Math.floor((Math.min(...vals)-5)/10)*10, a1=Math.ceil((Math.max(...vals)+3)/10)*10;
-  const ph=!BD.A3&&typeof innerWidth==='number'&&innerWidth<640, W=ph?350:860, X0=ph?0:290, BW=ph?W-60:W-X0-80, sx=v=>X0+(v-a0)/(a1-a0)*BW, RH=ph?84:64, f1=v=>(Math.round(v*10)/10).toFixed(1), dm=d=>d==null||!isFinite(d)?'?':d<100?String(Math.round(d*10)/10):n0(d);
+  const ph=!BD.A3&&typeof innerWidth==='number'&&(innerWidth<640||((document.querySelector('#f1v .f1v-draw')||{}).clientWidth||innerWidth)<700), PW=innerWidth<640?350:Math.max(350,Math.min(600,((document.querySelector('#f1v .f1v-draw')||{}).clientWidth||600)-8)), W=ph?PW:860, X0=ph?0:290, BW=ph?W-60:W-X0-80, sx=v=>X0+(v-a0)/(a1-a0)*BW, RH=ph?84:64, f1=v=>(Math.round(v*10)/10).toFixed(1), dm=d=>d==null||!isFinite(d)?'?':d<100?String(Math.round(d*10)/10):n0(d);
   let o=ph?`<text x="0" y="14" font-size="15" font-weight="600" fill="${K.ink}">Plant noise at the nearest occupied</text><text x="0" y="33" font-size="15" font-weight="600" fill="${K.ink}">lots at night, open air, dBA</text>`:`<text x="0" y="14" font-size="15" font-weight="600" fill="${K.ink}">Plant noise at the nearest occupied lots at night, open air, dBA</text>`, y=ph?64:44; const g0=y-10;
   rc.forEach((q,i)=>{ const zt=/quiet/i.test(q.zt)?'quiet zone':q.zt.split(',')[0], ty=ph?y:y, by=ph?y+30:y-10, bx0=sx(q.lo), bx1=Math.max(sx(q.hi),bx0+4), lx=sx(q.L);
     o+=`<text x="0" y="${ty}" font-size="13" font-weight="600" fill="${K.ink}">${esc(q.addr)}</text><text x="0" y="${ty+17}" font-size="12" fill="${K.ink2}">${dm(q.d)} m, ${esc(zt)}</text>`;
