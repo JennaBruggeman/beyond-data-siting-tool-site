@@ -7,9 +7,9 @@ const cov=()=>COV||(COV=fetch('data/coverage_public.json').then(r=>r.ok?r.json()
 const SRC='City of Vancouver, Flood Plain Standards and Requirements (amended 7 March 2023), s. 3.3 and 4.0. Floodplain outline: City of Vancouver Open Data, designated floodplain (file of 26 Nov 2026).';
 const SRC_SC='City of Vancouver, Flood Plain Standards and Requirements (amended 7 March 2023): Still Creek’s level is the one shown on the Building By-law’s map for each lot. Floodplain outline: City of Vancouver Open Data, designated floodplain (file of 26 Nov 2026).';
  
-const TYP={emergency_hub:'For an Emergency hub this includes the refuge floor.',heat_cascade:'For a heat cascade this includes the spa hall and hot pool.',
-  aquaponics:'For aquaponics this includes the fish hall and greenhouse.',conservatory:'For a conservatory this includes the display biome.',
-  community_pool:'For a pool or bath this includes the pool plant and hall floor.',warm_bath:'For a pool or bath this includes the pool plant and hall floor.'};
+const TYP={emergency_hub:'For an Emergency hub the floor at that level includes the refuge floor.',heat_cascade:'For a heat cascade the floor at that level includes the spa hall and hot pool.',
+  aquaponics:'For aquaponics the floor at that level includes the fish hall and greenhouse.',conservatory:'For a conservatory the floor at that level includes the display biome.',
+  community_pool:'For a pool or bath the floor at that level includes the pool plant and hall floor.',warm_bath:'For a pool or bath the floor at that level includes the pool plant and hall floor.'};
  
 const tc=a=>String(a||'').toLowerCase().replace(/\b([a-z])/g,m=>m.toUpperCase()).replace(/\b(\d+)(St|Nd|Rd|Th)\b/g,(m,n,x)=>n+x.toLowerCase());
 async function kindOf(sel,C,r){ const K={};

@@ -60,7 +60,7 @@ function render(storeys,o){ o=o||{}; const tcol=(z,t)=>(o.zoneFill&&o.zoneFill[z
     const ct=(Y&&Y.truckCourt&&Y.truckCourt.rect)||o.court; if(ct) poly([[ct[0],ct[2],yz],[ct[1],ct[2],yz],[ct[1],ct[3],yz],[ct[0],ct[3],yz]],'#DEE0E4','#8A94AA',0.6,' data-court="1"'); if(ct&&o.yardLabel!==false){ const c=pr((ct[0]+ct[1])/2,(ct[2]+ct[3])/2,yz); CL.push({x:c[0],y:c[1]}); }    
     if(Array.isArray(o.ground)) for(const g of o.ground) if(g&&g.ring&&g.ring.length>2) poly(g.ring.map(q=>[q[0],q[1],0]),g.fill||'#D6E9C6',null,0,' data-ground="1"');    
     if(rings){ for(const R of rings) poly(R.map(q=>[q[0],q[1],yz]),'#C9CCD1','#8A94AA',0.6,' data-yard="1"');
-      if(o.yardLabel!==false){ const all=rings.flat().map(q=>pr(q[0],q[1],yz)), P0=o.yardFigures?all.reduce((m,q)=>q[0]>m[0]?q:m):all.reduce((m,q)=>q[1]>m[1]?q:m);         YL.push({x:P0[0],y:P0[1],t:['Plant yard',Y&&Y.area?(BD.yardTxt?BD.yardTxt(Y):''):''].filter(Boolean).join(' \u00b7 ')});         } } }
+      if(o.yardLabel!==false){ const all=rings.flat().map(q=>pr(q[0],q[1],yz)), P0=o.yardFigures?all.reduce((m,q)=>q[0]>m[0]?q:m):all.reduce((m,q)=>q[1]>m[1]?q:m);         YL.push({x:P0[0],y:P0[1],t:['Plant yard',Y&&Y.area?(BD.yardTxt?BD.yardTxt(Y,{short:true}):''):'']    .filter(Boolean).join(' \u00b7 ')});         } } }
    
   const PU=(o.plantBoxes===false?[]:(o.plant||[])).filter(q=>q&&Array.isArray(q.rect)&&q.rect.length===4&&!(q.roof&&T>0)), PLB=[];
   const fpAll=sts.length?sts[0].zones.flatMap(z=>z.rects||[]):[], bc=fpAll.length?fpAll.reduce((a,r)=>a+(r[0]+r[1]+r[2]+r[3])/2,0)/fpAll.length:0;

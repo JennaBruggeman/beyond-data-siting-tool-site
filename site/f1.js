@@ -120,7 +120,7 @@ function pickHtml(){ if(V.t.id==='resident') return `<div class="f1v-pick"><h2>C
   <input id="f1pick-q" type="search" placeholder="${V.pcity==='van'?'e.g. 339 1st Ave E':'e.g. 64 Airport Rd NW'}" autocomplete="off" aria-label="Address">
   <ul class="f1v-hits" role="listbox">${V.hits.map((h,k)=>`<li><button data-hit="${k}">${esc(BD.addrLabel?BD.addrLabel(V.hits,k):h[0])}</button></li>`).join('')}</ul>
   <p class="sub" id="f1pick-near"${V.near?'':' hidden'}>No exact match in the City’s records; nearest on that street.</p>
-  <div class="f1v-cand" id="f1pick-sel" hidden></div>${V.own?'':`<p class="sub">Or see the cards on an example lot: close this and open one under “Example lots” on the first page.</p>`}</div>
+  <div class="f1v-cand" id="f1pick-sel" hidden></div>${V.own?'':`<p class="sub">Or try the tool’s reference lot: type 339 1st Ave E.</p>`}</div>
   <figure class="f1v-pickfig"><div id="f1pick-map"><p class="sub">Loading the map…</p></div><figcaption class="sub">Shaded: zones where a data centre can be built. Zoom in to see lot lines${window.BD_PUBLIC&&V.pcity==='edm'?' (Edmonton lot outlines are not open data here: use the address search)':''}; click a lot to pick it.</figcaption></figure></div>`; }
  
 async function pickMap(W){ const box=W.querySelector('#f1pick-map'); if(!box) return; const city=V.pcity, tok=V.ptok=(V.ptok||0)+1, C=BD.f1cards;
@@ -168,7 +168,7 @@ function draw(){ const W=document.getElementById('f1v'); if(!W||!V.t) return;
     <aside class="f1v-panel"><div class="chap">${esc(c.chap)}</div><h2>${esc(DN(c.t))}</h2><div class="f1c-body">${spec?'':`<p class="lead">${t.name} · card ${V.i+1} of ${n}.</p>`}</div><div class="grow"></div>
      <div class="f1v-foot"><div class="f1v-nav"><button class="f1v-back" data-step="back"${V.i?'':' disabled'}>Back</button><button class="f1-btn" data-step="next"${V.i<n-1?'':' disabled'}>${V.i<n-1?'Next':'Last card'}</button></div><div class="f1v-no">${V.i+1} / ${n}</div></div></aside></div>
    <nav class="f1v-strip" aria-label="All cards">${t.cards.map((x,k)=>`<button data-to="${k}"${k===V.i?' aria-current="true"':''}><span class="n">${k+1}</span><span>${esc(DN(x.t))}</span></button>`).join('')}</nav>`;
-  const cur=W.querySelector('.f1v-strip [aria-current="true"]'), sp=W.querySelector('.f1v-strip'); if(cur&&sp) sp.scrollLeft=Math.max(0,cur.offsetLeft-sp.clientWidth/2+cur.offsetWidth/2);  
+  const cur=W.querySelector('.f1v-strip [aria-current="true"]'), sp=W.querySelector('.f1v-strip'); if(cur&&sp){ sp.scrollLeft=Math.max(0,cur.offsetLeft-sp.clientWidth/2+cur.offsetWidth/2); const r=sp.getBoundingClientRect(), pl=parseFloat(getComputedStyle(sp).paddingLeft)||0, v=[...sp.children].find(c=>c.getBoundingClientRect().right>r.left+pl+1); if(v){ const d=r.left+pl-v.getBoundingClientRect().left; if(d>0) sp.scrollLeft=Math.max(0,sp.scrollLeft-d); } }      
    
   if(spec&&V.ready){ const tok=V.tok=(V.tok||0)+1, dr=W.querySelector('.f1v-draw'), pb=W.querySelector('.f1c-body'), se=W.querySelector('.f1v-src');
     new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0))).then(async()=>{ if(tok!==V.tok) return; const x=BD.f1cards.ctx(V.city);      
@@ -190,7 +190,7 @@ function draw(){ const W=document.getElementById('f1v'); if(!W||!V.t) return;
 
  
 const PRE={};
-async function predrawn(city){ if(PRE[city]) return PRE[city]; let L=null; try{ const j=await BD.getJSON(`data/predrawn_${city}.json`); L=j&&j.lots||null; }catch(e){}
+async function predrawn(city){ if(PRE[city]) return PRE[city]; let L=null; if(!window.BD_PUBLIC) try{ const j=await BD.getJSON(`data/predrawn_${city}.json`); L=j&&j.lots||null; }catch(e){}    
   if(!L){ L={}; if(window.BD_PUBLIC&&city==='edm') return PRE[city]=L;     try{ const j=await BD.getJSON(`data/hub_frozen_${city}.json`); for(const [id,b] of Object.entries((j&&j.boards)||{})) L[id]={addr:b.addr,typologies:['emergency_hub']}; }catch(e){} }
   return PRE[city]=L; }
 BD.f1predrawn=predrawn;

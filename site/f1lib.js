@@ -1,6 +1,6 @@
  
 (function(){
-const BD=window.BD; const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const BD=window.BD; const mw2=v=>{ const x=+v; return isFinite(x)?(Math.round(x*100+1e-7)/100).toFixed(2):'?'; }; BD.mw2=BD.mw2||mw2;     const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const n0=v=>v==null?'?':Math.round(v).toLocaleString('en-CA'), n2=v=>v==null?'?':(+v).toFixed(2);
 const GRP=[['hall','Data hall','#BCCDE4'],['sup','Data-centre support','#9FB6D6'],['load','Loading','#C9D6E8'],['pub','Public programs','#CFE0CB'],['clin','Clinic','#A9C9A3'],['plant','Plant','#DCDBD6'],['circ','Circulation (corridors, lobbies, lifts, vestibules)','#E6E9EF'],['core','Stairs and shafts','#C9CED9'],['spare','Data-centre support','#F7F7F5']];
 const GN=Object.fromEntries(GRP.map(g=>[g[0],g])), ra=rm=>rm.r.reduce((t,r)=>t+(r[1]-r[0])*(r[3]-r[2]),0);
@@ -133,7 +133,7 @@ async function intro(id){ if(!TI()) return typology(id); AT=['intro',id]; const 
   const VO=!L.variants.some(v=>v.city==='edm');    
   const st=[[nf(V.length),VO?'Vancouver variants':'variants',VO?'tested buildings of this typology in Vancouver, at 1-3 storeys':'tested buildings of this typology, at 1-3 storeys'],
     [`${nf(lv)} · ${nf(le)}`,'single lots','Vancouver · Edmonton, at 1-3 storeys'+(plus?`<em class="ti-plus">Vancouver: plus ${plus}</em>`:''),true],
-    [MWs.length?`${Math.min(...MWs).toFixed(2)} to ${Math.max(...MWs).toFixed(2)} MW`:'–','server power',VO?'Vancouver variants, at 1-3 storeys':'at 1-3 storeys']];
+    [MWs.length?`${mw2(Math.min(...MWs))} to ${mw2(Math.max(...MWs))} MW`:'–','server power',VO?'Vancouver variants, at 1-3 storeys':'at 1-3 storeys']];
   const lead=M.lead||t.lead||'';
   const W=shell(t.name,`<div class="ti"><div class="ti-l"><div class="crumb"><button data-lib="index">Typology library</button></div><h1>${mark(id,26)}${esc(M.title||t.name)}</h1><p class="ti-lead">${esc(lead)}</p>
     <dl class="ti-st">${st.map(([v,l,d,raw])=>`<div><dt>${esc(v)}</dt><dd><b>${esc(l)}</b><span>${raw?d:esc(d)}</span></dd></div>`).join('')}</dl>

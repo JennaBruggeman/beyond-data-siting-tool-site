@@ -27,7 +27,7 @@ async function forLot(x){ const lot=x&&x.sel&&String(x.sel.id); if(!lot||(x.city
     return {source:'rough',label:'rough size, no layout fits this lot (current library)'}; }
   let ch=null; try{ ch=BD.f1pick3&&BD.f1pick3.chosen?await BD.f1pick3.chosen(x,{raw:true}):null; }catch(e){}
   if(ch){ const s1=(ch.storeys||[]).find(s=>s.st===1); const fp=s1?(s1.zones||[]).reduce((a,z)=>a+(+z.area||0),0):null; const gens=(ch.plant||[]).filter(q=>/gen/i.test(q.kind||q.name||q.type||'')).length||null;
-    await oldF(); const od=oldRows(ch.id); return Object.assign({source:'chosen',plan:ch.id,typology:ch.typology,MW:+ch.MW,footprintM2:fp,storeys:(ch.storeys||[]).length,generators:gens,label:`your chosen layout: ${TN(ch.typology)}`},od?{old:od}:{}); }
+    await oldF(); const od=oldRows(ch.id); return Object.assign({source:ch._best?'best':'chosen',plan:ch.id,typology:ch.typology,MW:+ch.MW,footprintM2:fp,storeys:(ch.storeys||[]).length,generators:gens,label:ch._best?`${BD.f1hc?BD.f1hc():'the highest-capacity layout for your filters'}: ${TN(ch.typology)}`:`your chosen layout: ${TN(ch.typology)}`},od?{old:od}:{}); }    
   const I=await index('van'), e=I&&I.index&&I.index[lot];
   if(e&&e.status==='plan fits'&&e.best){ const B=(await pickBest(e)).p; return Object.assign({source:'best',label:B.board?`the reference layout for this lot: ${TN(B.typology)}`:`${(BD.f1hc?BD.f1hc():'the highest-capacity layout for your filters')}: ${TN(B.typology)}`},B); }
   return {source:'rough',label:'rough size, no layout fits this lot'}; }
@@ -80,9 +80,14 @@ function setCurrent(lot,id,o){ o=o||{}; lot=String(lot); id=id||null; const was=
   if(!o.noUrl) urlWrite(lot,id,!!o.push);
   if(was!==id||!had){ if(BD.f1cards&&BD.f1cards.engReset) BD.f1cards.engReset(); try{ document.dispatchEvent(new CustomEvent('bd-layout',{detail:{lot,id}})); }catch(e){} } }
  
+let LOT0=null;    
 function onLot(sel){ if(!sel) return; const lot=String(sel.id); let q=null; try{ q=new URLSearchParams(location.search); }catch(e){}
   const ul=q&&q.get('layout'), uLot=q&&q.get('lot');
-  if(ul&&(!uLot||uLot===lot)) return setCurrent(lot,ul,{});    
+  const first=!LOT0; LOT0=lot; let stored=null; try{ stored=sessionStorage.getItem(SK(lot)); }catch(e){}
+  if(ul&&(!uLot||uLot===lot)&&(first||stored===ul||(BD.S.layout&&BD.S.layout.lot===lot&&BD.S.layout.id===ul))) return setCurrent(lot,ul,{});    
+  if(ul&&!first){ setCurrent(lot,null,{}); const city=sel.city||(BD.S&&BD.S.city);    
+    if(city==='van'||city==='edm') index(city).then(I=>{ const e=I&&I.index&&I.index[lot]; const ok=e&&[e.best,...(e.alternatives||[])].some(q=>q&&q.plan===ul); if(ok&&String(BD.S.sel&&BD.S.sel.id)===lot&&!current(lot)){ setCurrent(lot,ul,{}); if(BD.f1&&BD.f1.redraw) BD.f1.redraw(); } }).catch(()=>{});
+    return; }
   const L=BD.S.layout; if(L&&L.lot===lot) return;
   setCurrent(lot,null,{noUrl:!(q&&(q.get('layout')||q.get('lot')))}); }
  
@@ -92,7 +97,7 @@ window.addEventListener('popstate',()=>{ const s=BD.S&&BD.S.sel; if(!s) return; 
  
 async function sizedLine(x){ const b=await forLot(x); if(!b) return ''; const lost=b.source!=='chosen'&&current(x.sel&&x.sel.id)?'. The linked layout is not in the tool, so the cards use this one':'';
   if(b.source==='rough') return 'Sized from: a rough size, no layout fits this lot'+lost;
-  return `Sized from: ${TN(b.typology)}${b.storeys?`, ${b.storeys} storeys`:''}, ${(+b.MW).toFixed(2)} MW${b.source==='chosen'?' (your pick)':b.board?' (the reference layout)':' ('+(BD.f1hc?BD.f1hc():'the highest-capacity layout for your filters')+')'}${lost}${b.old?'. '+oldLine(b.old):''}`; }
+  return `Sized from: ${TN(b.typology)}${b.storeys?`, ${b.storeys} storeys`:''}, ${(+b.MW).toFixed(2)} MW${b.source==='chosen'?' (your pick)':b.board?' (the reference layout)':', '+(BD.f1hc?BD.f1hc():'the highest-capacity layout for your filters')}${lost}${b.old?'. '+oldLine(b.old):''}`; }
 function change(){ const s=BD.S.sel; if(!s||!BD.f1||!BD.f1.openLot) return; const addr=(s.a&&s.a[0])||'';
   Promise.resolve(BD.f1.openLot('architecture',s.city,s.id,addr)).then(()=>{ let m=0; const go=()=>{ const b=[...document.querySelectorAll('#f1v .f1v-strip button')].find(e=>/pick a (plan|layout)/i.test(e.textContent));     if(b) b.click(); else if(++m<100) setTimeout(go,100); }; setTimeout(go,200); }); }
 const hasEdm=async()=>!!(BD.f1edm&&await BD.f1edm.data());    

@@ -52,7 +52,8 @@ const CPCN_RING=[[-123.14775,49.28891],[-123.14169,49.29292],[-123.1381,49.29351
  
 const PEN_RING=[[-123.10424,49.28817],[-123.09929,49.28927],[-123.1,49.27275],[-123.1017,49.27297],[-123.11108,49.27293],[-123.12116,49.26954],[-123.12928,49.26953],[-123.13768,49.27532],[-123.14126,49.27829],[-123.14268,49.28133],[-123.14554,49.28436],[-123.14541,49.28714],[-123.14775,49.28891],[-123.14169,49.29292],[-123.1381,49.29351],[-123.13469,49.29581],[-123.12271,49.2915],[-123.11227,49.29016],[-123.10424,49.28817]];
 let PEN_R=null; const inPEN=c=>{ if(!c) return false; if(!PEN_R) PEN_R=PEN_RING.flatMap(([lo,la])=>P(lo,la)); return BD.pip(c[0],c[1],PEN_R); };
-function gridNote(f){ if(f.city!=='van'||!f.cpcn) return {k:'none',t:'No utility publishes spare capacity; the connection is BC Hydro’s answer to a load application.',src:'register grid_headroom'};
+function gridNote(f){ if(f.city==='edm') return {k:'none',t:'No utility publishes spare capacity; the connection is EPCOR’s answer to a load application.',src:'register grid_headroom'};    
+  if(f.city!=='van'||!f.cpcn) return {k:'none',t:'No utility publishes spare capacity; the connection is BC Hydro’s answer to a load application.',src:'register grid_headroom'};
   if(!window.__SUBS){ try{ const q=new XMLHttpRequest(); q.open('GET','substations.json',false); q.send(null); window.__SUBS=JSON.parse(q.responseText); }catch(e){ window.__SUBS={}; } }
   const NS=window.__SUBS; const named=NS&&NS.named&&NS.named.van||[], m=named.find(s=>s.n==='Murrin'), w=named.find(s=>s.n==='West End'), c=f.c||[0,0];
   if(!m||!w) return {k:'cpcn',t:'Downtown supply area: no new 12 kV feeder positions from fiscal 2027 until new substations are built; the connection is BC Hydro’s answer.',src:'register wes'};

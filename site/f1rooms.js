@@ -27,10 +27,9 @@ function chart(P,o){ ROOMTYP=(P&&(P.typology||(String(P.id||'').match(/_(emergen
     const plan=PR.length?`<div class="rm-plan"><b>Drawn in this layout</b><ul>${PR.map(r=>`<li>${esc(r.name)}, ${n0(r.m2)} m²${r.storeys&&r.storeys.length?', '+stl(r.storeys):''}</li>`).join('')}</ul><p>Rooms as the layout draws them, inside the ${esc(String(lab).toLowerCase())} area above.</p></div>`:'';
     if(sized&&sizedRooms(Z).length){ const rooms=sizedRooms(Z), sum=rooms.reduce((a,r)=>a+(+r.m2||0),0), big=rooms.reduce((m,r,i)=>(+r.m2>(+rooms[m].m2))?i:m,0);
       let bar='', num=0; const listed=[];
-      rooms.forEach((r,i)=>{ const w=(+r.m2||0)*sc; if(i===big&&w>160){ bar+=`<div class="rm-s rm-big" style="width:${pc(w)};background:${col(z)}"><b>${esc(r.name)}</b><span>${n0(r.m2)} m²${r.grows?', the rest of the zone':''}</span></div>`; }
-        else { num++; listed.push([num,r]); bar+=`<div class="rm-s" style="width:max(3px,${pc(w)});background:${col(z)}" title="${esc(r.name)}: ${n0(r.m2)} m²">${w>16?num:''}</div>`; } });
+      rooms.forEach((r,i)=>{ const w=(+r.m2||0)*sc; { num++;     listed.push([num,r]); bar+=`<div class="rm-s" style="width:max(3px,${pc(w)});background:${col(z)}" title="${esc(r.name)}: ${n0(r.m2)} m²">${w>16?num:''}</div>`; } });
       const rest=area-sum; let restL=''; if(rest>1){ bar+=`<div class="rm-s rm-rest" style="width:${pc(rest*sc)}"></div>`; restL=`<p class="rm-rl">Dashed: not split into rooms, ${n0(rest)} m²</p>`; }
-      out+=`<div class="rm-bar">${bar}</div>${restL}${listed.length?`<ol class="rm-l">${listed.map(([k,r])=>`<li><b>${k}</b> ${esc(r.name)}, ${n0(r.m2)} m²</li>`).join('')}</ol>`:''}`;
+      out+=`<div class="rm-bar">${bar}</div>${restL}${listed.length?`<ol class="rm-l">${listed.map(([k,r])=>`<li><b>${k}</b> ${esc(r.name)}, ${n0(r.m2)} m²${r.grows?', the rest of the zone':''}</li>`).join('')}</ol>`:''}`;
       out+=plan; if(noA.length) out+=`<p class="rm-hold">Also in this zone, not sized: ${noA.map(r=>esc(cite(pub(r.name),P.city))).join('; ')}.</p>`;
       const srcs=rooms.filter(r=>r.src).map(r=>`${esc(r.name)}: ${esc(cite(pub(r.src),P.city))}`); if(srcs.length) out+=`<details class="rm-srcs"><summary>Sources (${srcs.length})</summary><p class="rm-src">${srcs.join('<br>')}</p></details>`; }    
     else if(sized){ out+=`<div class="rm-bar"><div class="rm-s" style="width:${pc(area*sc)};background:${col(z)}"></div></div><p class="rm-src">${esc(Z.note||'Not split into rooms in this layout.')}</p>${plan}`; }
@@ -54,12 +53,15 @@ async function resolve(x,b){ let P=b?await record(b.plan):null, via=null, ref=fa
   return {P,via,ref}; }
 async function build(x){ css(); let b=null; try{ b=BD.f1best?await BD.f1best.forLot(x):null; }catch(e){}
   if(!b||b.source==='rough') return {draw:'<p class="f1v-empty">No layout fits this lot, so there is no room breakdown.</p>',lead:'Rooms in each zone of the layout on this lot.'};
-  const RV=await resolve(x,b), P=RV.P, via=RV.via, ref=RV.ref;
+  const RV=await resolve(x,b), via=RV.via, ref=RV.ref; let P=RV.P;
   if(!P) return {draw:`<p class="f1v-empty">${b.board?'This lot’s reference layout has no room list.':'This layout has no room list.'} Pick a layout from the library on ‘Available layouts’ to see its rooms.</p>`,lead:'Rooms in each zone of the layout on this lot.'};
+  if(BD.f1twin&&BD.f1twin.cardsLoad) await BD.f1twin.cardsLoad(); const TWC=BD.f1twin&&BD.f1twin.card?BD.f1twin.card(b.plan||P.id):null, TWF=TWC&&+TWC.freedPublicM2>0?+TWC.freedPublicM2:0;    
+  if(TWF){ P=Object.assign({},P,{zones:(P.zones||[]).map(z=>z.zone==='public-program'?Object.assign({},z,{area:(+z.area||0)+TWF}):z)}); }
   const ZB={}; for(const z of P.zones||[]) ZB[z.zone]=z; const pp=ZB['public-program'], ps=ZB['public-support'];
   const TNm=t=>String(t||'').replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
   const note=ref?`<p class="rm-via">Rooms for the reference layout.</p>`:via?`<p class="rm-via">These are the rooms of the highest-capacity ${esc(TNm(via.typology))} layout for your filters (${(+via.MW||0).toFixed(2)} MW); the reference layout has no room list. <button type="button" class="rm-chg" onclick="(function(){ const B=[...document.querySelectorAll('#f1v .f1v-strip button')].find(b=>/Available layouts/.test(b.textContent)); if(B) B.click(); })()">Change layout</button></p>`:'';
-  return {draw:note+chart(P),lead:'What each public zone could hold, room by room, as a starting brief. The data-centre rooms are sized where a published source gives a figure.',
+  const twN=TWF?`<p class="rm-via">With the 30 kW twin, the public program includes ${n0(TWF)} m² of public flex freed from the old data hall: open floor, no rooms suggested for it yet.</p>`:'';
+  return {draw:note+twN+chart(P),lead:'What each public zone could hold, room by room, as a starting brief. The data-centre rooms are sized where a published source gives a figure.',
     hero:[...(pp?[{v:n0(pp.area),u:' m²',l:`public program, all storeys, in ${sizedRooms(pp).length} rooms`}]:[]),...(ps?[{v:n0(ps.area),u:' m²',l:`public support, all storeys, in ${sizedRooms(ps).length} rooms`}]:[])],
     foot:'Rooms are suggestions for the next design stage; none has been designed. Public rooms sized from the layout; data-centre rooms sized where a published source gives a figure, otherwise by the designer.',
     src:['Room breakdown: the tool’s merged library (25 Nov 2026), rooms scaled from the typology definitions with their sources; schematic.']}; }

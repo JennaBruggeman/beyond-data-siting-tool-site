@@ -91,7 +91,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const fmt=n=>Number(n).toLocaleString('en-CA');
 const KIND={'OPERATOR CLAIM':'Operator claim','INDUSTRY CLAIM':'Industry claim','MAKER CLAIM':'Maker claim'};
 const OPEN=l=>/open|licence –|database licence/i.test(l||'')&&!/cited only/i.test(l||'');
-const safeURL=u=>/^https?:\/\//i.test(u||'')?u:null;
+const safeURL=u=>/^https?:\/\//i.test(u||'')||/^notes\/[\w.-]+\.(pdf|html)$/i.test(u||'')?u:null;    
 const $=id=>document.getElementById(id);
 let D=null, state={q:'',shown:{}};
 

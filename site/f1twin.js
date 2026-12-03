@@ -21,5 +21,15 @@ const COP_SRC='Heat pump COP 4.5: capped at the best figure from working plants 
 const hdOnly=p=>!!(p&&(p.highDensityOnly||p.noAirBase||/_r30$/.test(String(p.id||p.plan||'').replace(/^lib_/,''))));
 const fitsHD=p=>!!p&&(hdOnly(p)||has(String(p.id||p.plan||'').replace(/^lib_/,''),p.city));
 const HD_ONLY_LINE='Only a high-density version fits here: this layout is drawn for 30 kW liquid-cooled racks, and no air-cooled version of it fits this lot.', HD_DRAWN_LINE='This layout is drawn for 30 kW liquid-cooled racks from the start: no air-cooled version of it fits this lot.';
-BD.f1twin={hdOnly,fitsHD,HD_ONLY_LINE,HD_DRAWN_LINE,mode:()=>MODE,on:()=>MODE==='lc30',set,load,loaded,get,has,LINE,RACK_SRC,HALL_SRC,CDU_SRC,HEAT_SRC,COP_SRC};
+ 
+const now=(id,c)=>{ if(MODE!=='lc30'||!id) return null; const T=C[city(c)]; return T&&T[String(id).replace(/^lib_/,'')]||null; };
+const n0=v=>Math.round(+v||0).toLocaleString('en-CA');
+const figs=t=>t?[[`${n0(t.hallM2)} m²`,'data hall, 30 kW twin'],[`${n0((+t.freedPublicM2||0)+(+t.freedStorageM2||0))} m²`,'floor freed from the hall'],[`${n0(t.freedPublicM2)} m²`,'of it public flex']]:[];
+ 
+let TCP=null; const TC={}; const cardsLoad=()=>TCP||(TCP=fetch('data/twin_cards.json').then(r=>r.ok?r.json():null).then(j=>{ (j&&j.rows||[]).forEach(r=>{ if(r&&r.id) TC[r.id]=r; }); return TC; }).catch(()=>TC));
+const card=id=>{ if(MODE!=='lc30'||!id) return null; return TC[String(id).replace(/^lib_/,'')]||null; };
+ 
+const keyLines=(id,total,pubColour)=>{ const t=card(id); if(!t||!(+total>0)) return null; const p=v=>+((+v||0)/total*100).toFixed(1), sw=c=>`<svg width="12" height="12" aria-hidden="true"><rect x=".5" y=".5" width="11" height="11" rx="2" fill="${c}" stroke="rgba(30,42,71,.35)"/></svg>`;
+  return { hallPct:p(t.hallM2), html:[+t.freedPublicM2>0?`<span class="f1m-lg">${sw(pubColour||'#F28C38')}Public flex, freed from the hall by the 30 kW twin ${p(t.freedPublicM2)} %</span>`:'',+t.freedStorageM2>0?`<span class="f1m-lg">${sw('#E3E6EB')}Storage, freed from the hall by the 30 kW twin ${p(t.freedStorageM2)} %</span>`:''].join('') }; };
+BD.f1twin={now,figs,cardsLoad,card,keyLines,hdOnly,fitsHD,HD_ONLY_LINE,HD_DRAWN_LINE,mode:()=>MODE,on:()=>MODE==='lc30',set,load,loaded,get,has,LINE,RACK_SRC,HALL_SRC,CDU_SRC,HEAT_SRC,COP_SRC};
 })();

@@ -17,7 +17,7 @@ const yn0=v=>Math.round(+v||0).toLocaleString('en-CA');
 function yardDrawn(Y){ const d=Y&&Y.draw&&+Y.draw.m2; return d>0?d:null; }
 function yardPct(Y,m){ if(!Y||Y.pctOfLot==null||!(+Y.area>0)||!(+m>0)) return null; const p=m/Y.area*Y.pctOfLot; return String(Y.pctOfLot).includes('.')?Math.round(p*10)/10:Math.round(p); }
 function yardTxt(Y,o){ o=o||{}; if(!Y||!(+Y.area>0)) return ''; const d=yardDrawn(Y), m=d||+Y.area, p=o.pct!==false?yardPct(Y,m):null, pc=p!=null?p+' % of the lot':'';
-  return `${yn0(m)} m\u00b2${d?', as drawn with service clearances':''}${pc?(o.sep||' \u00b7 ')+pc:''}`; }
+  return `${yn0(m)} m\u00b2${o.short?'':d?', as drawn with service clearances':', the layout’s stored figure (clearances not drawn)'}${pc?(o.sep||' \u00b7 ')+pc:''}`; }
 BD.yardTxt=yardTxt; BD.yardDrawn=yardDrawn; BD.yardPct=yardPct; BD.yardDrawnM2=()=>null; BD.yardBig=yardDrawn;    
 BD.f1plantdraw={apply,load};
 })();
