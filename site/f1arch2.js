@@ -74,7 +74,7 @@ function install(){ const C=BD.f1cards; if(installed||!C||!C.get) return install
       if(!ch&&x.city==='edm'&&BD.f1edm&&BD.f1best){ let lb=null, Y=null; try{ lb=await BD.f1best.forLot(x); Y=lb&&lb.plan?await BD.f1edm.layout(lb.plan):null; }catch(e){}
         if(Y){ const TNM={emergency_hub:'Emergency hub',shelter_laundry:'Shelter + laundry',community_pool:'Community pool',warm_bath:'Warm bath',heat_cascade:'Heat cascade',aquaponics:'Aquaponics',conservatory:'Conservatory',food_hub:'Food hub'};
           return await card(Y.MW,Y.heatDemandMWhYr,(BD.f1hc?BD.f1hc(1):'The highest-capacity layout for your filters')+': '+(TNM[Y.typology]||Y.typology)+', '+(+Y.MW).toFixed(2)+' MW'); } }
-      if(ch&&+ch.MW>0){ const who=(ch._best?(BD.f1hc?BD.f1hc(1):'The highest-capacity layout for your filters'):'Your chosen layout')+': '+ch.typName+', '+(+ch.MW).toFixed(2)+' MW'; let D=(ch.heatDemand&&ch.heatDemand.mwhYr)||null;
+      if(ch&&+ch.MW>0){ const who=(ch._best?(BD.f1hc?BD.f1hc(1):'The highest-capacity layout for your filters'):'Your chosen layout')+': '+ch.typName+', '+(+ch.MW).toFixed(2)+' MW'; let D=(ch.heatDemand&&ch.heatDemand.mwhYr)||ch.heatDemandMWhYr||null;    
         if(x.city==='van'&&BD.f1best&&BD.f1best.index){ try{ const I=await BD.f1best.index('van'), e=I&&I.index&&I.index[String(x.sel.id)], a=e&&[e.best,...(e.alternatives||[])].filter(Boolean).find(q=>q.plan===ch.id); if(a&&a.heatDemandPublicMWhYr) D=a.heatDemandPublicMWhYr; }catch(err){} }
         return await card(ch.MW,D,who); }
       return await hf.build(x)||{}; }}); }
