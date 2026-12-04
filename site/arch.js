@@ -15,11 +15,16 @@ const mwR=a=>!a||!(a[1]>0)?'?':a[0].toFixed(1)+'–'+a[1].toFixed(1)+' MW';
  
 A.ready=fetch('arch_programs.json').then(r=>r.json()).then(P=>{
   CAT.list=P.programs.filter(p=>!p.hidden);    P.programs.forEach(p=>CAT.byId[p.id]=p); CAT.meta=P.meta; }).catch(e=>console.warn('arch data',e));
+ 
+const chipName=i=>{ const t0=CAT.src[i]; if(!t0) return 'project calculation'; const t=String(t0).replace(/^[A-Z][A-Z \-]+(?:\([^)]*\))?:\s*/,'');
+  if(/^project decision|\bJ\.B\.|\bchat\b|\bTO_|DECISIONS|\bruling \d/i.test(t.split(/[:;(]/)[0])) return 'project decision';
+  let p=t.split(/,|:|;| \(| — | - /)[0].trim().replace(/['"‘’“”]/g,''); if(p.length>38) p=p.slice(0,38).replace(/\s+\S*$/,'')+'…';
+  return p||'source'; };
 let SRCP=null; const srcTitle=i=>(CAT.kind[i]?CAT.kind[i].toUpperCase()+': ':'')+(CAT.src[i]||'(source text not in this build)');
 function loadSrc(){ if(SRCP) return SRCP; SRCP=fetch('opps.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(O=>{ CAT.src=O.sources||{}; CAT.kind=O.source_kinds||{};
-    if(typeof document!=='undefined') document.querySelectorAll('.asrc[data-src]').forEach(el=>{ el.title=srcTitle(el.dataset.src); }); }); return SRCP; }
+    if(typeof document!=='undefined') document.querySelectorAll('.asrc[data-src]').forEach(el=>{ el.title=srcTitle(el.dataset.src); el.textContent=chipName(el.dataset.src); }); }); return SRCP; }
 function chips(ids){ loadSrc(); if(!ids||!ids.length) return '<span class="asrc q" title="no source">?</span>';
-  return ids.map(i=>`<span class="asrc" tabindex="0" data-src="${esc(i)}" title="${esc(SRCP&&Object.keys(CAT.src).length?srcTitle(i):'(source text loading)')}">source</span>`).join(''); }
+  return ids.map(i=>`<span class="asrc" tabindex="0" data-src="${esc(i)}" title="${esc(SRCP&&Object.keys(CAT.src).length?srcTitle(i):'(source text loading)')}">${esc(SRCP&&Object.keys(CAT.src).length?chipName(i):'source')}</span>`).join(''); }
 const GROUP=[['care','Care and refuge'],['wet','Water'],['grow','Growing and drying'],['public','Public and heated'],['energy','Energy'],['system','Systems (feed the budgets; not drawn as blocks)']];
 
  

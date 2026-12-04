@@ -87,7 +87,7 @@ async function heatData(x){ await modelNow(x); const e=BD.eng, key=stateKey(); i
 function HS_TXT(){ if(!BD.loopCOP) return '?'; const S=[['60 °C radiators',[60,45]],['70 °C baseboards',[70,50]]], w=BD.loopCase('W45');
   const k=S.map(([l,t])=>{ const c=BD.loopCOPcost('W32',t); return `${l} ${c[0].toFixed(1)}–${c[1].toFixed(1)}`; }).join(', ');
   const th=S.map(([l,t])=>{ const c=BD.loopCOP('W32',t); return `${l} ${c[0].toFixed(1)}–${c[1].toFixed(1)}`; }).join(', ');
-  return `${k} used for the cost of heat: the cooler case (W32), capped at the realised 3–4.5 . Note: Lorenz gives ${th} (η 0.40–0.50): theoretical, small lift; not reached by built heat pumps in the register. Warmer case (W45, return ${w.ret[0]}–${w.ret[1]} °C): within a few kelvin of the sinks; the tool computes no COP there (?), and 60 °C radiators could take part of it directly.`; }
+  return `${k} used for the cost of heat: the cooler case (W32), capped at the realised 3–4.5. Note: Lorenz gives ${th} (η 0.40–0.50): theoretical, small lift; not reached by built heat pumps in the register. Warmer case (W45, return ${w.ret[0]}–${w.ret[1]} °C): within a few kelvin of the sinks; the tool computes no COP there (?), and 60 °C radiators could take part of it directly.`; }
  
 C.add(T,'Heat offered',{async build(x){
   const M=await modelNow(x), H=await heatData(x), {f,r,B,mw,e,all}=H, R=e.R, E=BD.ECON, A=H.A, city=x.city, airA=!!r.optionA, ink=true;    

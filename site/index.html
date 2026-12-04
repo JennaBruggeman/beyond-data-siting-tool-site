@@ -647,7 +647,8 @@ async function select(sel){
     if(!sel.ring||area(sel.ring)<=10){ const big=mine.sort((x,y)=>y.a-x.a)[0]; if(big) sel.ring=big.r; }
     
     
-    { const meas=mine.reduce((t,p)=>t+p.a,0)||(sel.ring?area(sel.ring):0); sel.lotArea=Math.round(meas); sel.lotSrc='measured'; sel.lotRec=+(sel.a&&sel.a[8])||0; sel.lotParts=mine.length; sel.rings=mine.map(p=>p.r); }
+    
+    { const one=sel.ring&&area(sel.ring)>10, meas=one?area(sel.ring):mine.reduce((t,p)=>t+p.a,0); sel.lotArea=Math.round(meas); sel.lotSrc='measured'; sel.lotRec=+(sel.a&&sel.a[8])||0; sel.lotPartsSeen=mine.length; sel.lotParts=one?1:mine.length; sel.rings=one?[sel.ring]:mine.map(p=>p.r); }
     { const R=sel.rings&&sel.rings.length?sel.rings:sel.ring?[sel.ring]:[]; sel.blds=[]; const RB=R.map(bbox), inB=(c,k)=>c[0]>=RB[k][0]&&c[0]<=RB[k][2]&&c[1]>=RB[k][1]&&c[1]<=RB[k][3]; for(const id in S.tiles){ if(!id.startsWith('van:')) continue; for(const b of S.tiles[id].bld) if(R.some((r,k)=>inB(b.c,k)&&pip(b.c[0],b.c[1],r))&&!sel.blds.includes(b)) sel.blds.push(b); } }    
   } else { if(!sel.pt){ const p=T.pts.find(p=>p.id===sel.id); if(p) sel.pt=[p.x,p.y]; }
     if(!sel.ring){ const l=T.par.find(l=>l.ids&&l.ids.includes(sel.id)); if(l){ sel.ring=l.r; sel.lotIds=l.ids; } }

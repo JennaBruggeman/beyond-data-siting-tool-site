@@ -434,7 +434,8 @@ function noiseLimitAt(src,z,x,y){
      
     return {L,Ls:rc===null?{quiet:55,intermediate:65,activity:65}[sc]:L,cls:rc===null?'unknown':q?'quiet':'other',zt:z?`${z}, ${rc} zone`:'no parcel record: quiet zone assumed ?',sec:`Noise Control By-law 6555 s. ${VSEC[sc]}(b)(${q?'i':'ii'})`}; }
   const c0=z&&String(z).split(' ')[0], res=z&&EDM_RES.has(c0), mix=z&&EDM_MIX.has(c0), r=z==null||res||mix;
-  return {L:r?50:60,Ls:z==null||mix?60:r?50:60,cls:z==null?'unknown':res?'quiet':mix?'assumed':'other',zt:z?`${c0}${mix?', residential limit assumed ?':''}`:'no parcel record: residential limit assumed ?',sec:`Bylaw C14600 s. ${r?20:22}(1)`}; }
+   
+  return {L:r?50:60,Ls:r?50:60,cls:z==null?'unknown':res?'quiet':mix?'assumed':'other',zt:z?`${c0}${mix?', residential limit assumed':''}`:'no parcel record: residential limit assumed',sec:`Bylaw C14600 s. ${r?20:22}(1)`}; }
 function noiseRecv(){ const S=BD.S, s=S.sel; if(!s) return []; const city=s.city, nT=Object.keys(S.tiles).filter(k=>k.startsWith(city+':')).length, key=city+'|'+s.id+'|'+nT;
   if(NREC.key===key) return NREC.list; const src=noiseSrc(s), c=src.c; if(!c) return [];
   const own=new Set((s.rings||[]).concat(s.ring?[s.ring]:[])), mine=p=>own.has(p.r)||(city==='van'?p.id===s.id:(p.ids||[]).includes(s.id));

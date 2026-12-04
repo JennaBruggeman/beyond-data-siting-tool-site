@@ -95,7 +95,7 @@ const hubOn=P=>!!(BD.hub&&P&&(P.boxes||[]).some(b=>b.id==='refuge')&&(!BD.arch||
 const PLC=new WeakMap();
  
 function noFitWhy(P){ const PL=planOf(P), H=PL&&PL.hub, lim=(H&&H.doesntFit&&H.doesntFit.limiting)||[], fl=((PL&&PL.flags)||(H&&H.flags)||[]).filter(f=>/^Not built yet: the turned|^Doesn.t fit/.test(f)&&!/^Doesn.t fit here/.test(f));
-  return {lim, extra:fl, frozen:!!(H&&H.doesntFit&&H.doesntFit.frozen), head:hubOn(P)?(H&&H.doesntFit&&H.doesntFit.frozen?'The Emergency hub doesn’t fit on this lot: the checked test fit fails.':'The Emergency hub doesn’t fit on this lot.'):'The tool has no layout for this lot.'}; }
+  return {lim, extra:fl, frozen:!!(H&&H.doesntFit&&H.doesntFit.frozen), head:hubOn(P)?((H&&H.doesntFit&&H.doesntFit.timeout)||(PL&&PL.timedOut)?'No plan found in time on this lot.':H&&H.doesntFit&&H.doesntFit.frozen?'The Emergency hub doesn’t fit on this lot: the checked test fit fails.':'The Emergency hub doesn’t fit on this lot.'):'The tool has no layout for this lot.'}; }
  
  
  
@@ -113,7 +113,7 @@ BD.f1archNoFit=async x=>{ const P=await x.arch(); if(!P) return null;
   if(!hubOn(P)) return null; const PL=planOf(P); return PL&&PL.hub&&PL.hub.doesntFit?noFitCard(P):null; };
 function noFitCard(P){ const w=noFitWhy(P);
   const list=w.lim.length?`<ol class="f1c-nofit">${w.lim.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:`<p class="f1v-empty">The tool’s size search did not name a single limit for this lot.</p>`;
-  return {draw:`<div style="max-width:620px;margin:40px auto;text-align:left"><p class="f1v-empty" style="text-align:left;margin:0 0 10px">${esc(w.head)} ${w.lim.some(t=>/^step \d/.test(t))?'What stops it, at each step of the program ladder (the hub drops a part at each step and tries again):':'What stops it:'}</p>${list}${w.extra.map(t=>`<p class="f1v-empty" style="text-align:left">${esc(t)}</p>`).join('')}</div>`,
+  return {draw:`<div style="max-width:620px;margin:40px auto;text-align:left"><p class="f1v-empty" style="text-align:left;margin:0 0 10px">${esc(w.head)} ${/^No plan found in time/.test(w.head)?'How far the search got before its time limit:':w.lim.some(t=>/^step \d/.test(t))?'What stops it, at each step of the program ladder (the hub drops a part at each step and tries again):':'What stops it:'}</p>${list}${w.extra.map(t=>`<p class="f1v-empty" style="text-align:left">${esc(t)}</p>`).join('')}</div>`,
     lead:w.frozen&&w.lim.length?w.head+' Why: '+w.lim.slice(1).map(t=>t.split(':')[0].toLowerCase()).join('; ')+' (the board’s failing checks).':w.head+' '+(w.lim.length?(/^step \d/.test(w.lim[w.lim.length-1])?'At the last step: ':'Why: ')+w.lim[w.lim.length-1].replace(/^step \d+ \([^)]*\): /,'')+'.':''),
     rows:w.lim.map(t=>{ const m=/^step (\d+) \(([^)]*)\): (.*)$/.exec(t); return m?[`Step ${m[1]}: ${m[2]}`,esc(m[3])]:['Why',esc(t)]; }),
     src:[w.frozen?'Why it doesn’t fit: the failing checks of the checked test fit for this lot.':'Why it doesn’t fit: the program ladder (Emergency hub specification Part 1: full program; clinic to 5 exam rooms; no clinic; shelter merged into the refuge; shared loading by approval), each step’s first rule that fails.'],missing:[]}; }

@@ -40,9 +40,9 @@ function zoneLimits(city,zraw){
    
    
   { const sel=BD.S&&BD.S.sel, sb=base.subB; if(city==='van'&&key==='I-3'&&!assumed&&sb&&sel&&sb.includes(String(sel.id))){ out.notAllowed='subB';
-    out.warn=`This lot is in I-3 sub-area B (I-3 Map 1; our reading of the map). A data centre ("Bulk Data Storage") is a conditional use in sub-area A only, so it is not allowed here; rezoning needed . The numbers below are drawn for comparison only.`; } }
+    out.warn=`This lot is in I-3 sub-area B (I-3 Map 1; our reading of the map). A data centre ("Bulk Data Storage") is a conditional use in sub-area A only, so it is not allowed here; rezoning needed. The numbers below are drawn for comparison only.`; } }
    
-  if(city==='edm'&&!assumed&&base.path==='rezoning'){ out.notAllowed='majorInd'; out.warn=(out.warn?out.warn+' ':'')+`Zone ${esc(key)} does not permit Major Industrial for a new building, and the City treats large-scale data centres as Major Industrial (no size threshold given, so the tool applies it to every data centre): rezoning needed . The numbers below use ${esc(key)}'s own limits, for comparison only.`; }
+  if(city==='edm'&&!assumed&&base.path==='rezoning'){ out.notAllowed='majorInd'; out.warn=(out.warn?out.warn+' ':'')+`Zone ${esc(key)} does not permit Major Industrial for a new building, and the City treats large-scale data centres as Major Industrial (no size threshold given, so the tool applies it to every data centre): rezoning needed. The numbers below use ${esc(key)}'s own limits, for comparison only.`; }
   out.screen=null;
   if(city==='edm'&&key==='BE') out.screen={src:'arch_ezbLoad',why:'Edmonton BE s. 5.2: mechanical and electrical equipment, transformers and cooling towers "must be screened from view from Abutting Streets and Sites in non-industrial Zones" . The plant is screened by default; "leave it seen" is not offered here.'};
   else if(city==='edm'&&assumed) out.screen={src:'edmZB5120',why:'This lot\'s zone today is not an industrial zone. Edmonton s. 5.120 subs. 1.1.2: for non-industrial development "All mechanical equipment, except for Solar Collectors, must be concealed by screening" . The tool applies it until a rezoning settles which rules hold (our reading ?). "Leave it seen" is not offered here.'};
@@ -291,7 +291,7 @@ function model(){
     try{ A.vis='indoors'; cache.key=null; m2=model(); }catch(e){ console.warn(e); m2=null; } finally{ A.vis=keepV; roomTry=false; }
     if(m2&&m2.noise&&!m2.noise.block){ const w=m.noise.worst;
       m2.noiseRoom={worst:w,block:m.noise.block,src:'arch_nz_nswDcNoise'};
-      m2.notes.unshift(`Noise: needs the roof cooling plant in an enclosed plant room. On the roof, even with ${m.noise.mit&&m.noise.mit.tried&&m.noise.mit.tried.includes('ln+scr')?'low-noise chillers and a solid screen':'the modelled measures'}, it would give about ${w?Math.round(w.lo)+' dBA at '+(w.addr||'a neighbouring lot')+' ('+w.zt+'), '+Math.round(w.d)+' m away, over the '+w.Ls+' dBA night limit ('+w.sec+')':'more than the night limit'}. The plant room is the next measure, and the least that passes; its floor comes out of the building .`);
+      m2.notes.unshift(`Noise: needs the roof cooling plant in an enclosed plant room. On the roof, even with ${m.noise.mit&&m.noise.mit.tried&&m.noise.mit.tried.includes('ln+scr')?'low-noise chillers and a solid screen':'the modelled measures'}, it would give about ${w?Math.round(w.lo)+' dBA at '+(w.addr||'a neighbouring lot')+' ('+w.zt+'), '+Math.round(w.d)+' m away, over the '+w.Ls+' dBA night limit ('+w.sec+')':'more than the night limit'}. The plant room is the next measure, and the least that passes; its floor comes out of the building.`);
       cache={key,m:m2}; return m2; } }
   m.grade=gradeInfo(s,A);  
   cache={key,m}; return m; }
@@ -574,7 +574,7 @@ function card(step){
 function changed(step){ const A=BD.S.answers; A.mw=null; if(A.built==='existing'&&A.foot==='max') {} BD.modelReset(); card(step); if(BD.S.view2==='fits') BD.fitsView(); else BD.card(); }
  
 function sideBox(){ const m=model(); if(!m||!m.F) return ''; const A=BD.S.answers;
-  return `<div class="dside"><h3>What each side faces</h3>${sideHTML(m)}${linesHTML(m)}<p class="sub">${m.side&&m.side.any?'The street end is the front; the rear yard and loading go to the other end.':'No street was found beside this lot in the City\'s street file, so which end faces the street is not known; the rear yard and loading are put at one end.'} <a href="#" id="flip">Swap the ends</a>${A.flip?' (swapped)':''}</p>${A.flip&&m.side&&m.side.any?`<div class="warnbox">Swapped: the rear yard and loading now face the street.${m.city==='edm'&&m.Z&&m.Z.key==='BE'?' BE s. 2.120 5.8 keeps loading from between a building and a street .':''}</div>`:''}</div>`; }
+  return `<div class="dside"><h3>What each side faces</h3>${sideHTML(m)}${linesHTML(m)}<p class="sub">${m.side&&m.side.any?'The street end is the front; the rear yard and loading go to the other end.':'No street was found beside this lot in the City\'s street file, so which end faces the street is not known; the rear yard and loading are put at one end.'} <a href="#" id="flip">Swap the ends</a>${A.flip?' (swapped)':''}</p>${A.flip&&m.side&&m.side.any?`<div class="warnbox">Swapped: the rear yard and loading now face the street.${m.city==='edm'&&m.Z&&m.Z.key==='BE'?' BE s. 2.120 5.8 keeps loading from between a building and a street.':''}</div>`:''}</div>`; }
  
 function subBox(){ const m=model(); if(!m||!m.Z||m.Z.assumed||m.city!=='van') return ''; const A=BD.S.answers, k=m.Z.key;
   if(k==='FC-2'){ const o=[['','Not chosen'],['A','A'],['B','B'],['C1','C1'],['C2','C2'],['D','D'],['E','E']];
