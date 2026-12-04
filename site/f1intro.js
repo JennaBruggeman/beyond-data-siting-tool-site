@@ -327,7 +327,7 @@ const S_BUILT=[
   
  async function(sc){ R.O.classList.remove('clear'); caption(sc.captions);
    const st=stage(`<div class="f1i-src"><div class="fig"><span class="v">$101</span><span class="u">per kW of backup boiler</span><button class="tag" type="button" tabindex="-1">source</button></div>
-     <div class="open">DEA Technology Data (Denmark), sheet 44, 2020 €, converted to Canadian dollars × 1.5782 · register econ_backup_plant · confidence 70 of 100: a coefficient from another context</div></div>`);
+     <div class="open">DEA Technology Data (Denmark), sheet 44, 2020 €, converted to Canadian dollars × 1.5782 ·  · confidence 70 of 100: a coefficient from another context</div></div>`);
    await wait(1300); st.querySelector('.f1i-src').classList.add('on'); await wait(3600); },
   
  async function(sc){ R.O.classList.remove('clear'); caption(sc.captions);

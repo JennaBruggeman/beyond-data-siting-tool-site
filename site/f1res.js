@@ -47,7 +47,7 @@ const opName=t=>{ const m=/operator\s+[‘'"]([^’'"]+)[’'"]/.exec(String(t||
 const notMapped=c=>`${c.nc} more ${c.nc===1?'is':'are'} on record without a confirmed address, and ${c.out} ${c.out===1?'sits':'sit'} outside city limits; neither is mapped.`;
 const BEYOND={van:'Metro Vancouver, listed (beyond the city: Burnaby, Coquitlam, UBC)',edm:'Edmonton region, listed (beyond the city)'};
 const SRC_INV='Facilities: the tool’s data-centre inventory, from operator, government, broker and engineer sources (researched 2–3 Nov 2026; addresses and published floors 12 Nov 2026). Each cell keeps its label: OC operator claim, GOV government record, BRK broker claim, ENG engineer’s project sheet, DIR directory listing, ? not confirmed.';
-const SRC_PLACE='Placed: Vancouver by address in the City’s records (the parcel the tool’s own address search finds first: our method); Edmonton by the City permit geocode (arch_inv_edmPermitRows). No coordinates are published for the Vancouver rows.';
+const SRC_PLACE='Placed: Vancouver by address in the City’s records (the parcel the tool’s own address search finds first: our method); Edmonton by the City permit geocode. No coordinates are published for the Vancouver rows.';
 
  
 C.add(T,'Your city',{async build(x){
@@ -298,7 +298,7 @@ function factRows(f){ const sz=f.size?sizeWords(f):v(f.sizeText);
   return [['Name',f.name],['Operator',v(f.operator)],['Status',v(f.statusText)],['Address',(f.addr||'address not confirmed')+(f.addrNote?' · '+f.addrNote:'')+(f.placed?' · '+f.placed:'')+(f.alsoTenant?' · '+f.alsoTenant:'')],
     ['Type',TYPE[f.type]+(f.typeNote?' ('+f.typeNote+')':'')+(f.fenced?' · fenced site: '+f.fenced.text:'')],['Floors',f.floors?f.floors.text:(f.type==='standalone'?'the whole building':NP)],
     ['Size',sz],['Cooling and backup power',v(f.cooling)],['Heat reuse',v(f.heat)],['Who it serves',v(f.serves)],['Opened',v(f.opened)],['Building',v(f.building)]].map((r,i)=>i?[r[0],(t=>C.pub?C.pub(t):t)(C.words(r[1]).replace(/&quot;/g,'"').replace(/&amp;/g,'&'))]:r); }        
-const srcLine=f=>{ const ids=(f.src||[]).concat((f.size&&f.size.src)||[],(f.floors&&f.floors.src)||[],(f.fenced&&f.fenced.src)||[]).filter((s,i,a)=>a.indexOf(s)===i); return ids.length?'This facility’s sources (register ids): '+ids.join(', ')+'.':null; };
+const srcLine=f=>{ const ids=(f.src||[]).concat((f.size&&f.size.src)||[],(f.floors&&f.floors.src)||[],(f.fenced&&f.fenced.src)||[]).filter((s,i,a)=>a.indexOf(s)===i); return ids.length?'This facility’s sources : '+ids.join(', ')+'.':null; };
 C.add(T,'What it is',{async build(x){
   const f=await picked(x); if(!f) return {draw:'<p class="f1v-empty">No data centre on record in this city.</p>'};
   const B=f.inMap?await block(f):null, A=B?axo(f,B):null;

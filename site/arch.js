@@ -19,7 +19,7 @@ let SRCP=null; const srcTitle=i=>(CAT.kind[i]?CAT.kind[i].toUpperCase()+': ':'')
 function loadSrc(){ if(SRCP) return SRCP; SRCP=fetch('opps.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(O=>{ CAT.src=O.sources||{}; CAT.kind=O.source_kinds||{};
     if(typeof document!=='undefined') document.querySelectorAll('.asrc[data-src]').forEach(el=>{ el.title=srcTitle(el.dataset.src); }); }); return SRCP; }
 function chips(ids){ loadSrc(); if(!ids||!ids.length) return '<span class="asrc q" title="no source">?</span>';
-  return ids.map(i=>`<span class="asrc" tabindex="0" data-src="${esc(i)}" title="${esc(SRCP&&Object.keys(CAT.src).length?srcTitle(i):'(source text loading)')}">${esc(i)}</span>`).join(''); }
+  return ids.map(i=>`<span class="asrc" tabindex="0" data-src="${esc(i)}" title="${esc(SRCP&&Object.keys(CAT.src).length?srcTitle(i):'(source text loading)')}">source</span>`).join(''); }
 const GROUP=[['care','Care and refuge'],['wet','Water'],['grow','Growing and drying'],['public','Public and heated'],['energy','Energy'],['system','Systems (feed the budgets; not drawn as blocks)']];
 
  
@@ -160,8 +160,8 @@ function placeOnce(){ const s=site(); if(!s) return null; const {F,G,dir,v0,v1,W
       const sides=`${n0(mA)} × ${n0(mB)} m${sideSrc?'':' (a drawing rule of the tool, not a code rule)'}`;
       if(why.free&&!why.freeG&&!atG) add(`room at grade: no free area of its size with sides of at least ${sides} is left beside the hall, the plant, the plant yard and loading`,sideSrc);
       if(why.tall) add(`height: the ${n0(Hmax)} m limit (register ${zs.join(', ')})`,zs);
-      if(why.cov) add(`coverage: the ${n0(RT.cover)} m² footprint set in Ratios, ${n0(Math.max(0,RT.cover-gUsed))} m² left at grade (register arch_ratios)`,['arch_ratios']);
-      if(why.street) add('street entrance: it must sit on the street front (Vancouver 10.21.1; register arch_up_vanZDB10)',['arch_up_vanZDB10']);
+      if(why.cov) add(`coverage: the ${n0(RT.cover)} m² footprint set in Ratios, ${n0(Math.max(0,RT.cover-gUsed))} m² left at grade `,['arch_ratios']);
+      if(why.street) add('street entrance: it must sit on the street front (Vancouver 10.21.1)',['arch_up_vanZDB10']);
       if(why.grade){ const ps=p.place&&p.place.src||[]; add(`placement: ${atG&&!mustSt?'at grade':notG?'not at grade ('+code+')':roof?'on the hall roof':'at grade'} (register ${ps.length?ps.join(', '):'?'})`,ps); }
       if(!why.shape) add(`minimum sides: no block of ${n0(q.m2/8)}–${n0(q.m2/st0)} m² with sides of at least ${sides} fits the buildable area`,sideSrc);
       else if(!why.free){ const w2={}; const b2=search(HG(true),w2);
@@ -381,7 +381,7 @@ function detail(p){ const h=p.heat||{}, o=p.occ||{}, L=lift(p);
   return `<ul class="sub" style="font-size:11.5px;margin:4px 0 0 14px;padding:0">
    ${(p.size&&p.size.parts||[]).map(x=>`<li>${esc(x.part)}: ${x.m2?rg(x.m2,'m²'):'?'}${x.basis?' — '+esc(x.basis):''} ${chips(x.src)}</li>`).join('')}
    <li>Code: ${esc(o.group||'?')}, ${o.sep_h_from_F2==null?'separation ?':o.sep_h_from_F2+' h from the hall'} ${chips(o.src)}${o.note?' — '+esc(o.note):''}</li>
-   <li>Heat: room ${rg(h.setpoint_C,'°C')}, supply ${rg(h.supply_C,'°C')}, ${rg(h.kWh_m2_yr,'kWh/m²·yr')}${L?` · ${L==='direct'?'the hall\'s heat can serve it directly':L==='partly'?'direct only at the warm end of the hall\'s range, else a heat pump':L==='heat pump'?'needs a heat pump (to 70 °C)':'hotter than a heat pump reaches (70 °C)'} (hall ${rg(dcTemp(),'°C')}, register heat_temp; liquid range unverified)`:''} ${chips(h.src)}${h.note?' — '+esc(h.note):''}</li>${z}
+   <li>Heat: room ${rg(h.setpoint_C,'°C')}, supply ${rg(h.supply_C,'°C')}, ${rg(h.kWh_m2_yr,'kWh/m²·yr')}${L?` · ${L==='direct'?'the hall\'s heat can serve it directly':L==='partly'?'direct only at the warm end of the hall\'s range, else a heat pump':L==='heat pump'?'needs a heat pump (to 70 °C)':'hotter than a heat pump reaches (70 °C)'} (hall ${rg(dcTemp(),'°C')}; liquid range unverified)`:''} ${chips(h.src)}${h.note?' — '+esc(h.note):''}</li>${z}
    ${(p.adj||[]).map(a=>`<li>${esc(a.rule)} ${esc(a.with)}${a.m!=null?' '+a.m+' m':''}${a.hard?'':' (preference)'}: ${esc(a.note||'')} ${chips(a.src)}</li>`).join('')}
    ${(p.flags||[]).map(f=>`<li>${esc(f.replace(/\s*\[[^\]]+\]\s*$/,''))} ${chips((f.match(/\[([^\]]+)\]\s*$/)||[,''])[1].split(/[,;]\s*/).filter(Boolean))}</li>`).join('')}</ul>`; }
 function budHTML(B){ const S=B.space, H=B.heat; const cap=S.cap, tot=S.hall+S.prog;
@@ -466,7 +466,7 @@ function groundLine(b,c,cap){ const G=cap.G, k=b.dataFl, it=G.it, pg=G.pg, s=it?
   if(pg.under){ const gs=Math.max(0,G.ground-pg.under.m2); return `Hall needs ${n0(c.dcM2/k)} m² a storey (${st}); ${n0(G.ground)} m² available. Its support rooms (${n0(s*100)} % of the data centre, ${n0(c.dcM2*s/(1-s))} m²) take the ground storey first: ${n0(gs)} m² there after ${pg.under.why==='typology'?`${n0(pg.under.m2)} m² held back for programs (no programs or typology chosen: the smallest library typology, ${esc(pg.under.typ.name)}; a default)`:`the programs' ${n0(pg.under.m2)} m²`}. Ground: ${items.slice(0,-1).join(' − ')}.`; }
   return `Hall and its support rooms need ${n0(need)} m² of ground per storey (${st}; support ${n0(s*100)} % of the data centre); ${n0(G.ground)} m² available. Ground: ${items.join(' − ')}.`; }
  
-const MIXTXT='Needs rezoning: no Edmonton zone allows a data centre with public uses. A data centre is Major Industrial, permitted only in IH and EETC, which list no Community, Health or Emergency Service use; BE allows those uses but not Major Industrial (Zoning Bylaw 20001 ss. 2.120, 2.140, 3.52; City guidance, register edm_dc_major). Shown as if rezoned: a flagged option, not a prediction.';
+const MIXTXT='Needs rezoning: no Edmonton zone allows a data centre with public uses. A data centre is Major Industrial, permitted only in IH and EETC, which list no Community, Health or Emergency Service use; BE allows those uses but not Major Industrial (Zoning Bylaw 20001 ss. 2.120, 2.140, 3.52; City guidance). Shown as if rezoned: a flagged option, not a prediction.';
 function mixRezone(){ const s=BD.S&&BD.S.sel; return s&&s.city==='edm'&&(A.picks||[]).length?MIXTXT:null; }
 function zoneOK(){ const M=BD.model&&BD.model(), Z=M&&M.Z; if(!Z) return {ok:true}; if(Z.notAllowed) return {ok:false,why:Z.warn}; if(Z.assumed) return {ok:false,why:`Zone ${esc(Z.zone||'(none recorded)')} does not list a data centre (no row in the tool's zone table).`}; return {ok:true}; }
 A.rezone=A.rezone||{};
@@ -501,7 +501,7 @@ async function viewRatios(){ await ready(); BD.S.view2='tab'; const sd=$('#side'
     <label class="arl"><span>Programs</span><span>${r.prog}% · ${n0(c.progM2)} m²</span></label>
     <input type="range" id="rPg" min="0" max="${100-r.dc}" step="1" value="${Math.min(r.prog,100-r.dc)}" aria-label="Programs share, %">
     <p class="sub">Unused ${n0(c.unused/c.allowed*100)}% · ${n0(c.unused)} m²</p>
-    ${b.city==='van'&&/^I-[23]/.test(b.code)?`<p class="src">${esc(b.code)}: non-industrial uses together at most 1.00 × the lot (${n0(b.lot)} m²); Arrange blocks programs past it ${chips(S)}.</p>`:''}</div>
+    ${b.city==='van'&&/^I-[23]/.test(b.code)?`<p class="src">${esc(b.code)}: non-industrial uses together at most 1.00 × the lot (${n0(b.lot)} m²); Arrange blocks programs past it.</p>`:''}</div>
    <div class="arat"><div class="arh"><b>What that gives</b><span></span></div>
     <div class="agrid"><span>Data centre size</span><span class="ar">${c.dcM2>0?mwR(c.mw.map(x=>Math.floor(x*10)/10)):'?'} ${chips(['arch_ratios'])}</span>
      <span>Arrange tests</span><span class="ar"><select id="rEnd" aria-label="Which end of the range Arrange tests"><option value="low"${r.end!=='high'?' selected':''}>low end</option><option value="high"${r.end==='high'?' selected':''}>high end</option></select> ${c.mwTest!=null?c.mwTest+' MW':'?'}</span>
@@ -648,7 +648,7 @@ function plan(P){ const host=document.getElementById('v3d'); if(!host||!P) retur
   if(A.heat==='flow'&&labs.some(l=>l.hall)){ const hall=labs.find(l=>l.hall); const mx=Math.max(1,...labs.map(l=>l.mwh||0)); labs.filter(l=>!l.hall&&l.mwh).forEach(l=>{ svg+=`<polyline points="${hall.cx},${hall.cy} ${hall.cx},${l.cy} ${l.cx},${l.cy}" fill="none" stroke="${warmCool(45)}" stroke-opacity=".8" stroke-width="${1+7*l.mwh/mx}"/>`; }); }  
   if(A.heat) svg+=`<g transform="translate(${pad},${Hd+12})">${A.heat==='grad'?[15,30,45,60].map((t,i)=>`<rect x="${i*46}" y="-10" width="44" height="8" fill="${warmCool(t)}"/><text x="${i*46}" y="10" font-size="11" fill="var(--muted)">${t} °C</text>`).join('')+`<text x="196" y="-2" font-size="12" fill="var(--muted)">supply temperature each program needs (sourced); hatched = ? · a diagram, not a thermal simulation</text>`:`<text x="0" y="0" font-size="12" fill="var(--muted)">routes from the hall; width = yearly heat (MWh, sourced demand × size); programs with no demand source not drawn</text>`}</g>`;  
   const srcIds=[...new Set(vis.filter(b=>!b.hall&&!b.room).flatMap(b=>(b.src||[])))];
-  d.innerHTML=`<svg viewBox="0 0 ${Wd+250} ${Hd+30}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${sec?'Section':'Plan'} of the arrangement">${svg}</svg><div class="sub" style="position:absolute;left:16px;right:16px;bottom:4px;font-size:11px">${A.heat==='grad'?'Temperatures: '+chips(srcIds)+' · hall: register heat_temp '+chips(['yuan2025','nrelESIF2019'])+' · ':''}${sec&&s.H?'Height limit: '+chips(s.city==='van'?['van_zdb_i2','van_zdb_i3']:['edm_bl20001']):''}</div>`; }  
+  d.innerHTML=`<svg viewBox="0 0 ${Wd+250} ${Hd+30}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${sec?'Section':'Plan'} of the arrangement">${svg}</svg><div class="sub" style="position:absolute;left:16px;right:16px;bottom:4px;font-size:11px">${A.heat==='grad'?'Temperatures: '+chips(srcIds)+' · hall:  '+chips(['yuan2025','nrelESIF2019'])+' · ':''}${sec&&s.H?'Height limit: '+chips(s.city==='van'?['van_zdb_i2','van_zdb_i3']:['edm_bl20001']):''}</div>`; }  
 
 BD.views=BD.views||{}; BD.views.arat=viewRatios; BD.views.aprog=viewPrograms; BD.views.aarr=viewArrange; BD.views.acmp=viewCompare;
 BD.archHide=()=>{ const v=$('#aView'); if(v) v.style.display='none'; const p=$('#aPlan'); if(p) p.style.display='none'; };

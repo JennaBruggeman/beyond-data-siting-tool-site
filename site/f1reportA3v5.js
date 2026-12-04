@@ -4,7 +4,7 @@ const BD=window.BD=window.BD||{};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const INK='#1E2A47', INK2='#4A5672', MUTE='#6B7590', RULE='#E3E6EC', AMBER='#8A3B00';
 const T=`font-size:15px;line-height:1.5;color:${INK}`;
-const CITFIX={arch_inv_cologixVan5Sheet2026:{citation:'Cologix, VAN5 Spec Sheet (VAN5.E.062026.R3). 2026. Operator claim.',title:'VAN5 Spec Sheet (VAN5.E.062026.R3)',publisher:'Cologix',year:2026}}, citFix=o=>{ if(Array.isArray(o)) o.forEach(citFix); else if(o&&typeof o==='object'){ if(CITFIX[o.id]) Object.assign(o,CITFIX[o.id]); for(const k in o) if(o[k]&&typeof o[k]==='object') citFix(o[k]); } return o; };    
+const CITFIX={'arch_inv_cologixVan5Sheet2026':{citation:'Cologix, VAN5 Spec Sheet (VAN5.E.062026.R3). 2026. Operator claim.',title:'VAN5 Spec Sheet (VAN5.E.062026.R3)',publisher:'Cologix',year:2026}}, citFix=o=>{ if(Array.isArray(o)) o.forEach(citFix); else if(o&&typeof o==='object'){ if(CITFIX[o.id]) Object.assign(o,CITFIX[o.id]); for(const k in o) if(o[k]&&typeof o[k]==='object') citFix(o[k]); } return o; };    
 const get=async f=>{ try{ const r=await fetch((BD.ASSET_BASE||'')+f); return r.ok?citFix(await r.json()):null; }catch(e){ return null; } };
 
  

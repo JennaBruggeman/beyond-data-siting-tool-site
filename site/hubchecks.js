@@ -844,7 +844,7 @@ function sizingRow(G, cfg, m) {
     + `(${g.model}, ${fp}${g.tank_note ? ', ' + g.tank_note : ''}; 12 h fuel ${n0(g.tank_l)} L a duty set); transformers carry the data centre and the hub `
     + `${n0(hb.kw)} kW (normal power, our reading): ${t.duty} + 1 × ${comma(String(t.kva))} kVA (pad ${f2(t.pad[0])} × ${f2(t.pad[1])} m, ${t.pad_src}). `
     + `Drawn: ${ng} × ${dkw ? comma(String(dkw)) : '?'} kW sets, ${nt} × ${dkva ? comma(String(dkva)) : '?'} kVA pads. Rule: smallest set size with at most 3 duty sets `
-    + `(our reading), N+1; Rehlko KD230–300 ADV-10068 and g5650 fuel curve, KD1000, KD2000 (fuel 0.264 L/kWh, register fuel_on_site; maker claims). `    
+    + `(our reading), N+1; Rehlko KD230–300 ADV-10068 and g5650 fuel curve, KD1000, KD2000 (fuel 0.264 L/kWh; maker claims). `    
     + `Headroom before a step up: generators ${n0(gm)} kW, transformers ${n0(tm)} kVA. Plant sized on yearly PUE; a later design stage adds margin`;    
   const near = gm < 100 || tm < 100, sameG = ng === g.n && dkw === g.kw, sameT = nt === t.n && dkva === t.kva, fb = cfg.sizing_fallback;
   if (!sameG && fb) txt += ' — ' + fb + ' (next size up: project decision, 11 Nov)'; else if (!(sameG && sameT)) txt += ' — differs from the drawing: board fix pending';
@@ -2495,7 +2495,7 @@ P['E6'] = (function (module) {
  
 (function (root) {
 'use strict';
-const SRC = 'BC Guidelines for Pool Design 2025 s. 9.2, 9.9 (); delivery door off the street faces (project decision, 11 Nov); size: project chat pass 8 item 6, definition typ_heat_cascade (16q: below the minimum fails)';
+const SRC = 'BC Guidelines for Pool Design 2025 s. 9.2, 9.9 (); delivery door off the street faces (project decision, 11 Nov); size: project chat pass 8 item 6, the heat cascade definition (16q: below the minimum fails)';
 const area = x => x.r.reduce((a, r) => a + (r[1] - r[0]) * (r[3] - r[2]), 0);
 const RANK = ['pass', 'tight', '?', 'fail'], worse = (a, b) => RANK.indexOf(a) > RANK.indexOf(b) ? a : b;
  
@@ -2949,7 +2949,7 @@ P['COV-edge'] = (function (module) {
  
 (function (root) {
 'use strict';
-const SRC = 'definition typ_heat_cascade edge (minW 1.8, neverDrops) and edge_manifold (5.0 m²; E17); spec E3; ASHRAE ch. 52 Table 3 stand-ins (project decision, 9 Nov)';
+const SRC = 'the heat cascade definition, edge (minW 1.8, neverDrops) and edge_manifold (5.0 m²; E17); spec E3; ASHRAE ch. 52 Table 3 stand-ins (project decision, 9 Nov)';
 const KWH = { van: 36, edm: 596 };
 const RANK = ['pass', 'tight', '?', 'fail'], worse = (a, b) => RANK.indexOf(a) > RANK.indexOf(b) ? a : b;
 function heatedEdgeRow(G, opts) {
@@ -2997,7 +2997,7 @@ P['COV-cventry'] = (function (module) {
  
 (function (root) {
 'use strict';
-const SRC_E = 'definition typ_conservatory entry (minM2 20.0, minW 2.4; drawing choice as the hub lobby, spec 15c); project decision, 16 Nov 07:06 (no load of its own)';
+const SRC_E = 'the conservatory definition, entry (minM2 20.0, minW 2.4; drawing choice as the hub lobby, spec 15c); project decision, 16 Nov 07:06 (no load of its own)';
 const SRC_W = 'NBC(AE) 2023 / VBBL 2025 Table 3.7.2.2.-A, 3.7.2.2.(1), 3.8.3.13; designed load 2.8 m² (3.1.17.1.(1)(c), project decision, 14 Nov); class rooms 1.85 (project decision, 16 Nov 08:58);  wcA';
 const area = x => x.r.reduce((a, r) => a + (r[1] - r[0]) * (r[3] - r[2]), 0);
 const width = x => Math.max(...x.r.map(r => Math.min(r[1] - r[0], r[3] - r[2])));
@@ -3051,7 +3051,7 @@ P['SPA-hottub'] = (function (module) {
  
 (function (root) {
 'use strict';
-const SRC = 'B.C. Reg. 296/2010 (Pool Regulation, consolidated to 10 Nov 2026) s. 10(2)(b), s. 16; typ_heat_cascade spa 36-40 °C; project decision, 16 Nov 20:32 ()';
+const SRC = 'B.C. Reg. 296/2010 (Pool Regulation, consolidated to 10 Nov 2026) s. 10(2)(b), s. 16; heat cascade spa 36-40 °C; project decision, 16 Nov 20:32 ()';
 function spaHotTubRow(G, opts) {
   const city = (opts && opts.city) || (G._cfg && G._cfg.city);
   if (city !== 'van') return null;
@@ -3449,8 +3449,8 @@ function fill(o) {
       text: `package ${f1(a)} m² (minimum ${laundry ? PKG.min : PKG.minNoLaundry}, maximum ${PKG.max}); ${laundry ? 'laundry drawn at grade' : 'laundry skipped: the only spare floor is under the hall or too small (flagged)'}` });
     left -= a; lg = Math.max(0, lg - a);
   } else rows.push({ id: 'P3.pkg', title: 'Treatment package', status: 'flag', detail: { area: 0 }, src: 'spec P3', text: `spare floor ${f1(total)} m² is under the package minimum ${PKG.minNoLaundry} m²: package not drawn` });
-  if (left >= SALT.min) { const a = Math.min(SALT.max, left); rows.push({ id: 'P3.salt', title: 'Salt room (wellness)', status: 'pass', detail: { area: a }, src: 'typ_warm_bath.json spareFill 2', text: `salt room ${f1(a)} m² (14-40)` }); left -= a; }
-  if (left >= LOUNGE.min) { const a = Math.min(LOUNGE.max, left); rows.push({ id: 'P3.lounge', title: 'Dry rest lounge', status: 'pass', detail: { area: a }, src: 'typ_warm_bath.json spareFill 3', text: `rest lounge ${f1(a)} m² (15-139); also the treatment waiting area` }); left -= a; }
+  if (left >= SALT.min) { const a = Math.min(SALT.max, left); rows.push({ id: 'P3.salt', title: 'Salt room (wellness)', status: 'pass', detail: { area: a }, src: 'warm bath layout, spare room 2', text: `salt room ${f1(a)} m² (14-40)` }); left -= a; }
+  if (left >= LOUNGE.min) { const a = Math.min(LOUNGE.max, left); rows.push({ id: 'P3.lounge', title: 'Dry rest lounge', status: 'pass', detail: { area: a }, src: 'warm bath layout, spare room 3', text: `rest lounge ${f1(a)} m² (15-139); also the treatment waiting area` }); left -= a; }
   rows.push({ id: 'P3.rest', title: 'Spare floor left', status: left > 0.5 ? 'flag' : 'pass', detail: { left }, src: 'spec P3', text: `${f1(left)} m² left unassigned` });
   return rows;
 }
@@ -3671,7 +3671,7 @@ const T = {
       refuge: ['C', 'I-1C 2.1'], 'community program rooms': ['C', 'I-1C 2.1 (Public Authority Use; Community Centre not listed)'] }
   },
   edm: {
-    BE: { 'data centre': ['R', 'BE 2: Major Industrial not listed (Minor Industrial 2.3 only); edm_dc_major'], pool: ['O', 'BE 2.19 (Community Service; 500 m² per establishment, 3.12.1: variance 3.18 or rezoning past it)'],
+    BE: { 'data centre': ['R', 'BE 2: Major Industrial not listed (Minor Industrial 2.3 only); City data centre page'], pool: ['O', 'BE 2.19 (Community Service; 500 m² per establishment, 3.12.1: variance 3.18 or rezoning past it)'],
       spa: ['O', 'BE 2.10 / 2.9 (Indoor Sales and Service / Health Service; 500 m², 3.7.1 / 3.3.1)'], gym: ['O', 'BE 2.13 (Minor Indoor Entertainment; no cap)'], 'urban farm': ['O', 'BE 2.25, 3.16.1'],
       'fish hall': ['O', 'BE 2.25 (Urban Agriculture: aquaponic systems)'], 'display biome': ['O', 'BE 2.12 (Major Indoor Entertainment; 500 m², 3.3.1)'], propagation: ['O', 'BE 2.25'],
       'class rooms': ['O', 'accessory (likely)'], 'teaching kitchen': ['O', 'BE 2.7, 3.6.1 (Custom Manufacturing)'], dining: ['O', 'BE 2.8 (Food and Drink Service; 500 m², 3.3.1)'],
@@ -4727,7 +4727,7 @@ P['aq-programRooms'] = (function (module) {
         else if (need / depth > w0 + 0.005) flags.push(`Layout draft aq-programRooms: fish hall ${r2(ra(f))} m² is under the commercial 111 : 28 share (${r2(need)} m² of ${r2(tot)}); not grown at the greenhouse's cost (flag)`);
         break; } }
     const A1 = gh.r.reduce((s, q) => s + ra(q), 0);
-    if (taken.length) flags.push(`Layout draft aq-programRooms: sky ground beside the greenhouse taken from class rooms (${taken.join(', ')}): greenhouse ${r2(A0)} → ${r2(A1)} m² (typ_aquaponics spareFill order 1; the greenhouse needs sky)`);
+    if (taken.length) flags.push(`Layout draft aq-programRooms: sky ground beside the greenhouse taken from class rooms (${taken.join(', ')}): greenhouse ${r2(A0)} → ${r2(A1)} m² (aquaponics layout, spare floor order 1; the greenhouse needs sky)`);
      
     const q = ratio(A1, def);
     flags.push(`Aquaponics ratio (AQ7, project decision, 14 Nov 09:22; layout draft aq-programRooms): greenhouse ${r2(A1)} m² gives ${q.com.toFixed(2)} t/yr fish at the commercial ratio (${q.pt[1]} m²/t) and ${q.lean.toFixed(2)} t/yr at the lean ratio (${q.pt[0]} m²/t) against the ${FLOOR} t/yr floor: ${q.status}${q.status === 'tight' ? ' (lean ratio only)' : ''}`);
@@ -4798,7 +4798,7 @@ P['cv-programRooms'] = (function (module) {
         } else sizeTxt = `kept at ${r2(A0)} m² (both ends touch rooms: no end to shorten)`;
       }
     }
-    flags.push(`Layout draft cv-programRooms: biome mechanical drawn as plant (was ${was.g} / ${was.kind}), ${sizeTxt} (typ_conservatory biome_mech, project decision, 15 Nov 22:10)`);
+    flags.push(`Layout draft cv-programRooms: biome mechanical drawn as plant (was ${was.g} / ${was.kind}), ${sizeTxt} (conservatory layout, biome plant, project decision, 15 Nov 22:10)`);
     return L;
   }
   const hooks = { programRooms: biomeMech };
@@ -5018,7 +5018,7 @@ P['hc-programRooms'] = (function (module) {
         ? `; best sky floor: storey ${c.s} ${c.x.id} ${r2(c.a)} m², ${r2(c.w)} m wide — misses: ${[c.a + 0.05 < minA ? `area < ${minA} m²` : '', c.w + 0.005 < minW ? `width < ${minW} m` : '', c.core ? '' : `no public stair or lift on storey ${c.s}`].filter(Boolean).join('; ') || 'nothing (a family change could place it here)'}`
         : '; no spare floor with nothing above it') + '; placing it needs the ladder (family), not a hook';
     }
-    flags.push(`Layout draft hc-programRooms (flag only): ${txt} (typ_heat_cascade greenhouse minW ${minW} m, ${minA} m²)`);
+    flags.push(`Layout draft hc-programRooms (flag only): ${txt} (heat cascade layout, greenhouse minW ${minW} m, ${minA} m²)`);
     L.hcGreenhouse = { status: st, text: txt };
     return L;
   }

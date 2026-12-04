@@ -40,12 +40,12 @@ function zoneLimits(city,zraw){
    
    
   { const sel=BD.S&&BD.S.sel, sb=base.subB; if(city==='van'&&key==='I-3'&&!assumed&&sb&&sel&&sb.includes(String(sel.id))){ out.notAllowed='subB';
-    out.warn=`This lot is in I-3 sub-area B (I-3 Map 1; our reading of the map). A data centre ("Bulk Data Storage") is a conditional use in sub-area A only, so it is not allowed here; rezoning needed (register van_zdb_i3). The numbers below are drawn for comparison only.`; } }
+    out.warn=`This lot is in I-3 sub-area B (I-3 Map 1; our reading of the map). A data centre ("Bulk Data Storage") is a conditional use in sub-area A only, so it is not allowed here; rezoning needed . The numbers below are drawn for comparison only.`; } }
    
-  if(city==='edm'&&!assumed&&base.path==='rezoning'){ out.notAllowed='majorInd'; out.warn=(out.warn?out.warn+' ':'')+`Zone ${esc(key)} does not permit Major Industrial for a new building, and the City treats large-scale data centres as Major Industrial (no size threshold given, so the tool applies it to every data centre): rezoning needed (register edm_dc_major). The numbers below use ${esc(key)}'s own limits, for comparison only.`; }
+  if(city==='edm'&&!assumed&&base.path==='rezoning'){ out.notAllowed='majorInd'; out.warn=(out.warn?out.warn+' ':'')+`Zone ${esc(key)} does not permit Major Industrial for a new building, and the City treats large-scale data centres as Major Industrial (no size threshold given, so the tool applies it to every data centre): rezoning needed . The numbers below use ${esc(key)}'s own limits, for comparison only.`; }
   out.screen=null;
-  if(city==='edm'&&key==='BE') out.screen={src:'arch_ezbLoad',why:'Edmonton BE s. 5.2: mechanical and electrical equipment, transformers and cooling towers "must be screened from view from Abutting Streets and Sites in non-industrial Zones" (register arch_ezbLoad). The plant is screened by default; "leave it seen" is not offered here.'};
-  else if(city==='edm'&&assumed) out.screen={src:'edmZB5120',why:'This lot\'s zone today is not an industrial zone. Edmonton s. 5.120 subs. 1.1.2: for non-industrial development "All mechanical equipment, except for Solar Collectors, must be concealed by screening" (register edmZB5120). The tool applies it until a rezoning settles which rules hold (our reading ?). "Leave it seen" is not offered here.'};
+  if(city==='edm'&&key==='BE') out.screen={src:'arch_ezbLoad',why:'Edmonton BE s. 5.2: mechanical and electrical equipment, transformers and cooling towers "must be screened from view from Abutting Streets and Sites in non-industrial Zones" . The plant is screened by default; "leave it seen" is not offered here.'};
+  else if(city==='edm'&&assumed) out.screen={src:'edmZB5120',why:'This lot\'s zone today is not an industrial zone. Edmonton s. 5.120 subs. 1.1.2: for non-industrial development "All mechanical equipment, except for Solar Collectors, must be concealed by screening" . The tool applies it until a rezoning settles which rules hold (our reading ?). "Leave it seen" is not offered here.'};
   return out; }
 BD.zoneLimits=zoneLimits;
 
@@ -271,7 +271,7 @@ function model(){
     else BD.plant.roof(m); }
    
   if(BD.eng&&m.plant&&m.plant.s&&m.plant.s.g&&(A.genAt||'yard')==='roof'&&A.gens!=='none'){ const R=BD.eng.R, Lf=m.mwSized*R.pue[1]*1000*R.fuelHours*R.fuelLkWh, RT=BD.data.equipment.roofTank, per=Lf/m.plant.s.gNeed;
-    m.fuel={L:Lf,per,lim:RT.line,at:'roof'}; if(per>RT.line+0.5){ const mwMax=Math.floor(RT.line/(R.pue[1]*1000*R.fuelHours*R.fuelLkWh)*10)/10; m.warn.push(`Generators on the roof: ${R.fuelHours} h of fuel for ${m.mwSized} MW is about ${fmt(Math.round(per/100)*100)} L in each set's tank; on a roof a tank supplying an engine may hold at most 1,250 L, and 2,500 L on one supply line (CSA B139.1.1 6.5.3; register arch_csa_b139). Put the generators in the yard${mwMax>=0.1?`, or test ${mwMax.toFixed(1)} MW or less`:''}.`); } }
+    m.fuel={L:Lf,per,lim:RT.line,at:'roof'}; if(per>RT.line+0.5){ const mwMax=Math.floor(RT.line/(R.pue[1]*1000*R.fuelHours*R.fuelLkWh)*10)/10; m.warn.push(`Generators on the roof: ${R.fuelHours} h of fuel for ${m.mwSized} MW is about ${fmt(Math.round(per/100)*100)} L in each set's tank; on a roof a tank supplying an engine may hold at most 1,250 L, and 2,500 L on one supply line (CSA B139.1.1 6.5.3). Put the generators in the yard${mwMax>=0.1?`, or test ${mwMax.toFixed(1)} MW or less`:''}.`); } }
    
   m.notes=[]; if(m.plant&&m.plant.bigYard) m.notes.push(`Generators: ${m.plant.placed?m.plant.placed.gy:m.plant.genYard} sets in a ${m.plant.bigYard} m deep plant yard: beyond the tested range (no test lot's is deeper than 21.7 m), so this size is not offered as a fit.`);  
    
@@ -291,7 +291,7 @@ function model(){
     try{ A.vis='indoors'; cache.key=null; m2=model(); }catch(e){ console.warn(e); m2=null; } finally{ A.vis=keepV; roomTry=false; }
     if(m2&&m2.noise&&!m2.noise.block){ const w=m.noise.worst;
       m2.noiseRoom={worst:w,block:m.noise.block,src:'arch_nz_nswDcNoise'};
-      m2.notes.unshift(`Noise: needs the roof cooling plant in an enclosed plant room. On the roof, even with ${m.noise.mit&&m.noise.mit.tried&&m.noise.mit.tried.includes('ln+scr')?'low-noise chillers and a solid screen':'the modelled measures'}, it would give about ${w?Math.round(w.lo)+' dBA at '+(w.addr||'a neighbouring lot')+' ('+w.zt+'), '+Math.round(w.d)+' m away, over the '+w.Ls+' dBA night limit ('+w.sec+')':'more than the night limit'}. The plant room is the next measure, and the least that passes; its floor comes out of the building (register arch_nz_nswDcNoise).`);
+      m2.notes.unshift(`Noise: needs the roof cooling plant in an enclosed plant room. On the roof, even with ${m.noise.mit&&m.noise.mit.tried&&m.noise.mit.tried.includes('ln+scr')?'low-noise chillers and a solid screen':'the modelled measures'}, it would give about ${w?Math.round(w.lo)+' dBA at '+(w.addr||'a neighbouring lot')+' ('+w.zt+'), '+Math.round(w.d)+' m away, over the '+w.Ls+' dBA night limit ('+w.sec+')':'more than the night limit'}. The plant room is the next measure, and the least that passes; its floor comes out of the building .`);
       cache={key,m:m2}; return m2; } }
   m.grade=gradeInfo(s,A);  
   cache={key,m}; return m; }
@@ -551,7 +551,7 @@ function card(step){
     h+=`<p class="sub">${draft('Standby generators carry the load if the grid fails; batteries (UPS) carry it for the minutes until they start. Shown as generic equipment only.')}</p>
     ${ch('gens',[{v:'yes',t:'Standby generators',def:true,s:'sized to the peak load'},{v:'none',t:'None',s:'relies on the grid and UPS batteries only'}],A.gens)}
     ${A.gens!=='none'?`<h3>Where</h3>${ch('genAt',[{v:'yard',t:'Yard',def:true},{v:'roof',t:'Roof',s:'done on a Paris-region conversion (DRIEE 2010); heavy'}],A.genAt)}<h3>Spares</h3>${ch('genSpares',[{v:'n',t:'None (N)'},{v:'n1',t:'One spare (N+1)',def:true},{v:'2n',t:'Double (2N)'}],A.genSpares)}`:''}
-    <p class="sub">UPS batteries sit inside, in the electrical rooms (about 2.4–3.3 m² per MW for the UPS plus 1.0–1.8 m² for lithium-ion batteries; manufacturer claims, register component_space).</p>${'' }
+    <p class="sub">UPS batteries sit inside, in the electrical rooms (about 2.4–3.3 m² per MW for the UPS plus 1.0–1.8 m² for lithium-ion batteries; manufacturer claims).</p>${'' }
     ${P.genLines?`<h3>Sized from the load</h3><ul class="lim">${P.genLines.map(l=>`<li>${l}</li>`).join('')}</ul>`:''}`;
   }
   if(m.warn.length) h+=m.warn.map(w=>`<div class="warnbox">${esc(w)}</div>`).join('');
@@ -574,13 +574,13 @@ function card(step){
 function changed(step){ const A=BD.S.answers; A.mw=null; if(A.built==='existing'&&A.foot==='max') {} BD.modelReset(); card(step); if(BD.S.view2==='fits') BD.fitsView(); else BD.card(); }
  
 function sideBox(){ const m=model(); if(!m||!m.F) return ''; const A=BD.S.answers;
-  return `<div class="dside"><h3>What each side faces</h3>${sideHTML(m)}${linesHTML(m)}<p class="sub">${m.side&&m.side.any?'The street end is the front; the rear yard and loading go to the other end.':'No street was found beside this lot in the City\'s street file, so which end faces the street is not known; the rear yard and loading are put at one end.'} <a href="#" id="flip">Swap the ends</a>${A.flip?' (swapped)':''}</p>${A.flip&&m.side&&m.side.any?`<div class="warnbox">Swapped: the rear yard and loading now face the street.${m.city==='edm'&&m.Z&&m.Z.key==='BE'?' BE s. 2.120 5.8 keeps loading from between a building and a street (register arch_hb_edmBE).':''}</div>`:''}</div>`; }
+  return `<div class="dside"><h3>What each side faces</h3>${sideHTML(m)}${linesHTML(m)}<p class="sub">${m.side&&m.side.any?'The street end is the front; the rear yard and loading go to the other end.':'No street was found beside this lot in the City\'s street file, so which end faces the street is not known; the rear yard and loading are put at one end.'} <a href="#" id="flip">Swap the ends</a>${A.flip?' (swapped)':''}</p>${A.flip&&m.side&&m.side.any?`<div class="warnbox">Swapped: the rear yard and loading now face the street.${m.city==='edm'&&m.Z&&m.Z.key==='BE'?' BE s. 2.120 5.8 keeps loading from between a building and a street .':''}</div>`:''}</div>`; }
  
 function subBox(){ const m=model(); if(!m||!m.Z||m.Z.assumed||m.city!=='van') return ''; const A=BD.S.answers, k=m.Z.key;
   if(k==='FC-2'){ const o=[['','Not chosen'],['A','A'],['B','B'],['C1','C1'],['C2','C2'],['D','D'],['E','E']];
-    return `<div class="dside"><h3>FC-2 sub-area</h3><p class="sub">Floor area and height differ by sub-area (FC-2 ss. 3.1–3.4; register van_zdb_fc2). The tool does not map them: check the FC-2 map.</p><label class="dnum">Sub-area <select data-zsub="fcSub">${o.map(([v,t])=>`<option value="${v}"${(A.fcSub||'')===v?' selected':''}>${t}</option>`).join('')}</select></label></div>`; }
-  if(k==='I-2') return `<div class="dside"><h3>I-2 sub-area</h3><p class="sub">Sub-area B has its own yards and limits (I-2 s. 3.2; register van_zdb_i2). The tool does not map it: check Map 1.</p><label class="dnum">Sub-area <select data-zsub="subB"><option value=""${A.subB?'':' selected'}>Not in sub-area B</option><option value="1"${A.subB?' selected':''}>In sub-area B</option></select></label></div>`;
-  if(k==='I-3') return `<div class="dside"><p class="sub">I-3: a data centre is allowed only in sub-area A (I-3 s. 2.1; register van_zdb_i3). The tool does not map the sub-areas: check the I-3 map.</p></div>`;
+    return `<div class="dside"><h3>FC-2 sub-area</h3><p class="sub">Floor area and height differ by sub-area (FC-2 ss. 3.1–3.4). The tool does not map them: check the FC-2 map.</p><label class="dnum">Sub-area <select data-zsub="fcSub">${o.map(([v,t])=>`<option value="${v}"${(A.fcSub||'')===v?' selected':''}>${t}</option>`).join('')}</select></label></div>`; }
+  if(k==='I-2') return `<div class="dside"><h3>I-2 sub-area</h3><p class="sub">Sub-area B has its own yards and limits (I-2 s. 3.2). The tool does not map it: check Map 1.</p><label class="dnum">Sub-area <select data-zsub="subB"><option value=""${A.subB?'':' selected'}>Not in sub-area B</option><option value="1"${A.subB?' selected':''}>In sub-area B</option></select></label></div>`;
+  if(k==='I-3') return `<div class="dside"><p class="sub">I-3: a data centre is allowed only in sub-area A (I-3 s. 2.1). The tool does not map the sub-areas: check the I-3 map.</p></div>`;
   return ''; }
 BD.setup={card,model,STEPS,start:()=>card(1),sideBox,subBox};
 

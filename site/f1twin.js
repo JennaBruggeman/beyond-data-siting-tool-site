@@ -30,6 +30,7 @@ let TCP=null; const TC={}; const cardsLoad=()=>TCP||(TCP=fetch('data/twin_cards.
 const card=id=>{ if(MODE!=='lc30'||!id) return null; return TC[String(id).replace(/^lib_/,'')]||null; };
  
 const keyLines=(id,total,pubColour)=>{ const t=card(id); if(!t||!(+total>0)) return null; const p=v=>+((+v||0)/total*100).toFixed(1), sw=c=>`<svg width="12" height="12" aria-hidden="true"><rect x=".5" y=".5" width="11" height="11" rx="2" fill="${c}" stroke="rgba(30,42,71,.35)"/></svg>`;
-  return { hallPct:p(t.hallM2), html:[+t.freedPublicM2>0?`<span class="f1m-lg">${sw(pubColour||'#F28C38')}Public flex, freed from the hall by the 30 kW twin ${p(t.freedPublicM2)} %</span>`:'',+t.freedStorageM2>0?`<span class="f1m-lg">${sw('#E3E6EB')}Storage, freed from the hall by the 30 kW twin ${p(t.freedStorageM2)} %</span>`:''].join('') }; };
+  const up=[t.stairUpM2,t.stairCarriedUpM2,t.publicCoreUpM2].map(Number).find(v=>isFinite(v));    
+  return { hallPct:p(t.hallM2), html:[+t.freedPublicM2>0?`<span class="f1m-lg">${sw(pubColour||'#F28C38')}Public flex, freed from the hall by the 30 kW twin ${p(t.freedPublicM2)} %</span>`:'',+t.freedStorageM2>0?`<span class="f1m-lg">${sw('#E3E6EB')}Storage, freed from the hall by the 30 kW twin ${p(t.freedStorageM2)} %</span>`:'',up>0?`<span class="f1m-lg">${sw('#8E949C')}Public stair carried up, ${Math.round(up).toLocaleString('en-CA')} m²</span>`:''].join('') }; };
 BD.f1twin={now,figs,cardsLoad,card,keyLines,hdOnly,fitsHD,HD_ONLY_LINE,HD_DRAWN_LINE,mode:()=>MODE,on:()=>MODE==='lc30',set,load,loaded,get,has,LINE,RACK_SRC,HALL_SRC,CDU_SRC,HEAT_SRC,COP_SRC};
 })();

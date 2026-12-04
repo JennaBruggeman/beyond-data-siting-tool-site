@@ -309,12 +309,12 @@ function secureKey(){ const M=state.M; if(!M||!M.ring||M.existing) return ''; co
 const FENCE_YARD_MAX=1.9;  
 function fenceRuns(M){ const FR=fenceLine(M); return BD.yardRuns?BD.yardRuns(M,FR):[]; }
 function fenceYardNote(M){ if(M.city==='van') return '';   const RU=fenceRuns(M), inY=RU.filter(p=>p.yard); if(!inY.length) return ''; const len=Math.round(inY.reduce((s,p)=>s+p.len,0)), kinds=[...new Set(inY.map(p=>p.yard==='unclear'?'unclear (?)':p.yard==='flank'?'flanking side':p.yard))].join(' and ');
-  return `<b class="k">Fence in a setback:</b> about ${BD.fmt(len)} m of it runs inside the ${kinds} setback, where the lot line is angled. A fence is a structure and setbacks apply to development (Bylaw 20001 s. 8.20; register arch_per_edmFence; our reading ?). `; }
+  return `<b class="k">Fence in a setback:</b> about ${BD.fmt(len)} m of it runs inside the ${kinds} setback, where the lot line is angled. A fence is a structure and setbacks apply to development (Bylaw 20001 s. 8.20; our reading ?). `; }
  
 function fenceLine(M){ return M.yardLine&&M.yardLine.length>=6?M.yardLine:M.yardRect?BD.geo.clip(M.ring,M.yardRect):M.ring; }  
 function fenceWhy(M){ const y=(M.Z&&M.Z.yards)||null, any=y&&(y.front||y.side||y.rear);
-  if(M.city==='van') return any?`It stands on the line of the required yards (front ${y.front} m, sides ${y.side} m, rear ${y.rear} m), not on the lot line: a fence in a required yard may be at most 1.9 m (Zoning and Development By-law s. 10.10.3; register arch_per_vanS10). A higher fence there only if the Director of Planning permits it (s. 10.10.6).`:`No required yards in this zone as read, so it stands on the lot line (a fence in a required yard would be capped at 1.9 m, s. 10.10.3; register arch_per_vanS10).`;
-  return any?`It stands behind the ${y.front} m street setback, not on the lot line: a fence is a structure and setbacks apply to development (Bylaw 20001 s. 8.20; register arch_per_edmFence; our reading ?).`:'No setbacks in this zone as read, so it stands on the lot line (register arch_per_edmFence).'; }
+  if(M.city==='van') return any?`It stands on the line of the required yards (front ${y.front} m, sides ${y.side} m, rear ${y.rear} m), not on the lot line: a fence in a required yard may be at most 1.9 m (Zoning and Development By-law s. 10.10.3). A higher fence there only if the Director of Planning permits it (s. 10.10.6).`:`No required yards in this zone as read, so it stands on the lot line (a fence in a required yard would be capped at 1.9 m, s. 10.10.3).`;
+  return any?`It stands behind the ${y.front} m street setback, not on the lot line: a fence is a structure and setbacks apply to development (Bylaw 20001 s. 8.20; our reading ?).`:'No setbacks in this zone as read, so it stands on the lot line .'; }
 function secureDraw(){ const M=state.M; if(state.slG){ state.dc.remove(state.slG); state.slG=null; } const m=state.secure||'off'; if(!M||!M.ring||M.existing||m==='off') return;
   const g=new T.Group(); state.slG=g; state.dc.add(g); const hall=M.serverFoot||M.foot;
   if(m==='on'){ const fH=1.9;  

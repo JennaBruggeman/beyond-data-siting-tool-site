@@ -19,11 +19,13 @@ async function pickBest(e){ await oldF(); const all=allOf(e), ok=all.filter(p=>!
   if(!badOf(e.best)) return {p:e.best,pulled:0};
   if(ok.length) return {p:ok.slice().sort((a,b)=>(+b.MW||0)-(+a.MW||0))[0],pulled:all.length-ok.length};
   return {p:Object.assign({},e.best,{old:badOf(e.best)}),pulled:0}; }
+ 
+let EPUB=null; const edmMW=async(id)=>{ if(EPUB===null){ try{ const r=await fetch((BD.ASSET_BASE||'')+'data/edm_public.json'); const j=r.ok?await r.json():null; EPUB={}; ((j&&j.layouts)||[]).forEach(l=>{ if(l&&l.id&&l.MW!=null) EPUB[l.id]=+l.MW; }); }catch(e){ EPUB={}; } } return EPUB[id]!=null&&isFinite(EPUB[id])?EPUB[id]:null; };
 async function forLot(x){ const lot=x&&x.sel&&String(x.sel.id); if(!lot||(x.city!=='van'&&x.city!=='edm')) return {source:'rough',label:'rough size, no plan index for this city yet'};
   if(x.city==='edm'&&current(lot)){ let ch=null; try{ ch=BD.f1pick3&&BD.f1pick3.chosen?await BD.f1pick3.chosen(x,{raw:true}):null; }catch(e){}
     if(ch){ const I=await index('edm'), e=I&&I.index&&I.index[lot], r=e&&[e.best,...(e.alternatives||[])].filter(Boolean).find(p=>p.plan===ch.id)||{}; await oldF(); const od=oldRows(ch.id); return Object.assign({},r,{source:'chosen',edm:true,plan:ch.id,typology:ch.typology,MW:+ch.MW,storeys:(ch.storeys||[]).length,label:`your chosen layout (current library): ${TN(ch.typology)}`},od?{old:od}:{}); } }
   if(x.city==='edm'){ const I=await index('edm'), e=I&&I.index&&I.index[lot];    
-    if(e&&e.status==='plan fits'&&e.best){ const B=(await pickBest(e)).p; return Object.assign({source:'best',edm:true,label:`${(BD.f1hc?BD.f1hc():'the highest-capacity layout for your filters')}: ${TN(B.typology)}`},B); }
+    if(e&&e.status==='plan fits'&&e.best){ const B=(await pickBest(e)).p, mw=await edmMW(B.plan); return Object.assign({source:'best',edm:true,label:`${(BD.f1hc?BD.f1hc():'the highest-capacity layout for your filters')}: ${TN(B.typology)}`},B,mw!=null?{MW:mw}:{}); }
     return {source:'rough',label:'rough size, no layout fits this lot (current library)'}; }
   let ch=null; try{ ch=BD.f1pick3&&BD.f1pick3.chosen?await BD.f1pick3.chosen(x,{raw:true}):null; }catch(e){}
   if(ch){ const s1=(ch.storeys||[]).find(s=>s.st===1); const fp=s1?(s1.zones||[]).reduce((a,z)=>a+(+z.area||0),0):null; const gens=(ch.plant||[]).filter(q=>/gen/i.test(q.kind||q.name||q.type||'')).length||null;
