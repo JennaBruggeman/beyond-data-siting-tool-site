@@ -81,7 +81,7 @@ Built by `publish/build_public.py` from `tool/` (13 Nov 2026). 3309 files, 384.0
 |---|---:|---|---|
 | `.nojekyll` | 0 | The public version’s own pages (publish/make_pages.py) and this list | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
 | `addons.js` | 57,177 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
-| `arch.js` | 101,629 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `arch.js` | 101,639 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `arch_programs.json` | 86,504 | The project’s research compilations and tool logic, each figure cited; operator figures labelled as claims | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
 | `cards.js` | 67,689 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `census_edm.json` | 2,784,484 | Statistics Canada, Census of Population 2021 and dissemination area boundaries | Statistics Canada Open Licence |
@@ -667,13 +667,13 @@ Built by `publish/build_public.py` from `tool/` (13 Nov 2026). 3309 files, 384.0
 | `data/zones.json` | 22,756 | The project’s figures with their cited sources (register ids per entry); operator figures labelled as claims | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
 | `dcrooms.js` | 7,619 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `decide.js` | 28,116 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
-| `engine.js` | 130,797 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `engine.js` | 130,790 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `ev_edm.json` | 5,617 | Natural Resources Canada, Electric Charging and Alternative Fuelling Stations Locator | Open Government Licence – Canada |
 | `ev_van.json` | 14,070 | Natural Resources Canada, Electric Charging and Alternative Fuelling Stations Locator | Open Government Licence – Canada |
 | `explain.js` | 24,651 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
-| `extras.js` | 28,528 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `extras.js` | 28,527 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1.css` | 54,517 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
-| `f1.js` | 51,170 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `f1.js` | 52,134 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1/anim/airflow/airflow.js` | 29,969 | Equipment animations drawn for the tool (and their landing still) (the project’s own, generic drawings; equipment sizes from manufacturers’ published data, labelled as claims) | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
 | `f1/anim/airflow/airflow.json` | 2,470 | Equipment animations drawn for the tool (and their landing still) (the project’s own, generic drawings; equipment sizes from manufacturers’ published data, labelled as claims) | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
 | `f1/anim/airflow/airflow_still.png` | 78,006 | Equipment animations drawn for the tool (and their landing still) (the project’s own, generic drawings; equipment sizes from manufacturers’ published data, labelled as claims) | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
@@ -2613,23 +2613,23 @@ Built by `publish/build_public.py` from `tool/` (13 Nov 2026). 3309 files, 384.0
 | `f1anim.js` | 5,470 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1approvals.js` | 13,155 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1arch.js` | 13,611 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
-| `f1arch2.js` | 35,454 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
-| `f1arch_checks.js` | 78,732 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `f1arch2.js` | 36,336 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `f1arch_checks.js` | 78,747 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1arch_site.js` | 42,776 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1arch_typ.js` | 33,463 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1arch_vis.js` | 41,338 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1art.js` | 9,393 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1best.js` | 14,128 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1card7.js` | 20,801 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
-| `f1cards.js` | 27,042 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `f1cards.js` | 26,999 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1dcmap.js` | 15,004 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1dcpage.js` | 14,355 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1dcpanel.js` | 8,410 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1decides.js` | 17,610 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1deeplink.js` | 1,452 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
-| `f1edmlive.js` | 28,673 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `f1edmlive.js` | 28,763 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1eng2.js` | 17,687 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
-| `f1eng_a.js` | 67,551 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `f1eng_a.js` | 67,683 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1eng_b.js` | 56,191 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1eng_district.js` | 76,551 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1flood.js` | 5,991 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
@@ -2649,7 +2649,7 @@ Built by `publish/build_public.py` from `tool/` (13 Nov 2026). 3309 files, 384.0
 | `f1map.js` | 20,317 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1massing.js` | 42,061 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1muni_a.js` | 52,729 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
-| `f1muni_b.js` | 56,871 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `f1muni_b.js` | 56,868 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1nointernal.js` | 2,870 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1noq.js` | 3,122 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1pick3.js` | 43,077 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
@@ -2659,17 +2659,17 @@ Built by `publish/build_public.py` from `tool/` (13 Nov 2026). 3309 files, 384.0
 | `f1plantdraw.js` | 2,000 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1racks.js` | 27,145 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1report8.js` | 29,492 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
-| `f1reportA3.js` | 47,230 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `f1reportA3.js` | 47,553 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1reportA3v5.js` | 24,265 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
-| `f1res.js` | 57,195 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `f1res.js` | 57,193 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1rooms.js` | 14,569 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1scrub.js` | 2,161 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
-| `f1site2.js` | 22,004 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `f1site2.js` | 22,008 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1siteplan.js` | 30,431 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
-| `f1siteplan2.js` | 18,574 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `f1siteplan2.js` | 18,655 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1streets.js` | 4,057 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1tokens.js` | 1,188 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
-| `f1twin.js` | 4,139 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `f1twin.js` | 4,450 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1typ.js` | 14,626 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1zones.js` | 21,849 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `flow.js` | 34,882 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
@@ -2688,7 +2688,7 @@ Built by `publish/build_public.py` from `tool/` (13 Nov 2026). 3309 files, 384.0
 | `hero3d.js` | 42,139 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `howdc.html` | 4,900 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `hub.js` | 487,315 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
-| `hubchecks.js` | 502,736 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `hubchecks.js` | 502,733 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `index.html` | 94,933 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `kit3d.js` | 28,831 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `lidar_tiles_city.json` | 2,517 | The project’s research compilations and tool logic, each figure cited; operator figures labelled as claims | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
@@ -2776,7 +2776,7 @@ Built by `publish/build_public.py` from `tool/` (13 Nov 2026). 3309 files, 384.0
 | `scene3d.js` | 61,721 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `sheet.js` | 15,275 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `shore.json` | 329,546 | Natural Resources Canada, CanVec 50K (hydro; transformer stations) | Open Government Licence – Canada |
-| `site.js` | 75,637 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `site.js` | 75,636 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `sources.html` | 12,036 | The public version’s own pages (publish/make_pages.py) and this list | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
 | `stage.js` | 7,920 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `streetnames.js` | 4,673 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |

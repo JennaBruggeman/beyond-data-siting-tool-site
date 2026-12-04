@@ -1755,9 +1755,9 @@ function commonChecks(G, cfg, m) {
     [!ze.length ? '?' : ze.every(([, n]) => n >= 2) ? 'pass' : 'fail', 'Two exits from every zone', `${C} 3.4.2.1; spec rule 6; `, ze.map(([z, n]) => `${z} ${n}`).join(' · ') + ' exits reached (distinct exterior doors, yard doors and exit stairs; loading doors and public doors with no clear route to a street not counted)'],
     [sRef, 'Refuge minimum', 'spec Part 1 (refuge main room); project decision, 8 Nov: 50 people at 3.5 m²', `${n0(m.ref_counted)} m² clear, counted → ${m.people} people ≥ 50; largest refuge room ${n0(mr)} m² clear ` + (small ? '(small lot: refuge and shelter count together)' : '≥ 175') + ' (clear = inside the walls: 0.15 m off fire and exterior walls, 0.05 m off partitions, project decision, 11 Nov)'],
     ['pass', 'Loading count and size', cfg.city === 'van' ? 'Parking By-law 5.1.5, 5.2.3, 5.2.5, 5.2.9, 5.5.1.2' : 'Zoning Bylaw 20001 s. 5.80 Table 7.2', `${m.nb} needed; drawn count from the plan (; see Loading)`],
-    m.genkw === 300 ? ['?', 'Generator test noise', cfg.city === 'van' ? 'By-law 6555 s. 4.1(c)' : 'Bylaw C14600 s. 21', `${m.ngen} small sets (300 kW): no sourced noise figure: check in design (project decision, 11 Nov)`]
+    m.genkw === 300 ? ['?', 'Generator test noise', cfg.city === 'van' ? 'By-law 6555 s. 4.1(c)' : 'Bylaw 14600 s. 21', `${m.ngen} small sets (300 kW): no sourced noise figure: check in design (project decision, 11 Nov)`]
       : cfg.city === 'van' ? ['flag', 'Generator test noise', 'By-law 6555 s. 4.1(c)', `one set ${n1(m.gen1)} ≤ 80 dBA at 6.1 m; ${m.ngen} together ${n1(m.genall)}: test one at a time (maker claim, our arithmetic)`]
-      : ['?', 'Generator test noise', 'Bylaw C14600 s. 21', `one set ${n1(m.gen1)} dBA at 6.1 m (maker claim); limit 85 dBA at a non-residential lot line: distance to the lines not modelled`],
+      : ['?', 'Generator test noise', 'Bylaw 14600 s. 21', `one set ${n1(m.gen1)} dBA at 6.1 m (maker claim); limit 85 dBA at a non-residential lot line: distance to the lines not modelled`],
     intakeRow(G, cfg, C), sizingRow(G, cfg, m), hubsetRow(G, cfg, m), batteryRow(G, cfg, m), bondRow(G, cfg.city === 'edm' ? 'E' : 'V'),
     ['?', 'Hall heat used by the hub', 'project decision, 11 Nov', "share of the hall's heat the hub uses: ? (the hub's heat demand is not sourced: space heat is ? in the NECB 2020 build-up): provisional"],
     ['?', 'Seismic importance', `${C} Table 4.1.2.1; 4.1.8.1 (IE)`, 'High: the refuge is a building likely to be used as a post-disaster shelter (Table 4.1.2.1), IE 1.3; '
@@ -4400,7 +4400,7 @@ function chillerLw() { const a = AFC.L / 2 + 1, b = AFC.W / 2 + 1, c = AFC.H + 1
 function segRectD(r, a, b) {   const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / 0.1)); let m = Infinity;
   for (let i = 0; i <= n; i++) { const p = [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]; m = Math.min(m, Math.hypot(Math.max(r[0] - p[0], 0, p[0] - r[1]), Math.max(r[2] - p[1], 0, p[1] - r[3]))); } return m; }
 function e8ChillerNoiseRow(G, cfg, opt = {}) {
-  const van = (cfg && cfg.city) === 'van', src = (van ? 'By-law 6555 s. 2.3(b)' : 'Bylaw C14600 ss. 19-22') + '; Vertiv SL-71060 (FIZ135, maker claim); project decision, 13 Nov (flag)';
+  const van = (cfg && cfg.city) === 'van', src = (van ? 'By-law 6555 s. 2.3(b)' : 'Bylaw 14600 ss. 19-22') + '; Vertiv SL-71060 (FIZ135, maker claim); project decision, 13 Nov (flag)';
   const rr = p => Array.isArray(p.r[0]) ? p.r[0] : p.r;
   const units = (G.PLANT || []).filter(p => p.id.startsWith('c')).map(p => ['c' + p.id.slice(1), rr(p)]).concat((G.CHILL || []).map((r, i) => [`c${i + 1}`, r]));
   if (!units.length) return { id: 'E8', title: 'Chiller noise', status: 'pass', text: 'no chillers drawn', src };

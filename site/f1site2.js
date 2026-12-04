@@ -36,7 +36,7 @@ function maps(S,tiles){ const F=frame(S.c), P=F.P, hit=b=>!(b[2]<F.bb[0]||b[0]>F
     (t.bld||[]).forEach((b,n)=>{ const bb=[Math.min(...b.r.filter((v,i)=>!(i%2))),Math.min(...b.r.filter((v,i)=>i%2)),Math.max(...b.r.filter((v,i)=>!(i%2))),Math.max(...b.r.filter((v,i)=>i%2))]; if(!hit(bb)) return; const id=t.key+':'+n, UT=USES&&USES.tiles&&USES.tiles[t.key], u=UT&&UT.u?UT.u[n]:null, sr=UT&&UT.s?UT.s[n]:null; bld.push({d:ring(b.r,P),id:BI[id]?id:null,c:P(b.c[0],b.c[1]),u,sr,lv:lvl(u,sr)}); }); }
    
   const lotPts=[]; if(selfR) for(let i=0;i<selfR.length;i+=2) lotPts.push(P(selfR[i],selfR[i+1]));
-  const ST=BD.f1streets?BD.f1streets.svg(S.lot,P,PRINT?{W,H,fs:6,collFs:6,lotPts,max:6,minRun:0.4,cls:'f1m-lab'}:{W,H,fs:6,collFs:21,lotPts,max:6,minRun:0.4}):'';
+  const ST=BD.f1streets?BD.f1streets.svg(S.lot,P,PRINT?{W,H,fs:9,collFs:9,lotPts,max:6,minRun:0.4,cls:'f1m-lab'}    :{W,H,fs:6,collFs:21,lotPts,max:6,minRun:0.4}):'';
   const lot=par.filter(p=>p.self).map(p=>`<path d="${p.d}" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`).join('');
   const pk=(m,kind,id)=>id?` data-pk="${m}|${kind}|${esc(id)}" style="cursor:pointer"`:'';
   const svg=(m,body,label)=>`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}" data-map data-map-city="van" data-map-bb="${F.bb.join(',')}" data-map-frame="${W},${H},0" data-map-detail="labels" data-map-max="8" data-site-map="${m}"><rect x="0" y="0" width="${W}" height="${H}" fill="${BASE}"/>${body}${lot}${ST}</svg>`;

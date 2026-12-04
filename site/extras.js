@@ -185,7 +185,7 @@ function citiesView(){
    ['Solar yield, roof','892–1,007 kWh per kWp a year','944–1,244 kWh per kWp a year','NRCan municipal values (flat to latitude tilt)','record'],
    ['Solar yield, south wall','716 kWh per kWp a year','989 kWh per kWp a year','NRCan municipal values (vertical)','record'],
    ['Rain','about 1,160 mm a year','about 420 mm a year','ECCC Normals 1991–2020','record'],
-   ['Night noise limit next to homes','45–55 dBA by zone (By-law 6555)','50 dBA (Bylaw C14600)','city by-laws','record'],
+   ['Night noise limit next to homes','45–55 dBA by zone (By-law 6555)','50 dBA (Bylaw 14600)','city by-laws','record'],
    ['Getting power','2026 Call: must curtail ≥10% of load on 24 h notice, ≥144 h a year; no new downtown feeder positions from fiscal 2027 to about 2032, temporary measures in between','AESO interim limit of 1,200 MW for new large loads, fully allocated; data centres ≥75 MW may tether to their own new generation or storage, and are cut first in mandatory load shedding','BC Hydro 2026 RFA; Alta Reg 117/2026; AESO 2025, 2026','record'],
    ['Where heat could go','NEU: compulsory connection inside its area; heat sent back credited at 50%','Blatchford: compulsory connection inside its service area (Bylaw C17943 s. 6); service area approximate in the tool (property-record hull, not Schedule A)','By-law 9552; Bylaw C17943','record'],
    ['Electricity price','BC Hydro large general service 6.79 ¢/kWh + $13.83/kW a month (Electric Tariff RS 1600–1611, in effect from 1 April 2026)','Alberta pool averaged $43.68/MWh in 2025, plus wires charges','BC Hydro 2026; AESO 2025','record'],

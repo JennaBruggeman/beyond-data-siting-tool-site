@@ -101,7 +101,7 @@ function fromEdm(L,Y){ const w=L.widthM, d=L.depthM, s1=(Y.storeys||[]).find(q=>
   let bx=(w-bw)/2, by=m; let yw=bw, yd=ya/yw; if(by+bd+yd>d-m){ yd=Math.max(1,d-m-(by+bd)); yw=Math.min(w-2*m,ya/yd); } let yx=(w-yw)/2, yy=by+bd, tw=Math.sqrt(ta); let tx=Math.min(w-m-tw,yx+yw+2); if(tx<m) tx=m; const ty=yy;
   const U=y=>y-d/2, V=x=>x-w/2;    
   return {simplified:true,lot:[[U(0),V(0)],[U(0),V(w)],[U(d),V(w)],[U(d),V(0)]],footprint:[[[U(by),V(bx)],[U(by),V(bx+bw)],[U(by+bd),V(bx+bw)],[U(by+bd),V(bx)]]],
-    yard:{rings:[[[U(yy),V(yx)],[U(yy),V(yx+yw)],[U(yy+yd),V(yx+yw)],[U(yy+yd),V(yx)]]],area:ya,pctOfLot:Y.yard&&Y.yard.pctOfLot},court:ta?[U(ty),U(ty+tw),V(tx),V(tx+tw)]:null,plant:[],plantCounts:Y.plant||null,doors:[],lanes:[],north:null,
+    yard:{rings:[[[U(yy),V(yx)],[U(yy),V(yx+yw)],[U(yy+yd),V(yx+yw)],[U(yy+yd),V(yx)]]],area:ya,pctOfLot:(()=>{ const A=+(L.outlineAreaM2||L.areaM2)||0; return A>0&&ya>0?Math.round(ya/A*1000)/10:null; })()}    ,court:ta?[U(ty),U(ty+tw),V(tx),V(tx+tw)]:null,plant:[],plantCounts:Y.plant||null,doors:[],lanes:[],north:null,
     credit:'Simplified lot shape at its size (the lot outline is not published here); building, plant yard and truck court drawn as blocks at their own areas, placed schematically.'}; }
 BD.f1siteplan2={render:render2,fromEdm};
 })();
