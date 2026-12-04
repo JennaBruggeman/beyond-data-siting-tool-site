@@ -292,7 +292,10 @@ async function noiseData(x,M){ const s=x.sel, nc=M.noise, pc=nc&&nc.src, r=arr(s
    
   for(const l of lots){ if(l.v) continue; if(ringNear(r,l.r)<3) adj.push(l); }
   return {lots:lots.filter(l=>l.v).sort((a,b)=>a.v.d-b.v.d),untested:adj,pc,nc}; }
-C.add(T,'Noise',{async build(x){
+ 
+const NB14600=v=>typeof v==='string'?v.replace(/\bBylaw C?14600\b/g,'Bylaw\u00a014600'):Array.isArray(v)?v.map(NB14600):v&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype?Object.fromEntries(Object.entries(v).map(([k,w])=>[k,NB14600(w)])):v;
+C.add(T,'Noise',{async build(x){ return NB14600(await noiseBuild(x)); }});
+async function noiseBuild(x){
   const M=await x.eng(); if(!M||!M.ring) return {draw:'<p class="f1v-empty">No lot loaded.</p>'};
   const D=await noiseData(x,M); if(!D) return {draw:'<p class="f1v-empty">The noise check did not run for this set-up.</p>'};
   const nc=D.nc, city=x.city, LOT=D.lots, near=LOT.slice(0,60), R=BD.eng.R;
@@ -340,7 +343,7 @@ C.add(T,'Noise',{async build(x){
     rows:[['Worst case',worstTxt],['A measure that would pass (unproven)',mitTxt.replace(/^Noise: /,'')+' Unproven: a later acoustic study decides.'],...(nc.emptyLotNote?[['Empty lot next door',String(nc.emptyLotNote).replace(/^limiting/,'Limiting')]]:[]),['Cooling plant sits',plantSits],['Sound power of the plant',`${n0(nc.lw[0])}–${n0(nc.lw[1])} dBA (${nc.n} units; maker claims)`],['Lots checked for noise',`${n0(nc.tested)} lots within the check’s radius (not the heat receivers)`],['Generator testing',gen?gen.replace(/^Generator test \(/,'(').split(': ').slice(1).join(': ').slice(0,200):'?']],
     more:[['The lot’s own lines',lineTbl],['Generator test',`<p>${esc(genRule||'not in the tool')}</p>${gen?`<p>${esc(gen)}</p>`:''}`],['Method',`<p>Lp = Lw − 20 log r − 8 (free field over hard ground), r the distance from the plant to the lot’s nearest point, at least 5 m; groups of units are summed in dB. Unit ratings are maker claims (a quieter and a standard rating are both tried). Measures are tried in order: none, low-noise chillers or night fan speed, a screen, then a plant room (−${nc.mit&&nc.mit.room?nc.mit.room.dB:BD.eng.NMIT.room.dB} dB, NSW 2021 terms). Unit housings and silencers get no credit.</p>`]],
     src:['Levels and limits: the tool’s noise check, Lp = Lw − 20 log r − 8; limits from the receiving lot’s zone under '+(city==='van'?'Noise Control By-law 6555, s. 2.3(b)':'Bylaw C14600, ss. 20 and 22')+'.','Unit Lw: tool/data/noise.json (lwUnit, lwUnitDry; manufacturer claims).','Plant room −25 dB: NSW 2021, Table 4-5.','Generator testing: the generator-test rule (van6555s41c; edm14600s19to24); the note above is the tool’s own check.','Lots, zones and buildings: loaded tiles as the tool holds them.'+(city==='van'?' Every neighbouring lot is tested, with or without a building (8 Nov 2026): By-law 6555 s. 1.2 puts the point of reception outside “the property occupied by the recipient”; that an empty lot has one is our reading.':''),C.CONTEXT_SRC(city)],
-    missing:[...(D.untested.length?[`${D.untested.length} adjoining lot(s) not tested`]:[]),'level at the own lot lines (the tool tests receiving lots, not the lot’s own lines)']}; }});
+    missing:[...(D.untested.length?[`${D.untested.length} adjoining lot(s) not tested`]:[]),'level at the own lot lines (the tool tests receiving lots, not the lot’s own lines)']}; }
  
 if(!window.__bdNoisePick){ window.__bdNoisePick=1; document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('path[data-noise]'); if(!t) return; const w=t.closest('.f1c-eng-a-wrap'), out=w&&w.querySelector('.f1c-noise-pick'); if(!out) return;
   const [a,lv,L,lv0,d]=t.dataset.noise.split('|'); out.textContent=`${a}, ${d} m from the plant: ${lv0} dBA in open air (${lv} dBA with a measure, unproven), night limit ${L} dBA.`;

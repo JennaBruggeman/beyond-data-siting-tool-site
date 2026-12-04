@@ -28,10 +28,12 @@ function floodOf(r){
   const still=/still creek/i.test(f.which||'')&&!(+f.fcl_m>0);
   const chip=still?'Floodplain (Still Creek)':'Floodplain (coastal)', body=still?'the ground floor and fixed electrical and plant equipment must sit at or above the flood construction level shown on the City’s map for this lot (not read by the tool).'
     :`the ground floor and fixed electrical and plant equipment must sit at or above the flood construction level ${(+f.fcl_m||4.6).toFixed(1)} m (GVRD datum).`, line=chip+': '+body;
-  return {inside:true,still,chip,body,line,wave:f.waveZone?'Wave effect zone: wave run-up may raise the level further.':'',src:still?SRC_SC:SRC}; }
+  return {inside:true,still,chip,body,line,fcl:still?null:(+f.fcl_m||4.6),wave:f.waveZone?'Wave effect zone: wave run-up may raise the level further.':'',src:still?SRC_SC:SRC}; }
 const typLine=(F,typology)=>F&&F.inside&&TYP[typology]||'';
  
 function html(F,o){ o=o||{}; if(!F) return ''; const t=typLine(F,o.typology), K=F.kind;
+   
+  if(o.short&&F.inside&&!F.none) return `<p class="f1-flood in"><span class="f1-flood-chip">${esc(F.chip)}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">:</span></span> ground floor and plant at or above the flood construction level${F.fcl!=null?` ${F.fcl.toFixed(1)} m`:''}; the full note is on the first card.</p>`;
   const kh=K?`<p class="f1-flood f1-kind in">${K.chip?`<span class="f1-flood-chip">${esc(K.chip)}</span> `:''}${esc(K.line)}${K.flood?' '+esc(K.flood):''}</p>`:'';
   if(F.none) return kh;
   return kh+`<p class="f1-flood${F.inside?' in':''}">${F.inside?`<span class="f1-flood-chip">${esc(F.chip)}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">:</span></span> ${esc(F.body)}`:esc(F.line)}${F.wave?' '+esc(F.wave):''}${t?' '+esc(t):''}${o.src===false?'':`<span class="f1-flood-src">${esc(F.src)}</span>`}</p>`; }
