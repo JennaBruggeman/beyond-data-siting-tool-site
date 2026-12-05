@@ -16,10 +16,10 @@ const chip=s=>`<span class="f1t-chip ${s==='specified'?'on':s==='in progress'?'m
 const fig=f=>`<div class="f1t-fig"><b>${f.hi!=null?`${n2(f.lo)}–${n2(f.hi)}`:`${n0(f.lo)}+`}</b> <span>${esc(f.u)}</span><div>${esc(f.l)}</div></div>`;
 
 function libHtml(){ return `<div class="f1t-wrap"><div class="f1t-intro"><h1>Typologies</h1><p>Ways a data centre and public programs can share one building. Each adapts to the lot through its variants. A typology shows figures only once its specification is final: nothing unsourced.</p></div>
-  <div class="f1t-grid">${T.list.map(t=>`<article class="f1t-card${t.card?' has':''}"><header><h2>${esc(t.name)}</h2>${chip(t.status)}</header>${models(t)}
+  <div class="f1t-grid">${T.list.map(t=>`<article class="f1t-card${t.card?' has':''}"><header><h2>${esc(t.name)}</h2></header>${models(t)}
     ${t.card?`<div class="f1t-figs">${t.card.map(fig).join('')}</div><p class="f1t-share">shares: ${esc(t.shares)}</p><button class="f1t-open" data-typ="${esc(t.id)}">Open the typology →</button>`
-      :t.spec&&t.spec.gate==='approved'&&t.spec.file?`<p class="f1t-none">Specified; figures not on this page yet.<br><span>${esc(t.statusNote||'')}</span></p><button class="f1t-open" data-spec="${esc(t.id)}">Read the spec →</button>`
-      :`<p class="f1t-none">No figures until its specification is final.<br><span>${esc(t.statusNote||'')}</span></p>`}</article>`).join('')}</div>
+      :t.spec&&t.spec.gate==='approved'&&t.spec.file?`<p class="f1t-none">Specified; figures not on this page yet.</p><button class="f1t-open" data-spec="${esc(t.id)}">Read the spec →</button>`
+      :`<p class="f1t-none">No figures until its specification is final.</p>`}</article>`).join('')}</div>
   ${smallHtml()}
   <p class="f1t-foot">Program models: first pass (servers, refuge, clinic, pool drawn); the rest come with their specs. Figures: from each typology’s specification, with register ids.</p></div>`; }
 
@@ -41,7 +41,7 @@ function capRow(c){ let v='';
 
 function pageHtml(id){ const t=T.list.find(x=>x.id===id), P=T.pages[id]; if(!t||!P) return libHtml();
   return `<div class="f1t-wrap"><button class="f1t-back" data-lib>← All typologies</button>
-  <section class="f1t-top"><div><h1>${esc(t.name)}</h1><p class="f1t-st">${chip(t.status)} ${esc(t.statusNote)}</p><p class="f1t-lead">${esc(t.lead)}</p>
+  <section class="f1t-top"><div><h1>${esc(t.name)}</h1><p class="f1t-lead">${esc(t.lead)}</p>
     <div class="f1t-acts"><button class="f1-btn" data-try>Try it on a lot →</button><button class="f1-link" data-logic>Source breakdown →</button><button class="f1-link" data-spec="${esc(t.id)}">Read the spec →</button></div></div>${models(t)}</section>
   <section><div class="f1t-h"><h2>Capacities</h2><span>ranges, each with its source</span></div><table class="f1t-cap"><tbody>${P.capacities.map(capRow).join('')}</tbody></table></section>
   <section><div class="f1t-h"><h2>Variants</h2><span>each opens its schematic floor plans on its test lot</span></div><div class="f1t-vars">${P.variants.map(v=>`<article class="f1t-var"><h3>${esc(v.name)}</h3><p>${esc(v.trigger)}</p>

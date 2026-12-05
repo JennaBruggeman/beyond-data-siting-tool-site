@@ -10,7 +10,7 @@ const TN=t=>String(t||'').replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
 let OF=null; const oldF=async()=>{ if(OF!==null) return OF; try{ const r=await fetch((BD.ASSET_BASE||'')+'f1/old_fails.json'); OF=r.ok?(await r.json()).plans||{}:{}; }catch(e){ OF={}; } return OF; };
 const oldRows=id=>(OF&&id&&OF[id])||null;
  
-const away=(id,lot)=>{ id=String(id||''); if(!id) return false; const q=/^V339|^board 63819485/.test(id)?'63819485':(id.match(/^L?(\d{8})_/)||[])[1]; return !q||q!==String(lot); };    
+const away=(id,lot)=>{ id=String(id||''); if(!id) return false; const q=/^V339|^board 63819485/.test(id)?'63819485':(id.match(/^L?(\d{8})_/)||id.match(/^(?:EC)?(\d{4,7})_/)||[])[1]; return !q||q!==String(lot); };        
 const ROWW={'change rooms':'the change-room check (no change rooms drawn)','deck':'the pool-deck check'};
 const oldLine=rows=>!rows||!rows.length?'':rows[0]==='earlier'?'This layout is from an earlier set of layouts.':`This layout fails ${rows.map(r=>ROWW[r]||r).join(' and ')}.`;
 const badOf=p=>!p||p.board?null:(oldRows(p.plan)||(p.oldLibrary?['earlier']:null));        
@@ -20,8 +20,9 @@ async function pickBest(e){ await oldF(); const all=allOf(e), ok=all.filter(p=>!
   if(ok.length) return {p:ok.slice().sort((a,b)=>(+b.MW||0)-(+a.MW||0))[0],pulled:all.length-ok.length};
   return {p:Object.assign({},e.best,{old:badOf(e.best)}),pulled:0}; }
  
-let EPUB=null; const edmMW=async(id)=>{ if(EPUB===null){ try{ const r=await fetch((BD.ASSET_BASE||'')+'data/edm_public.json'); const j=r.ok?await r.json():null; EPUB={}; ((j&&j.layouts)||[]).forEach(l=>{ if(l&&l.id&&l.MW!=null) EPUB[l.id]=+l.MW; }); }catch(e){ EPUB={}; } } return EPUB[id]!=null&&isFinite(EPUB[id])?EPUB[id]:null; };
+let EPUB=null; const edmMW=async(id)=>{ if(EPUB===null){ try{ const j=BD.f1edm&&BD.f1edm.data?await BD.f1edm.data():await fetch((BD.ASSET_BASE||'')+'data/edm_public.json').then(r=>r.ok?r.json():null);     EPUB={}; ((j&&j.layouts)||[]).forEach(l=>{ if(l&&l.id&&l.MW!=null) EPUB[l.id]=+l.MW; }); }catch(e){ EPUB={}; } } return EPUB[id]!=null&&isFinite(EPUB[id])?EPUB[id]:null; };
 async function forLot(x){ const lot=x&&x.sel&&String(x.sel.id); if(!lot||(x.city!=='van'&&x.city!=='edm')) return {source:'rough',label:'rough size, no plan index for this city yet'};
+  if(BD.f1twin&&BD.f1twin.on()&&BD.f1twin.load){ try{ await BD.f1twin.load(x.city); }catch(e){} }    
   if(x.city==='edm'&&current(lot)){ let ch=null; try{ ch=BD.f1pick3&&BD.f1pick3.chosen?await BD.f1pick3.chosen(x,{raw:true}):null; }catch(e){}
     if(ch){ const I=await index('edm'), e=I&&I.index&&I.index[lot], r=e&&[e.best,...(e.alternatives||[])].filter(Boolean).find(p=>p.plan===ch.id)||{}; await oldF(); const od=oldRows(ch.id); return Object.assign({},r,{source:'chosen',edm:true,plan:ch.id,typology:ch.typology,MW:+ch.MW,storeys:(ch.storeys||[]).length,label:`your chosen layout (current library): ${TN(ch.typology)}`},od?{old:od}:{}); } }
   if(x.city==='edm'){ const I=await index('edm'), e=I&&I.index&&I.index[lot];    

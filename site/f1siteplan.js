@@ -9,7 +9,7 @@ const streetOf=()=>{ try{ const c=BD.f1cards&&BD.f1cards.ctx?BD.f1cards.ctx(BD.S
 function render(S,o){ o=o||{}; if(!o.old&&S&&!S.simplified&&BD.f1siteplan2&&BD.f1siteplan2.render){ const W0=+o.W||640, a3=W0>=1000, ph=+o.fs>=20;
     const DWA=!a3&&!ph&&!BD.A3&&typeof document!=='undefined'?((document.querySelector('#f1v .f1v-draw')||{}).clientWidth||0):0, NRW=DWA>0&&DWA<700&&+o.H!==640;    
     const sz=a3?{W:1100,H:880,fs:16}:ph?{W:400,H:620,fs:12}:NRW?{W:Math.max(400,DWA-8),H:Math.round(Math.max(400,DWA-8)*1.3),fs:12}:+o.H===640?{W:800,H:800,fs:13}:{W:960,H:760,fs:13};
-    return BD.f1siteplan2.render(S,Object.assign(sz,{label:o.label||'Site plan',street:S.streetName||streetOf()||'Street',noCredit:!!o.noCredit})); }
+    return BD.f1siteplan2.render(S,Object.assign(sz,{label:o.label||'Site plan',street:S.streetName||streetOf()||'Street',noCredit:!!o.noCredit,art:!!o.art,keyOut:o.keyOut})); }
   return render0(S,o); }
 function render0(S,o){ o=o||{}; const lot=S.lot, us=lot.map(p=>p[0]), vs=lot.map(p=>p[1]), U0=Math.min(...us), U1=Math.max(...us), V0=Math.min(...vs), V1=Math.max(...vs);
   const pad=o.pad!=null?o.pad:24, W=o.W||640, RES=o.sideLabels?250:0, k=Math.min((W-RES-2*pad*4)/(V1-V0+2*pad),((o.H||760)-80)/(U1-U0+2*pad+14));
@@ -152,8 +152,8 @@ function fromPlan(P,o){ o=o||{}; if(o.turn!==false) P=turn(P); const st=P.site; 
   if(o.flag) Object.assign(o.flag,{crosses,hasCourt:!!ct,road:road.length,toward:to,kind:TA.kind||null});
   const lanes=E.filter(e=>/lane|alley/i.test(e.abuts||'')).map(e=>({a:e.a,b:e.b,label:'Lane'}));
   const m1d=v=>(Math.round(v*10)/10).toLocaleString('en-CA');
-  const dl=/^drive/.test(TA.kind||'')?`Truck drive${TA.width?', '+m1d(TA.width)+' m wide,':''} from the ${to}`:TA.kind==='direct'?`Trucks enter from the ${to}`:TA.kind==='lane'?'Loading from the lane':`Truck route from the ${to}`;
-  return {lot:st.lot, streetName:o.streetName||'', footprint:fp.length?fp:null, yard:P.yard, court:ct,
+  const dl=/^drive/.test(TA.kind||'')?`Truck drive${TA.width?', '+m1d(TA.width)+' m wide,':''} from the ${to}`:TA.kind==='direct'?`Trucks enter from the ${to}`:TA.kind==='lane'?'Loading from the lane':P.truckAccess?`Truck route from the ${to}`:`Truck route sketched from the ${to}; the layout gives none`;    
+  return {lot:st.lot, streetName:o.streetName||'', footprint:fp.length?fp:null, zones1:s1.zones||[], typology:P.typology||null, yard:P.yard, court:ct,
     doors:(P.doors||[]).filter(d=>d.storey===1&&d.at).map(d=>({p:d.at,kind:d.kind,wall:d.wall,width:d.width})),
     north:st.north||null, neighbours:o.neighbours||[], lanes, drive, driveW,
     driveLabel:dl, driveCrosses:crosses, driveOffStreet:offStreet, plant:(P.plant||[]).filter(u=>!u.roof&&Array.isArray(u.rect)), farm:f1farm.on()?(P.farm||null):null,

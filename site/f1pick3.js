@@ -203,6 +203,7 @@ function hcLabel(cap){ const off=OFF||defOff(), b=off.band||new Set(), isDef=!OF
   const t=isDef?'the highest-capacity layout for your filters (1-3 storeys by default)':`the highest-capacity layout for your filters (${bandTxt}, ${nt?nt+' program'+(nt===1?'':'s'):'all programs'})`; return cap?t[0].toUpperCase()+t.slice(1):t; }
 BD.f1hc=hcLabel;
 async function chosen(x,o){ const lot=x&&x.sel&&String(x.sel.id); let id=BD.f1best&&BD.f1best.current?BD.f1best.current(lot):null;
+  if(x&&(x.city==='van'||x.city==='edm')) if(BD.f1twin&&BD.f1twin.on()&&BD.f1twin.load){ try{ await BD.f1twin.load(x.city); }catch(e){} }    
    
   if(!id&&x&&x.city==='van'&&BD.f1best&&BD.f1best.index){ try{ const I=await BD.f1best.index('van'), e=I&&I.index&&I.index[lot]; if(e&&e.status==='plan fits'&&e.best&&e.best.plan&&!/^board/.test(e.best.plan)&&!/^V339/.test(e.best.plan)){ id=topFor(e).plan; var STANDIN=true; } }catch(err){} }
   if(!id||(x.city!=='van'&&x.city!=='edm')) return null;

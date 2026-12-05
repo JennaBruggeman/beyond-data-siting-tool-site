@@ -7,7 +7,7 @@ const INK='#1E2A47', INK2='#4A5672', INK3='#6B7590', LAND='#F0F1F4', YARD='#AEB2
 const NOTE='Simplified lot shape for academic purposes; the real lot lines are not published.';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const n0=v=>Math.round(+v||0).toLocaleString('en-CA');
-let D=null; const data=async()=>{ if(D!==null) return D; try{ const r=await fetch((BD.ASSET_BASE||'')+'data/edm_public.json'); D=r.ok?await r.json():false; if(D){ D.byId={}; for(const l of D.layouts) D.byId[l.id]=l; } }catch(e){ D=false; } return D; };
+let D=null, DP=null; const data=()=>D!==null?Promise.resolve(D):DP||(DP=(async()=>{ try{ const r=await fetch((BD.ASSET_BASE||'')+'data/edm_public.json'); D=r.ok?await r.json():false; if(D){ D.byId={}; for(const l of D.layouts) D.byId[l.id]=l; } }catch(e){ D=false; } return D; })());    
  
 let OL=null; const outlines=async()=>{ if(OL!==null) return OL; if(typeof window!=='undefined'&&window.BD_PUBLIC){ OL=false; return OL; }     try{ const r=await fetch((BD.ASSET_BASE||'')+'f1/plans/edm_lot_outlines.json'); OL=r.ok?await r.json():false; }catch(e){ OL=false; } return OL; };
 const NOTE_OL='Lot outline lightly simplified.'; outlines();    

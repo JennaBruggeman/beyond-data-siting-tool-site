@@ -40,6 +40,16 @@ function render2(S,o){ o=o||{}; if(!S||!S.lot) return '';
   for(const q of (S.plant||[]).filter(q=>!q.roof&&Array.isArray(q.rect))){ out.push(rect(q.rect,C.eq,C.eqLine,1)); const t=(EQ[q.kind]||[String(q.kind||'?').charAt(0).toUpperCase()])[0], r=q.rect, w=Math.abs(r[3]-r[2])*k, h=Math.abs(r[1]-r[0])*k;
     if(Math.min(w,h)>fs*0.95) out.push(`<text x="${X((r[2]+r[3])/2).toFixed(1)}" y="${(Y((r[0]+r[1])/2)+fs*0.33).toFixed(1)}" font-size="${fs*0.85}" font-weight="600" fill="${C.eqLine}" text-anchor="middle">${t}</text>`); }
    
+   
+  if(o.art&&Array.isArray(S.zones1)&&S.zones1.length&&BD.f1mass){ const M=BD.f1mass, lab=[], cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+    for(const z of S.zones1){ const zn=z.zone==='clinic'?'public-program':z.zone, col=/circ/.test(zn)?(/dc/.test(zn)?'#E9EDF5':'#E4E1DA'):M.colour(zn,S.typology), nm=cap(M.NAME[zn]||String(zn).replace(/-/g,' '));
+      const parts=(z.rings&&z.rings.length)?z.rings:(z.rects||[]).map(r=>[[r[0],r[2]],[r[1],r[2]],[r[1],r[3]],[r[0],r[3]]]);
+      for(const R of parts){ if(!R||R.length<3) continue; out.push(`<path d="${ring(R)}" fill="${col}" stroke="#FFFFFF" stroke-width="0.8"/>`);
+        const a=Math.abs(R.reduce((s,p,i)=>{ const q=R[(i+1)%R.length]; return s+p[0]*q[1]-q[0]*p[1]; },0)/2), xs=R.map(p=>X(p[1])), ys=R.map(p=>Y(p[0])), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+        if(!/circ|core/.test(zn)&&x1-x0>nm.length*fs*0.56+8&&y1-y0>fs*2.8){ const dk=/^(dc|hall|core|plant)/.test(zn)||/public-program/.test(zn), cx=(x0+x1)/2, cy=(y0+y1)/2;
+          lab.push(`<text x="${cx.toFixed(1)}" y="${(cy-fs*0.15).toFixed(1)}" text-anchor="middle" font-size="${fs*0.9}" font-weight="600" fill="${dk?'#FFFFFF':C.ink}">${esc(nm)}</text><text x="${cx.toFixed(1)}" y="${(cy+fs*0.95).toFixed(1)}" text-anchor="middle" font-size="${fs*0.8}" fill="${dk?'#FFFFFF':C.ink}">${n0(a)} m²</text>`); } } }
+    out.push(`<path d="${FPR.map(ring).join('')}" fill="none" stroke="${C.bldg}" stroke-width="1.6"/>`); out.push(...lab); }
+  else
   out.push(`<path d="${FPR.map(ring).join('')}" fill="${C.bldg}" stroke="${C.bldg}" stroke-width="0.6"/>`);
    
   out.push(`<path d="${ring(lot)}" fill="none" stroke="${C.lotLine}" stroke-width="1.1"/>`);
@@ -95,6 +105,8 @@ function render2(S,o){ o=o||{}; if(!S||!S.lot) return '';
   const doorsRow=S.simplified?'Doors: not in the public Edmonton data.':`Doors (${(S.doors||[]).length}): `+Object.entries(cnt).map(([t,v])=>`${tag(t,t==='P')}${v[1]} ${v[0].toLowerCase()}${v[1]>1&&!/door$/.test(v[0])?'s':v[1]>1?'s':''}`).join(' &nbsp; ');
   const key=`<div class="sp2-key" style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:${fs}px;color:${C.ink};margin:10px 0 4px;align-items:center">${items.map(t=>`<span>${t}</span>`).join('')}</div><div class="sp2-key" style="font-size:${fs}px;color:${C.ink};display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center">${doorsRow}</div>`;
   const src=`<p class="sp2-src" style="font-size:${fs*0.85}px;color:${C.mute};margin:8px 0 0">${esc([o.noCredit?null:S.credit,S.note].filter(Boolean).join(' '))}${S.simplified?'':` Setbacks measured from the drawing: front ${n1(FU0-U0)} m, rear ${n1(U1-FU1)} m, sides ${n1(FV0-V0)} m (left) and ${n1(V1-FV1)} m (right).`}</p>`;
+  if(o.art&&o.keyOut){ const zk=Array.isArray(S.zones1)&&BD.f1mass&&BD.f1mass.legend?BD.f1mass.legend([{st:1,zones:S.zones1}],S.typology):'';    
+    o.keyOut.html=zk+items.filter(Boolean).slice(1).map(t=>`<span>${t}</span>`).join('')+`<span>${doorsRow}</span>`; o.keyOut.src=[o.noCredit?null:S.credit,S.note].filter(Boolean).join(' ')+(S.simplified?'':` Setbacks measured from the drawing: front ${n1(FU0-U0)} m, rear ${n1(U1-FU1)} m, sides ${n1(FV0-V0)} m (left) and ${n1(V1-FV1)} m (right).`); return `<div class="sp2">${svg}</div>`; }
   return `<div class="sp2">${svg}${key}${src}</div>`; }
 function fromEdm(L,Y){ const w=L.widthM, d=L.depthM, s1=(Y.storeys||[]).find(q=>q.st===1)||{}, fp=+s1.areaM2||0, ya=+(Y.yard&&Y.yard.areaM2)||0, ta=+(Y.yard&&Y.yard.truckCourtM2)||0;
   const m=Math.min(6,w*0.04,d*0.04); let bw=Math.min(w-2*m,Math.max(Math.sqrt(fp*1.4),fp/(d*0.45))), bd=fp/bw; if(bd>d-2*m){ bd=d-2*m; bw=Math.min(w-2*m,fp/bd); }

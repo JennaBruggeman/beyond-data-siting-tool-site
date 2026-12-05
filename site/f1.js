@@ -47,7 +47,7 @@ function landing(){ let L=document.getElementById('f1'); if(L) L.remove(); L=doc
   const L3=!!(BD.f1land3&&BD.f1land3.on()); if(L3) L.classList.add('f1-l3');    
   const L2=!L3&&!!(BD.f1land2&&BD.f1land2.on()); if(L2) L.classList.add('f1-l2');    
   L.innerHTML=L3?BD.f1land3.html():L2?BD.f1land2.html():`<div class="f1-wrap">
-   <header class="f1-head"><a class="f1-app" href="#" data-go="top">Beyond Data</a><nav class="f1-nav" aria-label="Site"><a href="#f1-work">Templates</a><a href="#" data-go="typ">Typologies</a><a href="#" data-go="logic">Source breakdown</a><a href="#" data-go="lib">Library</a><a href="#" data-go="found">What the tool found</a></nav></header>
+   <header class="f1-head"><a class="f1-app" href="#" data-go="top">Beyond Data</a><nav class="f1-nav" aria-label="Site"><a href="#f1-work">Templates</a><a href="#" data-go="typ">Typologies</a><a href="#" data-go="logic">Source breakdown</a><a href="#" data-go="lib">Library</a></nav></header>
    <section class="f1-hero"><div><h1>What could a data centre give the city around it?</h1>
      <p class="f1-lead">Test real lots in Vancouver and Edmonton: what a data centre could share with its neighbours, and what stands in the way.</p>
      <div class="f1-acts"><button class="f1-btn" data-go="work">Choose a template</button><button class="f1-link" data-go="logic">Source breakdown</button><button class="f1-link quiet" data-go="intro">Watch the intro</button></div></div>
