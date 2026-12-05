@@ -26,7 +26,7 @@ function storey(st){ const host=document.querySelector('#f1v [data-lay] .f1a2-fi
 function back(){ const host=document.querySelector('#f1v [data-lay] .f1a2-fig'); if(!host||!host._axo) return; host.innerHTML=host._axo; delete host.dataset.axo; try{ if(BD.f1map){ host.querySelectorAll('.f1m-ctl').forEach(c=>c.remove()); host.querySelectorAll('.f1m-wrap').forEach(w=>{ const sv=w.querySelector('svg'); if(sv) w.replaceWith(sv); }); BD.f1map.enhance(host); } }catch(e){} host.querySelectorAll('.f1m-st').forEach(g=>g.addEventListener('click',()=>storey(+g.dataset.st))); }
 let installed=false;
 function install(){ const C=BD.f1cards; if(installed||!C||!C.get) return installed; const base=C.get('architecture','Your parcel'); if(!base) return false; installed=true;
-  C.add('architecture','Lot at a glance',{chip:base.chip,async build(x){ const r=await base.build(x); if(!r||x.city!=='van') return r; const [D,Z]=await Promise.all([lag(),zones()]); let L=D&&D.lots&&D.lots[x.sel&&x.sel.id], zw=false;
+  C.add('architecture','Lot at a glance',{chip:base.chip,async build(x){ if(x.city==='van'&&BD.f1pick3&&BD.f1pick3.warm) setTimeout(()=>{ try{ BD.f1pick3.warm('van'); }catch(e){} },2000);     const r=await base.build(x); if(!r||x.city!=='van') return r; const [D,Z]=await Promise.all([lag(),zones()]); let L=D&&D.lots&&D.lots[x.sel&&x.sel.id], zw=false;
      
     if(!L&&D&&D.lots&&x.zone){ const T0=Object.values(D.lots).find(q=>q.zone===x.zone), A=+(x.sel&&x.sel.lotArea)||0; if(T0&&A>0){ L=Object.assign({},T0,{area:A,floor:Math.round(T0.far*A),facing:null,lane:true}); zw=true; } }
     if(!L) return r;

@@ -131,9 +131,38 @@ const FIG={
  'Program diagram':{_:['hub_layout','arch_space_budget'],f:[[/asked for/i,['arch_space_budget','arch_program_catalogue']],[/net in the plan|storeys/i,['hub_layout']],[/data hall|data-centre floor/i,['arch_dc_hall']],[/"\?"/i,['typology_spec_rules']],[/height limit/i,['envelope']]]},
  'Drawing styles':{_:['storey_min','envelope'],f:[[/height limit/i,['envelope']],[/storeys/i,['storey_min','hub_layout']],[/./,['massing']]]},
  'Compare':{_:['heat_delivered','arch_heat_budget'],f:[[/offered/i,['heat_delivered']],[/not placed/i,['arch_placement']],[/./,['arch_heat_budget']]]}})};
+
+ 
+const CID={
+ arch:{'Lot at a glance':'a.lot','Site at a glance':'a.around','People nearby':'a.around','Pick a plan':'a.pick','Pick a typology':'a.pick','Available plans':'a.avail',
+  'Site plan':'a.siteplan','On the site':'a.onlot','On the lot':'a.onlot','Massing':'a.onlot','The layers':'a.layers','How many racks fit':'a.racks',
+  'Where the heat goes':'a.heat','Rooms in each zone':'a.rooms','Who approves it':'a.approvals'},
+ full:{'Cooling and water':'e.cooling','Cooling':'e.cooling','What fits here':'e.fits','What fits':'e.fits','When the power fails':'e.backup','Backup power':'e.backup',
+  'Noise next door':'e.noise','Noise':'e.noise','Where the heat could go':'e.district','Sharing the heat':'e.district','Shared energy district':'e.district',
+  'Heat nearby':'e.heat','Heat for the neighbours':'e.heat','Heat offered':'e.heat','Power, cost and carbon':'e.power','Electricity':'e.power'}};
+const FIGI={
+ 'a.lot':{_:['parcel','zone','zoning_status','envelope','floor_area'],f:[[/^zone/i,['zone']],[/data centre/i,['zoning_status']],[/height/i,['envelope']],[/floor space ratio|fsr|floor area/i,['floor_area','far_by_use_van']],[/setback|yard/i,['envelope']],[/street|lane|address|lot area/i,['parcel']]]},
+ 'a.around':{_:['people_affected','programs_nearby','receiver_demand','noise_limit'],f:[[/people/i,['people_affected']],[/parcels within/i,['people_affected']],[/quiet|intermediate|activity/i,['noise_limit']],[/heat demand/i,['receiver_demand']],[/program/i,['programs_nearby']]]},
+ 'a.pick':{_:['arch_program_catalogue','typology_spec_rules','size_fit'],f:[[/typolog|program/i,['arch_program_catalogue']],[/layouts? that fit|starting filter|match/i,['size_fit','envelope']],[/chosen/i,['arch_rules']]]},
+ 'a.avail':{_:['arch_program_catalogue','size_fit','envelope'],f:[[/typolog|program/i,['arch_program_catalogue']],[/layouts? that fit|starting filter|match/i,['size_fit','envelope']]]},
+ 'a.siteplan':{_:['parcel','envelope','arch_ratios'],f:[[/^lot/i,['parcel']],[/building|yard|truck/i,['arch_ratios','arch_space_budget']],[/setback/i,['envelope']]]},
+ 'a.onlot':{_:['massing','envelope','storey_min'],f:[[/massing|views?/i,['massing']],[/section|height/i,['envelope','storey_min']]]},
+ 'a.layers':{_:['arch_space_budget','arch_dc_rooms','arch_dc_hall'],f:[[/storey/i,['arch_space_budget','arch_dc_rooms']]]},
+ 'a.racks':{_:['rack_count','arch_dc_hall','hall_area'],f:[[/racks/i,['rack_count','arch_dc_hall']],[/server power|mw/i,['size_fit']]]},
+ 'a.heat':{_:['heat_delivered','arch_heat_budget'],f:[[/public floors|use/i,['arch_heat_budget','heat_demand_cascade_typ']],[/offer/i,['heat_delivered']]]},
+ 'a.rooms':{_:['arch_space_budget','arch_dc_rooms'],f:[[/rooms?/i,['arch_space_budget','arch_dc_rooms']]]},
+ 'a.approvals':{_:['use_path_rule','zoning_status','rezoning_price'],f:[[/path/i,['use_path_rule','use_datacentre']],[/appeal/i,['use_path_rule']]]},
+ 'e.cooling':{_:['cooling_type','cooling_units','evaporation','water_supply','component_space'],f:[[/water/i,['evaporation','water_supply']],[/plant space|chiller/i,['component_space','cooling_units']]]},
+ 'e.fits':{_:['envelope','size_fit','hall_area','component_space','floor_area','rack_count'],f:[[/servers/i,['size_fit']],[/storeys|data hall/i,['floor_area','hall_area']]]},
+ 'e.backup':{_:['generator_sets','backup_hours','fuel_on_site','plant_clearances','electrical_room'],f:[[/generator/i,['generator_sets','backup_hours']],[/plant yard/i,['component_space','plant_clearances']]]},
+ 'e.noise':{_:['noise_level','noise_limit','receptors','noise_van_night'],f:[[/dba|limit/i,['noise_level','noise_limit']],[/screening|quieter|enclosure/i,['noise_level']]]},
+ 'e.district':{_:['receiver_demand','heat_density','linear_heat_density','distribution_cost','competing_sources','econ_network_flh'],f:[[/demand/i,['receiver_demand']],[/pipe|cost/i,['distribution_cost']],[/density/i,['linear_heat_density','heat_density']]]},
+ 'e.heat':{_:['it_load_share','heat_delivered','homes_heated','receivers_nearby','liquid_capture','cop'],f:[[/on offer|heat pump/i,['heat_delivered','liquid_capture','cop']],[/homes/i,['homes_heated']],[/receivers|buildings/i,['receivers_nearby']]]},
+ 'e.power':{_:['power_allocation','spare_capacity','grid_headroom','pue','load_factor','electricity_price','grid_co2'],f:[[/full load/i,['pue','size_fit']],[/average/i,['load_factor','pue']],[/cost|price/i,['electricity_price']],[/carbon|co2/i,['grid_co2']]]}};
+for(const [tab,M] of Object.entries(CID)){ FIG[tab]=FIG[tab]||{}; for(const [title,id] of Object.entries(M)) if(FIGI[id]) FIG[tab][title]=FIGI[id]; }    
 const step=k=>BD.logic&&BD.logic.stepNodes?BD.logic.stepNodes(k):[];
 function cardIds(title,tab){ const F=FIG[tab]&&FIG[tab][title]; if(F) return F._; if(title==='Report') return step('report');    
   if(tab==='municipal') return MUNI_CARD[title]||[]; const k=CARD[title]; return k?step(k):[]; }
 function figIds(title,tab,label){ const F=FIG[tab]&&FIG[tab][title]; if(F&&F.f) for(const [rx,ids] of F.f) if(rx.test(label||'')) return ids; return cardIds(title,tab); }
-BD.f1logic={open,cardIds,figIds,FIG};
+BD.f1logic={open,cardIds,figIds,FIG,CID,FIGI};
 })();

@@ -305,7 +305,13 @@ const TRFULL=`Confidence, 0–100, under each figure: never higher than its weak
 const TRLEG=`<details class="f1-trl"><summary>What the confidence numbers mean</summary><p>${TRFULL}</p></details>`;
 const TRLINE=`<p class="f1-trl">What the confidence numbers mean: see the Sources page.</p>`;
 const trReady=async()=>{ if(!TRN) TRN=await trLoad(); return TRN; };
+ 
+const NOFACE=t=>t==='arch'||t==='full';
 async function trustTags(pb,title,tab,res){ if(!pb) return; await trReady(); let n=0;
+  if(NOFACE(tab)){ const L=[]; pb.querySelectorAll('[data-fig]').forEach(el=>{ const lab=el.dataset.fig||'', t=trustOf(tab,title,lab,el.innerText.replace(/\s+/g,' ').trim(),res); if(t&&!L.some(q=>q[0]===lab)) L.push([lab,t]); });
+    const V=pb.closest('#f1v')||document.getElementById('f1v'), D0=V?[...V.querySelectorAll('details')]:[], st=d=>{ const su=d.querySelector('summary'); return su?su.textContent.trim():''; }, how=D0.find(d=>/how it is worked out$/i.test(st(d)))||D0.find(d=>/worked out$/i.test(st(d)));
+    if(L.length&&how&&!how.querySelector('.f1-trw')) how.insertAdjacentHTML('beforeend',`<p class="f1-trw">Confidence, 0–100, never higher than the weakest input: ${L.map(([lab,t])=>`${esc(lab)} ${t[0]} (${t[1]})`).join(' · ')}. Each figure’s sources are in the source breakdown.</p>`);
+    return; }
   pb.querySelectorAll('[data-fig]').forEach(el=>{ if(el.querySelector('.f1-tr')) return; const t=trustOf(tab,title,el.dataset.fig||'',el.innerText.replace(/\s+/g,' ').trim(),res); if(!t) return; n++; el.insertAdjacentHTML('beforeend',trSpan(t)); });
   if(n&&!pb.querySelector('.f1-trl')){ const dl=pb.querySelector('.f1c-rows')||pb.querySelector('.f1c-hero'); if(dl) dl.insertAdjacentHTML('beforebegin',TRLEG); } }
  
