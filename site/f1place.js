@@ -3,7 +3,11 @@
 const BD=window.BD=window.BD||{};
 const J={}; const get=f=>J[f]||(J[f]=fetch((BD.ASSET_BASE||'')+f).then(r=>r.ok?r.json():null).catch(()=>null));
  
+const PF={}; const lotFile=(city,lot)=>PF[city+':'+lot]||(PF[city+':'+lot]=fetch((BD.ASSET_BASE||'')+`data/place/${city}/${lot}.json`).then(r=>r.ok?r.json():null).catch(()=>null));
+ 
+const fromFile=e=>{ if(!e||typeof e!=='object') return null; const P=e.place&&Array.isArray(e.place.m)?e.place:(Array.isArray(e.m)?{m:e.m,t:e.t||[0,0]}:null); if(!P||P.m.length!==4||!P.m.every(Number.isFinite)) return null; const t=Array.isArray(P.t)&&P.t.length===2&&P.t.every(Number.isFinite)?P.t:[0,0]; return {placement:e.placement||'default',place:Object.assign({},P,{m:P.m,t}),src:'file'}; };
 async function placeOf(lot,plan,city){ city=city||'van'; const id=String(plan||''); if(!id) return null;
+  { const F=await lotFile(city,String(lot)); const L=F&&(F.layouts||F); const hit=L&&typeof L==='object'?fromFile(L[id]):null; if(hit) return hit; }    
   const B=await get(`data/lib_best_${city}.json`), e=B&&B.index&&B.index[String(lot)];
   const cand=[]; if(e){ cand.push(e.best,...(e.alternatives||[])); for(const b of Object.values(e.byDensity||{})){ if(b){ cand.push(b.best||b,...((b.alternatives)||[])); } } }
   let hit=cand.find(c=>c&&String(c.plan)===id&&c.place);
@@ -20,7 +24,8 @@ function onLot(raw,pl,site){ if(!raw||!pl||!pl.place||!site) return null; const 
   const rect=r=>{ if(!Array.isArray(r)||r.length<4) return; const A=T(r[0],r[2]), B=T(r[1],r[3]); r[0]=r2(Math.min(A[0],B[0])); r[1]=r2(Math.max(A[0],B[0])); r[2]=r2(Math.min(A[1],B[1])); r[3]=r2(Math.max(A[1],B[1])); };
   const rings=R=>(R||[]).forEach(ring=>(ring||[]).forEach(pt));
   for(const s of q.storeys||[]){ for(const z of s.zones||[]){ (z.rects||[]).forEach(rect); rings(z.rings); }
-    for(const k of ['circulation','separations']) for(const c of (Array.isArray(s[k])?s[k]:[])){ if(Array.isArray(c.rects)) c.rects.forEach(rect); if(Array.isArray(c.rect)) rect(c.rect); rings(c.rings); if(Array.isArray(c.a)) pt(c.a); if(Array.isArray(c.b)) pt(c.b); if(Array.isArray(c.line)) c.line.forEach(pt); } }
+    for(const k of ['circulation','separations']) for(const c of (Array.isArray(s[k])?s[k]:[])){ if(Array.isArray(c.rects)) c.rects.forEach(rect); if(Array.isArray(c.rect)) rect(c.rect); rings(c.rings); if(Array.isArray(c.a)) pt(c.a); if(Array.isArray(c.b)) pt(c.b); if(Array.isArray(c.line)) c.line.forEach(pt); }
+    const SP=s.separations; if(SP&&!Array.isArray(SP)&&typeof SP==='object'){ for(const g of SP.fire2h||[]){ if(Array.isArray(g)&&g.length>=4){ const a=[g[0],g[1]], b=[g[2],g[3]]; pt(a); pt(b); g[0]=a[0]; g[1]=a[1]; g[2]=b[0]; g[3]=b[1]; } } rings(SP.enclosures); } }    
   if(q.yard){ rings(q.yard.rings); if(q.yard.truckCourt&&Array.isArray(q.yard.truckCourt.rect)) rect(q.yard.truckCourt.rect); }
   if(Array.isArray(q.court)) rect(q.court);
   if(q.farm&&Array.isArray(q.farm.rects)) q.farm=Object.assign({},q.farm,{rects:q.farm.rects.map(r=>{ const c=r.slice(); rect(c); return c; })});    
@@ -53,6 +58,12 @@ async function placedFor(x){ try{ if(!x||x.city!=='van'||!x.sel||!BD.f1pick3||!B
   const pl=await placeOf(x.sel.id,raw.id,'van'); if(!pl) return null; try{ const fm=BD.f1siteplan&&BD.f1siteplan.farmFor?await BD.f1siteplan.farmFor(x.sel.id,raw.id,{any:true}):null; if(fm) raw.farm=fm;     }catch(e){} const site=await siteHere(x); const q=onLot(raw,pl,site); if(!q) return null;
   return {q,pl,out:outside(q),words:WORDS[pl.placement]||''}; }catch(e){ console.warn('f1place',e); return null; } }
  
+const tc=a=>String(a).toLowerCase().replace(/\b([a-z])/g,c=>c.toUpperCase()).replace(/(\d)(St|Nd|Rd|Th)\b/g,(m,q,r)=>q+r.toLowerCase()).replace(/\b(Sw|Se|Nw|Ne)\b/g,m=>m.toUpperCase());
+async function ownLot(q){ try{ const s=q&&q.site; let w=null, d=null; if(s&&Array.isArray(s.lot)&&s.lot.length>2){ const fr=(s.edges||[]).filter(e=>e.kind==='front'); let u=[1,0]; if(fr.length){ const a=fr[0].a, b=fr[fr.length-1].b, L=Math.hypot(b[0]-a[0],b[1]-a[1]); if(L>0) u=[(b[0]-a[0])/L,(b[1]-a[1])/L]; } const n=[-u[1],u[0]], pu=s.lot.map(p=>p[0]*u[0]+p[1]*u[1]), pv=s.lot.map(p=>p[0]*n[0]+p[1]*n[1]); w=Math.round((fr.length?fr.reduce((t,e)=>t+Math.hypot(e.b[0]-e.a[0],e.b[1]-e.a[1]),0):Math.max(...pu)-Math.min(...pu))*10)/10;     d=Math.round((Math.max(...pv)-Math.min(...pv))*10)/10; }
+  const home=(String((q&&q.id)||'').split('_')[0].match(/^[LV]?(\d{8})$/)||[])[1]; let addr=''; if(home){ const A=await get('f1/lotaddr_van.json'); const a=A&&A.addr&&A.addr[home]; if(a) addr=tc(a); }
+  return {w,d,addr,street:addr.replace(/^\s*[\d\-–]+[A-Za-z]?\s+/,'')}; }catch(e){ return null; } }
+const ownWords=o=>o?`the layout’s own lot${o.addr?', '+o.addr:''}${o.w?` (${o.w.toFixed(1)} × ${o.d.toFixed(1)} m)`:''}`:'';
+ 
 const note=P=>P?`A library layout drawn where it fits on this lot${P.words?' ('+P.words+')':''}; not re-planned for it.${P.out?` One corner sits ${P.out.toFixed(2)} m past the lot line in the stored placement: being checked.`:''}`:'';
-BD.f1place={placeOf,siteHere,onLot,outside,placedFor,note};
+BD.f1place={placeOf,siteHere,onLot,outside,placedFor,note,ownLot,ownWords};
 })();

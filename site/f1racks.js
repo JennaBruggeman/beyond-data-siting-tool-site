@@ -24,11 +24,13 @@ async function figures(x){ const lb=BD.f1best&&BD.f1best.forLot?await BD.f1best.
   return {H,MW,per,racks,from,S,city:x.city,noTwin:!!noTwin}; }
 
  
+const plainRect=(R,area)=>{ const W=Math.max(...R.map(r=>r[1])), D=Math.max(...R.map(r=>r[3])); if(!(W>0&&D>0&&area>0)) return R; const w=Math.sqrt(area*W/D), d=area/w; return [[0,w,0,d]]; };
+ 
 function hallShape(F){ const s=F.S.slice().sort((a,b)=>b.area-a.area)[0];
   if(!s||!s.rects){ const a=s?s.area:F.H, w=Math.sqrt(a*1.6), d=a/w; return {st:s&&s.st,rects:[[0,w,0,d]],area:a,approx:true,n:F.S.length||1}; }
   let R=s.rects.map(r=>[r[2],r[3],r[0],r[1]]); const x0=Math.min(...R.map(r=>r[0])), y0=Math.min(...R.map(r=>r[2])); R=R.map(r=>[r[0]-x0,r[1]-x0,r[2]-y0,r[3]-y0]);
   const W=Math.max(...R.map(r=>r[1])), D=Math.max(...R.map(r=>r[3])); if(D>W*1.15) R=R.map(r=>[r[2],r[3],W-r[1],W-r[0]]);
-  return {st:s.st,rects:R,area:s.area,approx:false,n:F.S.length}; }
+  return {st:s.st,rects:plainRect(R,s.area),area:s.area,approx:false,n:F.S.length}; }
 
  
 function spread(sh,want){ const R=sh.rects, inR=(x,y)=>R.some(r=>x>=r[0]-1e-6&&x<=r[1]+1e-6&&y>=r[2]-1e-6&&y<=r[3]+1e-6), inBox=(x,y,w,h)=>inR(x,y)&&inR(x+w,y)&&inR(x,y+h)&&inR(x+w,y+h)&&inR(x+w/2,y+h/2);
@@ -64,7 +66,7 @@ function css(){ if(document.getElementById('rk-css')) return; const s=document.c
 function storeyShapes(F){ const L=F.S.length?F.S:[{st:null,area:F.H,rects:null}];
   return L.map(s=>{ if(!s.rects){ const w=Math.sqrt(s.area*1.6), d=s.area/w; return {st:s.st,rects:[[0,w,0,d]],area:s.area,approx:true}; }
     let R=s.rects.map(r=>[r[2],r[3],r[0],r[1]]); const x0=Math.min(...R.map(r=>r[0])), y0=Math.min(...R.map(r=>r[2])); R=R.map(r=>[r[0]-x0,r[1]-x0,r[2]-y0,r[3]-y0]);
-    const W=Math.max(...R.map(r=>r[1])), D=Math.max(...R.map(r=>r[3])); if(D>W*1.15) R=R.map(r=>[r[2],r[3],W-r[1],W-r[0]]); return {st:s.st,rects:R,area:s.area,approx:false}; }); }
+    const W=Math.max(...R.map(r=>r[1])), D=Math.max(...R.map(r=>r[3])); if(D>W*1.15) R=R.map(r=>[r[2],r[3],W-r[1],W-r[0]]); return {st:s.st,rects:plainRect(R,s.area),area:s.area,approx:false}; }); }
 function hallsSvg(list,narrow){ const gap=narrow?0:9, ws=list.map(o=>Math.max(...o.sh.rects.map(r=>r[1]))), ds=list.map(o=>Math.max(...o.sh.rects.map(r=>r[3]))), avail=narrow?340:(list.length>1?520:420);
   const pxm=Math.min(16,narrow?avail/Math.max(...ws):(avail-gap*16*(list.length-1))/ws.reduce((a,b)=>a+b,0)), pad=6, out=[]; let ox=pad, oy=pad, maxH=0, W=0;
   list.forEach((o,k)=>{ const w=ws[k]*pxm, h=ds[k]*pxm, X=v=>(ox+v*pxm).toFixed(1), Y=v=>(oy+v*pxm).toFixed(1);

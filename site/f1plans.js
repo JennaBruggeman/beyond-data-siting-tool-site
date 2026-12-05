@@ -295,6 +295,20 @@ BD.f1plans={plan,legend,BOARD_COL,isCirc,isShaft,side,energy,energySvg,exploded,
    
   { const ds=C.get('architecture','Drawing styles'), dsBase=ds&&ds.build;
     C.add('architecture','Massing',{chip:ds&&ds.chip,async build(x){ const P=await x.arch(); if(!P) return {draw:'<p class="f1v-empty">No lot loaded.</p>'}; const V0=C.v1(P);
+       
+      if(x.city==='edm'&&BD.f1edm&&BD.f1best&&BD.f1mass){ const lb=await BD.f1best.forLot(x).catch(()=>null), Y=lb&&lb.plan?await BD.f1edm.layout(lb.plan):null, L=await BD.f1edm.lot(x.sel&&x.sel.id);
+        if(Y&&(Y.storeys||[]).length){ const S1=(Y.storeys||[]).find(q=>q.st===1)||Y.storeys[0], fp=+S1.areaM2||0; let bw=Math.sqrt(fp*1.6), bd=fp/bw;
+          try{ const FP=L&&BD.f1siteplan2&&BD.f1siteplan2.fromEdm?BD.f1siteplan2.fromEdm(L,Y).footprint[0]:null; if(FP){ const du=Math.max(...FP.map(p=>p[0]))-Math.min(...FP.map(p=>p[0])), dv=Math.max(...FP.map(p=>p[1]))-Math.min(...FP.map(p=>p[1])); if(du>0&&dv>0){ bd=du; bw=dv; } } }catch(e){}    
+          let z=0; const sts=Y.storeys.slice().sort((a,b)=>a.st-b.st).map(st=>{ const A=+st.areaM2||0, f=fp>0&&A>0?Math.sqrt(A/fp):1, w=bw*f, d=bd*f, h=+st.heightM||4, z0=z; z+=h;
+            const G={}; for(const q of st.zones||[]) G[q.zone]=(G[q.zone]||0)+(+q.areaM2||0); const tot=Object.values(G).reduce((t,v)=>t+v,0)||1; let v=-w/2;
+            const zones=Object.entries(G).filter(([k,a])=>a>0).map(([k,a])=>{ const ww=w*a/tot, r=[0,d,v,v+ww]; v+=ww; return {zone:k,rects:[r],areaM2:a}; });
+            return {st:st.st,z0,z1:z,zones,areaM2:A}; });
+          const TNm=({emergency_hub:'Emergency hub',community_pool:'Community pool',heat_cascade:'Heat cascade',warm_bath:'Warm bath',shelter_laundry:'Shelter + laundry',food_hub:'Food hub',conservatory:'Conservatory',aquaponics:'Aquaponics'})[Y.typology]||String(Y.typology||'').replace(/_/g,' ');
+          const who=lb.source==='chosen'?'Your chosen layout':(BD.f1hc?BD.f1hc(1):'The highest-capacity layout for your filters'), tot=sts.reduce((t,q)=>t+q.areaM2,0);
+          const svg=BD.f1mass.render(sts,{typology:Y.typology,k:3,labels:true,fire:false,yardLabel:false,label:TNm+', storeys as blocks at their own areas'}).replace(/<svg /,'<svg style="display:block;width:100%;height:auto;max-height:520px;margin:0 auto" ');
+          const draw='<p class="f1c-note">'+who+': '+C.esc(TNm)+', '+(+(lb.MW||Y.MW)).toFixed(2)+' MW, '+sts.length+' storey'+(sts.length===1?'':'s')+'.</p><div class="f1p-set">'+svg+(BD.f1mass.legend?'<style>.f1e6-lg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:#4A5672;margin-top:8px}.f1e6-lg .f1m-lg{display:inline-flex;align-items:center;gap:6px}</style><div class="f1e6-lg">'+BD.f1mass.legend(sts,Y.typology,null,null,null).replace(/<span class="f1m-lg"><svg width="16"[\s\S]*?<\/span>/g,'')+'</div>':'')+'<p class="f1c-note">Each storey is a block at its own floor area and height; its zones are bands to scale by area. Not a floor plan: the Edmonton layouts give areas, not room shapes, and no neighbours are drawn here.</p></div>';
+          return {draw,lead:'The chosen layout as storey blocks: each storey at its own floor area and height, zones coloured to scale by area.',hero:[{v:String(sts.length),l:'storeys'},{v:Math.round(tot).toLocaleString('en-CA'),u:'m²',l:'of floor'}],
+            rows:[['Blocks','one per storey, at its floor area and height'],['Zones','bands to scale by area, not room shapes'],['Neighbours','not drawn for Edmonton lots']],src:['Layout: the tool’s Edmonton layout library (storey and zone areas, storey heights). Footprint proportions as on the site plan card.']}; } }
       { const ch0=x.city==='van'&&BD.f1pick3&&BD.f1pick3.chosen?await BD.f1pick3.chosen(x).catch(()=>null):null, away0=ch0&&BD.f1best&&BD.f1best.away?BD.f1best.away(ch0.id,String(x.sel.id)):false;
         const PL0=away0&&BD.f1place?await BD.f1place.placedFor(x):null;    
          

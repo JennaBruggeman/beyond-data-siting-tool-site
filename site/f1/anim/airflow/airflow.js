@@ -334,7 +334,7 @@ return {
     return s;
   },
   steps: [
-    { t: 0, cam: [-1.4, 12.0], camN: [-0.6, 9.4, -3.0, 6.8], lit: [], key: [], caption: "Now we're looking down from above, like a map of the room." },
+    { t: 0, cam: [-1.4, 12.0], camN: [-0.6, 9.4, -3.8, 6.8], lit: [], key: [], caption: "Now we're looking down from above, like a map of the room." },
     { t: 6, cam: [1.0, 5.6, 0.8, 6.8], lit: ['cooler'], key: [], caption: 'This narrow cabinet between the racks is a cooler. Its fans blow out cold air.' },
     { t: 12, cam: [-1.4, 8.6], lit: ['cold'], key: ['cold'], caption: 'The cold air comes out of its front and fills the walkway in front of the racks, at 18 to 27 °C.' },
     { t: 18, cam: [-0.6, 7.6], camN: [-0.6, 9.4], lit: ['racks', 'through'], key: ['cold', 'hot'], caption: 'Fans in each computer pull the cold air in at the front. The computers heat it up, and it comes out the back, hot.' },
