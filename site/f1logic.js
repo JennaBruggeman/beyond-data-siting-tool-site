@@ -49,7 +49,8 @@ function diagram(){ const Y=layout(), {keys,V,st,cols,P}=Y;
       ln.map((t,i)=>`<text x="${x+28}" y="${(y+h/2-(ln.length-1)*LH/2+4.5+i*LH).toFixed(1)}">${esc(t)}</text>`).join('')+'</g>'; };
   const heads=Y.SH.map(([x,i,n])=>`<text class="sh" x="${x}" y="20">${esc(L.stages[i][1])}</text><text class="ss" x="${x}" y="36">${n} part${n===1?'':'s'}</text>`).join('')+Y.HD.map(([x,y,g])=>`<text class="sg" x="${x}" y="${y}">${esc(g)}</text>`).join('');
   return {inner:`<g>${heads}</g><g class="we">${ed}</g><g class="wl">${el}</g>${keys.map(box).join('')}`,W:Y.W,H:Y.H,P,n:keys.length,lit:[...A].filter(k=>V.has(k)).length,focus}; }
-function srcList(ids){ if(!ids||!ids.length) return '<p class="f1l-none">No source listed for this part.</p>';
+const NOSRC={window:'No source of its own: it is worked out from its inputs (the price floor and ceiling), which carry the sources.',watched_area:'No published source: a site observation.',tes_volume:'No source of its own: physics (water takes 4.18 kJ per kg per degree) and an assumed usable share of 0.85, for which no source was found.',industrial_jobs:'A gap: not in the tool yet, so there is nothing to cite.'};    
+function srcList(ids,k,q){ if(!ids||!ids.length) return '<p class="f1l-none">'+(NOSRC[k]||(q===0?'A gap: no source yet.':'No source listed for this part.'))+'</p>';
   const one=id=>{ const t=(O.sources||{})[id]||id, k=(O.source_kinds||{})[id], m=String(t).match(/https?:\/\/\S+$/), tx0=String(t).replace(/\s*[—-]\s*https?:\/\/\S+$/,''), tx=BD.f1cards&&BD.f1cards.pub?BD.f1cards.pub(tx0):tx0;    
     return `<li>${k?`<span class="f1l-kind">${esc(k)}</span>`:''}${esc(tx.length>260?tx.slice(0,257)+'…':tx)}${m?` <a href="${esc(m[0])}" target="_blank" rel="noopener">link</a>`:''}</li>`; };
    
@@ -59,10 +60,10 @@ function panel(D){ if(!S.sel){ const t=TABS.find(x=>x[0]===S.tab)[1];
 `<p class="f1l-note">${t}: ${D.n} parts shown.</p>`; }
   const k=S.sel, n=L.nodes[k], stg=(L.stages.find(s=>s[0]===n.s)||[])[1]||n.s, q=n.q, none=q==null||q===0, ins=(UP[k]||[]).filter(x=>live(x)), outs=(DN[k]||[]).filter(x=>live(x));
   return `<div class="chap">${esc(stg)}</div><h2>${esc(n.n)}</h2>${n.w?`<p class="lead">${esc(n.w.charAt(0).toUpperCase()+n.w.slice(1))}.</p>`:''}
-   ${S.lot?`<div class="f1l-hero"><div class="hl">On this lot (${esc(S.lot)})</div><div class="f1l-nv${S.val&&S.sel===S.valFor?' has':''}">${S.val&&S.sel===S.valFor?esc(S.val)+' <span class="f1l-vsrc">(as the card shows it)</span>':'not in the tool yet'}</div></div>`:''}
+   ${S.lot?`<div class="f1l-hero"><div class="hl">On this lot (${esc(S.lot)})</div><div class="f1l-nv${S.vals&&S.vals[k]?' has':''}">${S.vals&&S.vals[k]?esc(S.vals[k])+' <span class="f1l-vsrc">(as the card shows it)</span>':'not in the tool yet'}</div></div>`:''}
    <section><h3>Trust</h3><p class="f1l-tr">${q==null?'no trust score yet':`Trust ${q} / 100`}</p><div class="f1l-meter"><div class="trk"><div class="bar" style="width:${none?0:q}%"></div></div><div class="cap"><span>${esc(word(q))}</span><span>never higher than its weakest input</span></div></div></section>
    <section><h3>How it is worked out</h3><p class="f1l-f">${esc(n.f||'Read or asked; no formula.')}</p>${ins.length?`<p class="f1l-in">From: ${ins.map(x=>`<button class="f1l-a" data-k="${x}">${esc(L.nodes[x].n)}</button>`).join(', ')}</p>`:''}${outs.length?`<p class="f1l-in">Feeds: ${outs.map(x=>`<button class="f1l-a" data-k="${x}">${esc(L.nodes[x].n)}</button>`).join(', ')}</p>`:''}</section>
-   <section><h3>Sources</h3>${srcList(n.src)}</section>`; }
+   <section><h3>Sources</h3>${srcList(n.src,k,n.q)}</section>`; }
  
 const fitTo=(box,D,ks)=>{ const bw=box.clientWidth, bh=box.clientHeight; if(!(bw>0&&bh>0)) return {x:0,y:0,k:1};
   if(ks&&ks.length){ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; ks.forEach(k=>{ const p=D.P[k]; if(!p) return; x0=Math.min(x0,p.x); y0=Math.min(y0,p.y); x1=Math.max(x1,p.x+BW); y1=Math.max(y1,p.y+p.h); });
@@ -98,7 +99,7 @@ function wire(W,box){ const sv=box.querySelector('svg'), pts=new Map(); let move
   sv.addEventListener('click',e=>{ if(moved){ e.stopPropagation(); e.preventDefault(); moved=false; } },true);
   box.querySelector('.f1l-zoom').addEventListener('click',e=>{ const b=e.target.closest('[data-zoom]'); if(!b) return; e.preventDefault(); e.stopPropagation(); const z=b.dataset.zoom;
     if(z==='fit'){ S.v=fitTo(box,DD); apply(W); return; } zoomAt(W,z==='in'?1.35:1/1.35,box.clientWidth/2,box.clientHeight/2); }); }
-async function open(o){ o=o||{}; await load(); S.tab=o.tab?TABOF(o.tab):S.tab; S.sel=null; S.label=o.label||''; S.lot=o.lot||''; S.val=o.val||''; S.valFor=o.sel||null;   S.lit=(o.ids||[]).filter(k=>L.nodes[k]); if(o.sel&&L.nodes[o.sel]){ S.sel=o.sel; if(!shown(o.sel)) S.tab='both'; } if(S.lit.length&&!S.lit.some(k=>shown(k))) S.tab='both';      
+async function open(o){ o=o||{}; await load(); S.tab=o.tab?TABOF(o.tab):S.tab; S.sel=null; S.label=o.label||''; S.lot=o.lot||''; S.val=o.val||''; S.valFor=o.sel||null; S.vals=Object.assign({},o.vals||{}); if(o.sel&&o.val) S.vals[o.sel]=o.val;       S.lit=(o.ids||[]).filter(k=>L.nodes[k]); if(o.sel&&L.nodes[o.sel]){ S.sel=o.sel; if(!shown(o.sel)) S.tab='both'; } if(S.lit.length&&!S.lit.some(k=>shown(k))) S.tab='both';      
   let W=document.getElementById('f1l'); if(!W){ W=document.createElement('div'); W.id='f1l'; W.setAttribute('role','dialog'); W.setAttribute('aria-modal','true'); document.body.appendChild(W);
     W.addEventListener('click',e=>{ const t=e.target.closest('[data-k],[data-tab],[data-close]'); if(!t) return; e.preventDefault();
       if(t.dataset.close!=null){ W.remove(); return; } if(t.dataset.tab){ S.tab=t.dataset.tab; if(S.sel&&!shown(S.sel)) S.sel=null; draw(true); return; }
@@ -163,6 +164,8 @@ for(const [tab,M] of Object.entries(CID)){ FIG[tab]=FIG[tab]||{}; for(const [tit
 const step=k=>BD.logic&&BD.logic.stepNodes?BD.logic.stepNodes(k):[];
 function cardIds(title,tab){ const F=FIG[tab]&&FIG[tab][title]; if(F) return F._; if(title==='Report') return step('report');    
   if(tab==='municipal') return MUNI_CARD[title]||[]; const k=CARD[title]; return k?step(k):[]; }
+const VALS_OK=['arch_heat_budget'];    
+function figVals(title,tab,figs){ const F=FIG[tab]&&FIG[tab][title], out={}; if(!F||!F.f) return out; for(const [lab,val] of figs){ if(!val) continue; for(const [rx,ids] of F.f) if(rx.test(lab||'')){ ids.forEach(id=>{ if(VALS_OK.includes(id)&&!out[id]) out[id]=val; }); break; } } return out; }    
 function figIds(title,tab,label){ const F=FIG[tab]&&FIG[tab][title]; if(F&&F.f) for(const [rx,ids] of F.f) if(rx.test(label||'')) return ids; return cardIds(title,tab); }
-BD.f1logic={open,cardIds,figIds,FIG,CID,FIGI};
+BD.f1logic={open,cardIds,figIds,figVals,FIG,CID,FIGI};
 })();

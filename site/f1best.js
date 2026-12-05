@@ -99,7 +99,7 @@ window.addEventListener('popstate',()=>{ const s=BD.S&&BD.S.sel; if(!s) return; 
  
 async function sizedLine(x){ const b=await forLot(x); if(!b) return ''; const lost=b.source!=='chosen'&&current(x.sel&&x.sel.id)?'. The linked layout is not in the tool, so the cards use this one':'';
   if(b.source==='rough') return 'Sized from: a rough size, no layout fits this lot'+lost;
-  return `Sized from: ${TN(b.typology)}${b.storeys?`, ${b.storeys} storeys`:''}, ${(+b.MW).toFixed(2)} MW${b.source==='chosen'?' (your pick)':b.board?' (the reference layout)':', '+(BD.f1hc?BD.f1hc():'the highest-capacity layout for your filters')}${lost}${b.old?'. '+oldLine(b.old):''}`; }
+  return `Sized from: ${TN(b.typology)}${b.storeys?`, ${b.storeys} storeys`:''}, ${(+b.MW).toFixed(2)} MW${BD.f1twin&&b.plan&&BD.f1twin.now(b.plan,x.city)?' (30 kW twin)':''}${b.source==='chosen'?' (your pick)':b.board?' (the reference layout)':', '+(BD.f1hc?BD.f1hc():'the highest-capacity layout for your filters')}${lost}${b.old?'. '+oldLine(b.old):''}`; }
 function change(){ const s=BD.S.sel; if(!s||!BD.f1||!BD.f1.openLot) return; const addr=(s.a&&s.a[0])||'';
   Promise.resolve(BD.f1.openLot('architecture',s.city,s.id,addr)).then(()=>{ let m=0; const go=()=>{ const b=[...document.querySelectorAll('#f1v .f1v-strip button')].find(e=>/pick a (plan|layout)/i.test(e.textContent));     if(b) b.click(); else if(++m<100) setTimeout(go,100); }; setTimeout(go,200); }); }
 const hasEdm=async()=>!!(BD.f1edm&&await BD.f1edm.data());    

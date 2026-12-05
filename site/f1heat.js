@@ -16,7 +16,7 @@
       srv: [['Servers ' + D.servers, INK, 600], ['every watt they use becomes heat', GREY]],
       loss: [['Cooling and power losses', INK, 600], [D.losses + ' MWh a year', GREY]],
       pub: [['To the public floors', HEAT, 600], [D.pub + ' MWh a year, all of their heat need', GREY], ['through a heat pump, which adds ' + D.hpElec + '\u00a0MWh of electricity', GREY]],
-      nb: [['Could go to neighbours', HEAT, 600], ['up to about ' + D.nb + ' MWh a year', GREY], ['if the cooling runs through water; less with outside air', GREY], [D.nbWhere, GREY, 400]],
+      nb: [['Could go to neighbours', HEAT, 600], ['up to about ' + D.nb + ' MWh a year', GREY]].concat(D.wet ? [] : [['if the cooling runs through water; less with outside air', GREY]], [[D.nbWhere, GREY, 400]]),
       rej: [['Thrown away at the plant', REJ, 600], ['the losses, plus any server heat not sent on', GREY]]
     };
   }
@@ -45,7 +45,7 @@
     var H = narrow ? 160 : 230, k = H / D.u.powerIn, hs = D.u.servers * k, hl = H - hs, hp = Math.max(6, D.u.pub * k), he = Math.max(3, D.u.hpElec * k), pad = narrow ? 10 : 16;
     var txt = {
       pub: ['To the public floors', D.pub + ' MWh a year, all of their heat need', 'through a heat pump, which adds ' + D.hpElec + '\u00a0MWh\u00a0of\u00a0electricity'],
-      nb: ['Could go to neighbours or a district network', 'if the building is designed to send it', 'up to about ' + D.nb + ' MWh a year', 'if the cooling runs through water; less with outside air'].concat(D.nbWhere ? [D.nbWhere] : []),
+      nb: ['Could go to neighbours or a district network', 'if the building is designed to send it', 'up to about ' + D.nb + ' MWh a year'].concat(D.wet ? [] : ['if the cooling runs through water; less with outside air'], D.nbWhere ? [D.nbWhere] : []),
       rej: ['Thrown away at the plant', 'cooling and power losses, ' + D.losses + ' MWh a year', 'plus any server heat not sent on'] };
     var xA = x0 + (xE - x0) * (narrow ? 0.14 : 0.13), xR = x0 + (xE - x0) * (narrow ? 0.30 : 0.24), xP = xR + rw + (narrow ? 16 : 34), xQ = xP + (narrow ? 44 : 84);
     var hpw = narrow ? 72 : 76, xH = xQ + (narrow ? 10 : 22);

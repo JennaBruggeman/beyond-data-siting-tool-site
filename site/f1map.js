@@ -49,8 +49,15 @@ function init(svg) {
   ctl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const c = [A[0] + A[2] / 2, A[1] + A[3] / 2];
     if (b.dataset.z === 'in') zoomAt(S, c[0], c[1], 1.8); else if (b.dataset.z === 'out') zoomAt(S, c[0], c[1], 1 / 1.8); else { S.z = 1; S.tx = 0; S.ty = 0; apply(S); } });
   pointers(S); apply(S);
+  if (!a && !svg.hasAttribute('data-map-frame')) { try { S.clip = defs.querySelector('#' + cid + ' rect'); for (let i = 0; i < 4 && grow(S); i++); } catch (e) {} }    
   streetNames(S);
 }
+function grow(S) { const [ax, ay, aw, ah] = S.A; let x0 = ax, y0 = ay, x1 = ax + aw, y1 = ay + ah;
+  S.body.querySelectorAll('text').forEach(t => { if (!(t.textContent || '').trim()) return; for (let e = t.parentNode; e && e !== S.body; e = e.parentNode) if (e.getAttribute && e.getAttribute('transform')) return; if (t.getAttribute('transform')) return;
+    const b = t.getBBox(); if (!b.width) return; x0 = Math.min(x0, b.x - 2); y0 = Math.min(y0, b.y - 2); x1 = Math.max(x1, b.x + b.width + 2); y1 = Math.max(y1, b.y + b.height + 2); });
+  if (x0 > ax - 0.5 && y0 > ay - 0.5 && x1 < ax + aw + 0.5 && y1 < ay + ah + 0.5) return false;
+  S.A = [x0, y0, x1 - x0, y1 - y0]; if (S.clip) { S.clip.setAttribute('x', x0); S.clip.setAttribute('y', y0); S.clip.setAttribute('width', x1 - x0); S.clip.setAttribute('height', y1 - y0); }
+  S.svg.setAttribute('viewBox', S.A.map(v => v.toFixed(1)).join(' ')); S.z = 1; S.tx = 0; S.ty = 0; apply(S); return true; }
  
 async function streetNames(S) { try {
   if (!S.F || S.city !== 'van' || typeof BD === 'undefined' || !BD.f1streets || S.svg.querySelector('.f1st-g') || S.svg.hasAttribute('data-map-no-streets') || S.svg.hasAttribute('data-map-pick')) return;    

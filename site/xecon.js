@@ -11,7 +11,7 @@ const X={
    van:{dr:50, esi:0.80}, 
    edm:{active:[34.75,43.71], standby:[11.28,14.03]}}, 
  ev:{l2:28.28, port:15000, kw:7.4}, 
- water:{van:[4.256,4.622], edm:null, 
+ water:{van:[4.256,4.622], edm:[2.748,4.264], 
    edmOld:{w:[0.9472,1.6122], ww:[0.4636,1.1486], san:1.1212}}, 
  tank:{cost:[667,2114*usd], life:[15,30]} 
 };
@@ -87,6 +87,7 @@ function nearEV(f){ const ev=BD.evNear&&BD.evNear(f); return ev?`${ev.n} public 
 function nearCT(f){ const w=BD.wpNear&&BD.wpNear(f,'ct',500); return f.city!=='van'?'no cooling-tower permit list for Edmonton':w?`${w.n} cooling tower${w.n===1?'':'s'} with active City operating permits within 500 m, nearest ${fmt(Math.round(w.d))} m: buildings that already buy water for cooling (counts and distances only)`:'cooling-tower permits: not loaded'; }
  
 function waterRate(c){ if(c==='van') return {r:X.water.van,known:true,txt:'City of Vancouver 2026 rates as proposed: water $1.445–1.811 per m³ (winter, summer) + sewer $2.811 per m³ (?), both billed on metered water'};
+  if(X.water.edm) return {r:X.water.edm,known:true,txt:'EPCOR commercial rates from 1 Apr 2026: water $1.17–1.99 per m³ + wastewater treatment $0.47–1.17 per m³ (both by volume block) + sanitary $1.11 per m³, all billed on metered water; the rate page does not say whether the blocks are monthly (EPCOR Water Services, current and historical rates, read 5 Dec 2026)'};    
   const o=X.water.edmOld; return {r:[o.w[0]+o.ww[0]+o.san,o.w[1]+o.ww[1]+o.san],known:false,txt:'EPCOR 2026 commercial rates not read: placeholder from the 2022–23 commercial water tiers ($0.95–1.61), the proposed 2025 wastewater treatment ($0.46–1.15) and the proposed sanitary rate ($1.12)'}; }
 function towerUse(f,outside){ const R=E().R, mw=A().mw||1, MWh=mw*R.pue[1]*8760*R.lfR[1], MWh0=mw*R.pue[0]*8760*R.lfR[0]; const hyb=outside==='hybrid', share={van:0.124,edm:0.104}[f.city]; if(outside==='dry') return null;
   const evap=MWh*1.5*(hyb?share:1), evap0=MWh0*1.5*(hyb?share:1); return {evap,evap0,mk:[evap0*1.2,evap*2]}; }  

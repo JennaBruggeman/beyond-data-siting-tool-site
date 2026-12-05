@@ -21,6 +21,7 @@
 #f1 *,#f1v *{box-sizing:border-box}
 #f1 a,#f1v a{color:inherit}
 #f1 button,#f1v button{font-family:inherit;cursor:pointer}
+#f1 button:disabled,#f1v button:disabled{cursor:default}    
 .f1-wrap{max-width:1312px;margin:0 auto;padding:0 64px}
  
 .f1-head{display:flex;align-items:center;justify-content:space-between;height:72px}

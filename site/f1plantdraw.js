@@ -15,7 +15,11 @@ window.fetch=function(input,init){ const url=typeof input==='string'?input:(inpu
  
 const yn0=v=>Math.round(+v||0).toLocaleString('en-CA');
 function yardDrawn(Y){ const d=Y&&Y.draw&&+Y.draw.m2; return d>0?d:null; }
-function yardPct(Y,m){ if(!Y||Y.pctOfLot==null||!(+Y.area>0)||!(+m>0)) return null; const p=m/Y.area*Y.pctOfLot; return String(Y.pctOfLot).includes('.')?Math.round(p*10)/10:Math.round(p); }
+function yardPct(Y,m){ if(!Y||!(+Y.area>0)||!(+m>0)) return null; const fmt=p=>p<10?Math.round(p*10)/10:Math.round(p);
+  if(+Y.lotM2>0) return fmt(m/Y.lotM2*100);    
+  if(Y.pctOfLot==null||!(+Y.pctOfLot>0)) return null; const imp=+Y.area/(+Y.pctOfLot/100), L1=+(window.BD&&BD.S&&BD.S.sel&&BD.S.sel.lotArea)||0;
+  if(L1>0&&Math.abs(imp-L1)/L1<=0.03) return fmt(m/L1*100);    
+  const p=m/Y.area*Y.pctOfLot; return String(Y.pctOfLot).includes('.')?Math.round(p*10)/10:Math.round(p); }
 function yardTxt(Y,o){ o=o||{}; if(!Y||!(+Y.area>0)) return ''; const d=yardDrawn(Y), m=d||+Y.area, p=o.pct!==false?yardPct(Y,m):null, pc=p!=null?p+' % of the lot':'';
   return `${yn0(m)} m\u00b2${o.short?'':d?', as drawn with service clearances':', the layout’s stored figure (clearances not drawn)'}${pc?(o.sep||' \u00b7 ')+pc:''}`; }
 BD.yardTxt=yardTxt; BD.yardDrawn=yardDrawn; BD.yardPct=yardPct; BD.yardDrawnM2=()=>null; BD.yardBig=yardDrawn;    

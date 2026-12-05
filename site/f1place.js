@@ -41,7 +41,7 @@ function onLot(raw,pl,site){ if(!raw||!pl||!pl.place||!site) return null; const 
     q.street=Object.assign({},q.street||{},{side:Math.abs(mu)>=Math.abs(mv)?(mu<0?'u-low':'u-high'):(mv<0?'v-low':'v-high')}); }
    
   const lotA=Math.abs(site.lot.reduce((s,p,i)=>{ const n=site.lot[(i+1)%site.lot.length]; return s+p[0]*n[1]-n[0]*p[1]; },0))/2;
-  if(q.yard) q.yard=Object.assign({},q.yard,{pctOfLot:lotA>0&&+q.yard.area>0?Math.round(+q.yard.area/lotA*100):undefined}); q.site.lotAreaM2=lotA?Math.round(lotA):null;
+  if(q.yard) q.yard=Object.assign({},q.yard,{pctOfLot:lotA>0&&+q.yard.area>0?Math.round(+q.yard.area/lotA*100):undefined,lotM2:lotA>0?lotA:undefined});     q.site.lotAreaM2=lotA?Math.round(lotA):null;
   if(q.yard&&q.yard.truckCourt&&lotA>0&&+q.yard.truckCourt.area>0) q.yard.truckCourt=Object.assign({},q.yard.truckCourt,{pctOfLot:Math.round(+q.yard.truckCourt.area/lotA*100)});
   q._placed=pl.placement; return q; }
  
