@@ -31,7 +31,7 @@ function section(ch,X0,O){ O=O||{}; const FS=O.fs||11; const S=ch.section; if(!S
   let k=Math.min((W-PL-pad)/(a1-a0),(H-2*pad-30-PB)/zMax); const aFull=a1, bEnd=Math.max(...all.map(g=>g[1]));
    
   if(O.kMin&&k<O.kMin){ k=Math.min(O.kMin,(H-2*pad-30-PB)/zMax,(W-PL-pad)/(bEnd+O.callW/O.kMin+4-a0)); a1=a0+(W-PL-pad)/k; }
-  const cut=a1<aFull-0.5, flip=ch.street&&ch.street.side==='u-high'&&S.cutAxis==='v';    
+  const cut=a1<aFull-0.5&&!(lot&&lot[1]<=a1-0.5), flip=ch.street&&ch.street.side==='u-high'&&S.cutAxis==='v';    
   const call=[], X=a=>flip?W-pad-(a-a0)*k:PL+(a-a0)*k, Y=z=>H-pad-24-PB-z*k, out=[], lab=[];
   const id='sx'+Math.random().toString(36).slice(2,7);
   out.push(`<defs><pattern id="${id}d" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#FFFFFF"/><circle cx="2" cy="2" r="0.8" fill="#1E2A47"/></pattern><pattern id="${id}n" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#E9EDF5"/><circle cx="2" cy="2" r="0.8" fill="#3D5185"/></pattern></defs>`);

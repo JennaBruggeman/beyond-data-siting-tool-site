@@ -67,8 +67,8 @@ function render2(S,o){ o=o||{}; if(!S||!S.lot) return '';
     let tx=X(d.p[1]+nv*off), ty=Y(d.p[0]+nu*off); const r=rr;
     for(let g=0;g<20;g++){ const hit=tags.find(q=>Math.hypot(q.x-tx,q.y-ty)<q.r+r+2); if(!hit) break; if(alongV) tx+=(tx>=hit.x?1:-1)*(hit.r+r+2-Math.abs(tx-hit.x)); else ty+=(ty>=hit.y?1:-1)*(hit.r+r+2-Math.abs(ty-hit.y)); }
     for(let g=0;g<4&&tags.some(q=>Math.hypot(q.x-tx,q.y-ty)<q.r+r+2);g++){ if(alongV) ty+=(nu<0?1:-1)*(2*r+2); else tx+=(nv<0?-1:1)*(2*r+2); }    
-    tags.push({x:tx,y:ty,r,t,main,ts}); }
-  for(const q of tags) top.push(`<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${q.r.toFixed(1)}" fill="${q.main?C.accent:'#FFFFFF'}" stroke="${q.main?C.accent:C.ink}" stroke-width="1"/><text x="${q.x.toFixed(1)}" y="${(q.y+fs*q.ts*(q.main?0.36:0.28)).toFixed(1)}" font-size="${(q.main?fs*1.0:fs*0.75)*q.ts*(q.t.length>1?0.85:1)}" font-weight="600" fill="${q.main?'#FFFFFF':C.ink}" text-anchor="middle">${q.t}</text>`);
+    tags.push({x:tx,y:ty,r,t,main,ts,al:alongV}); }
+  for(const q of tags) top.push(`<g data-dtag="${q.al?'h':'v'}"><circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${q.r.toFixed(1)}" fill="${q.main?C.accent:'#FFFFFF'}" stroke="${q.main?C.accent:C.ink}" stroke-width="1"/><text x="${q.x.toFixed(1)}" y="${(q.y+fs*q.ts*(q.main?0.36:0.28)).toFixed(1)}" font-size="${(q.main?fs*1.0:fs*0.75)*q.ts*(q.t.length>1?0.85:1)}" font-weight="600" fill="${q.main?'#FFFFFF':C.ink}" text-anchor="middle">${q.t}</text></g>`);
    
   const sb=[['front',FU0-U0,[ (U0+FU0)/2, cv ]],['rear',U1-FU1,[ (FU1+U1)/2, cv ]],['side',FV0-V0,[ cu, (V0+FV0)/2 ]],['side',V1-FV1,[ cu, (FV1+V1)/2 ]]];
   const placed=[]; for(const q of (S.plant||[]).filter(q=>!q.roof&&Array.isArray(q.rect))){ const r=q.rect, xa=X(Math.min(r[2],r[3])), xb=X(Math.max(r[2],r[3])), ya=Y(Math.max(r[0],r[1])), yb=Y(Math.min(r[0],r[1])); placed.push({x:(xa+xb)/2,y:(ya+yb)/2,w:Math.abs(xb-xa)-14,h:Math.abs(yb-ya)}); }    
