@@ -149,6 +149,8 @@ async function assumptions(city,zone){ const A=await get('data/assumptions_publi
       else { const parts=[]; let d=0, b=''; for(const c0 of v){ if(c0==='(') d++; if(c0===')') d--; if(c0===';'&&d===0){ parts.push(b); b=''; } else b+=c0; } parts.push(b); const keep=parts.filter(p=>!othN.test(p)); if(keep.length&&keep.length<parts.length) v=keep.map(p=>p.trim()).join('; '); }    
       const src=Array.isArray(a.source)?a.source.filter(c=>!oth.test(String(c.citation||''))):a.source; L[i]=Object.assign({},a,{value:v,source:src}); }); }
    
+     
+if(city==='edm') L.forEach((a,i)=>{ if(/^Storey heights$/i.test(String(a.what))) L[i]=Object.assign({},a,{value:'ground 6.0 m; upper storeys 4.0 m; data hall storey 6.0 m',trust:null,source:'project choice',basis:'project choice: the layouts use these storey heights in both cities; no Edmonton storey-height minimum has been read for this tool'}); });
   L.forEach((a,i)=>{ if(/^Flood construction level/i.test(String(a.what))&&/CGVD28/.test(String(a.value))) L[i]=Object.assign({},a,{value:String(a.value).split('4.6 m (CGVD28, the regional datum)').join('flood construction level 4.6 m (GVRD datum)')}); });
   const unit=a=>{ const u=a.unit; if(!u||u==='None'||u==='null') return ''; if(/[A-Za-z%]/.test(String(a.value).replace(/\b(to|or|and)\b/g,''))) return '';     return String(a.value).trim().endsWith(' '+u)||String(a.value).trim().endsWith(u)?'':' '+u; };
   const PW=t=>(BD.f1cards&&BD.f1cards.pub?BD.f1cards.pub(String(t||'')):String(t||'')).replace(/kept-plan/g,'kept-layout');    
