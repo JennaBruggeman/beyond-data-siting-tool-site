@@ -177,7 +177,7 @@ const r1=v=>Math.round(v*10)/10, m1=v=>r1(v).toLocaleString('en-CA');
 const area2=R=>{ let s=0; for(let i=0,j=R.length-1;i<R.length;j=i++) s+=(R[j][0]+R[i][0])*(R[j][1]-R[i][1]); return s; };
 const pip=(u,v,R)=>{ let c=false; for(let i=0,j=R.length-1;i<R.length;j=i++){ const [ui,vi]=R[i],[uj,vj]=R[j]; if(((vi>v)!==(vj>v))&&(u<(uj-ui)*(v-vi)/(vj-vi)+ui)) c=!c; } return c; };
 const YMIN=0.1;    
-const kindOf=e=>e.kind==='front'?'front':e.kind==='rear'?'rear':'side';    
+const kindOf=e=>e.kind==='front'?'front':e.kind==='rear'?'rear':e.kind==='side'||e.kind==='flank'?'side':'other';    
 function lines(P){ const st=P&&P.site, L=st&&st.lot, E=(st&&st.edges)||[]; if(!Array.isArray(L)||L.length<3) return [];
   const out=[], N=60;
   for(const e of E){ const y=+e.yard; if(!(y>=YMIN)||!e.a||!e.b) continue; const du=e.b[0]-e.a[0], dv=e.b[1]-e.a[1], l=Math.hypot(du,dv); if(l<0.5) continue;
@@ -191,7 +191,7 @@ function lines(P){ const st=P&&P.site, L=st&&st.lot, E=(st&&st.edges)||[]; if(!A
 function caption(P){ const E=(P&&P.site&&P.site.edges)||[], R=(P&&P.setbacks&&P.setbacks.required)||{}, m={};
   for(const e of E){ const k=kindOf(e), y=+e.yard; if(y>=YMIN) m[k]=Math.max(m[k]||0,y); }
   for(const k of ['side','rear','front']) if(!(k in m)&&+R[k]>=YMIN) m[k]=+R[k];
-  const parts=['side','rear','front'].filter(k=>m[k]>0).map(k=>`${k} ${m1(m[k])} m`);
+  const parts=['side','rear','front','other'].filter(k=>m[k]>0).map(k=>`${k==='other'?'another edge':k} ${m1(m[k])} m`);
   return parts.length?`Required yards: ${parts.join(', ')}.`:'Required yards: none on this lot.'; }
 function turnRings(P,R){ const side=P&&P.street&&P.street.side; if(!side||side==='u-low'||!Array.isArray(R)) return R;
   const T=side==='u-high'?(u,v)=>[-u,-v]:side==='v-low'?(u,v)=>[v,-u]:(u,v)=>[-v,u];    

@@ -24,7 +24,7 @@ const HD_ONLY_LINE='Only a high-density version fits here: this layout is drawn 
  
 const now=(id,c)=>{ if(MODE!=='lc30'||!id) return null; const T=C[city(c)]; return T&&T[String(id).replace(/^lib_/,'')]||null; };
 const n0=v=>Math.round(+v||0).toLocaleString('en-CA');
-const figs=t=>t?[[`${n0(t.hallM2)} m²`,'data hall, 30 kW twin'],[`${n0((+t.freedPublicM2||0)+(+t.freedStorageM2||0))} m²`,'floor freed from the hall'],[`${n0(t.freedPublicM2)} m²`,'of it public flex']]:[];
+const figs=t=>t?[[+t.hallM2||0,'data hall, 30 kW twin'],[(+t.freedPublicM2||0)+(+t.freedStorageM2||0),'floor freed from the hall'],[+t.freedPublicM2||0,'of it public flex']].filter(q=>Math.round(q[0])>0).map(q=>[`${n0(q[0])} m²`,q[1]]):[];
  
 let TCP=null; const TC={}; const cardsLoad=()=>TCP||(TCP=fetch('data/twin_cards.json').then(r=>r.ok?r.json():null).then(j=>{ (j&&j.rows||[]).forEach(r=>{ if(r&&r.id) TC[r.id]=r; }); return TC; }).catch(()=>TC));
 const card=id=>{ if(MODE!=='lc30'||!id) return null; return TC[String(id).replace(/^lib_/,'')]||null; };

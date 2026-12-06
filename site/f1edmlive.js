@@ -110,8 +110,9 @@ async function picker(x,mode){ const E=await data(); if(!E) return null; const L
   for(const [t,v] of Object.entries(bt)){ if(!v||v.none||typeof v==='string') none.push([t,String((v&&v.none)||v||'').replace(/^none:\s*/,'')]); else typs.push({plan:v.plan,lotsFitted:v.fitsLots,oldLibrary:!!v.oldLibrary,MW:v.MW}); }
   typs.sort((a,b)=>(+b.MW||0)-(+a.MW||0));
   let rest=[]; try{ const r=await fetch((BD.ASSET_BASE||'')+'data/layout_filters.json'); const F=r.ok?await r.json():null, rows=F&&F.lots&&F.lots.edm&&F.lots.edm[String(x.sel.id)]; if(Array.isArray(rows)) rest=rows.map(i=>F.plans[i]).map(q=>({plan:String(q[F.fields.indexOf('id')]),MW:+q[F.fields.indexOf('MW')]})).sort((a,b)=>b.MW-a.MW); }catch(err){}    
+  let LB=null; try{ const DD=await data(); LB=DD&&DD.lots&&DD.lots[String(x.sel.id)]&&DD.lots[String(x.sel.id)].best||null; }catch(err){}    
   const all=[...typs,e.best,...(e.alternatives||[]),...rest].filter(Boolean), seen=new Set(), list=[];    
-  for(const p of all){ if(seen.has(p.plan)) continue; seen.add(p.plan); const Y=await layout(p.plan); if(!Y) continue; const old=p.oldLibrary?['earlier']:null; list.push({Y:Object.assign({},Y,{fitsLots:p.lotsFitted||null}),old,MW:+Y.MW}); }
+  for(const p of all){ if(seen.has(p.plan)) continue; seen.add(p.plan); let Y=await layout(p.plan); if(!Y) continue; if(LB&&LB.plan===p.plan&&+LB.MW>0) Y=Object.assign({},Y,{MW:+LB.MW}); const old=p.oldLibrary?['earlier']:null; list.push({Y:Object.assign({},Y,{fitsLots:p.lotsFitted||null}),old,MW:+Y.MW}); }
   const keep=list.filter(q=>!q.old), shown=keep.length?keep:list, pulled=list.length-shown.length;
   PK={lot:String(x.sel.id),L,all:shown,mode,list:shown,lim:48,missing:rest.filter(q=>!list.some(z=>z.Y.id===q.plan)).length,open:null,chosen:BD.f1best.current(String(x.sel.id)),none};
   refilter(); if(BD.f1twin) await BD.f1twin.load('edm');    
@@ -125,7 +126,7 @@ function choose(id){ if(!PK) return; PK.chosen=id; BD.f1best.setCurrent(PK.lot,i
  
 async function bestUnits(x,plan){ try{ const I=BD.f1best&&BD.f1best.index?await BD.f1best.index('edm'):null, e=I&&I.index&&I.index[String(x.sel&&x.sel.id)]; if(!e) return null;
   for(const d of Object.values(e.byDensity||{})) for(const q of [d.best,...(d.alternatives||[])].filter(Boolean)) if(q.plan===plan) return q; return null; }catch(err){ return null; } }
-async function publicCard(t,x){ const L=await lot(x.sel&&x.sel.id); if(!L) return null; if(BD.f1twin) await BD.f1twin.load('edm');     let lb=null, Y=null; try{ lb=BD.f1best?await BD.f1best.forLot(x):null; Y=lb&&lb.plan?await layout(lb.plan):null; }catch(e){}
+async function publicCard(t,x){ const L=await lot(x.sel&&x.sel.id); if(!L) return null; if(BD.f1twin) await BD.f1twin.load('edm');     let lb=null, Y=null; try{ lb=BD.f1best?await BD.f1best.forLot(x):null; Y=lb&&lb.plan?await layout(lb.plan):null; }catch(e){} if(Y&&lb&&+lb.MW>0) Y=Object.assign({},Y,{MW:+lb.MW});     
   css(); const TNM={emergency_hub:'Emergency hub',shelter_laundry:'Shelter + laundry',community_pool:'Community pool',warm_bath:'Warm bath',heat_cascade:'Heat cascade',aquaponics:'Aquaponics',conservatory:'Conservatory',food_hub:'Food hub'};
   const lotRow=['Lot',Math.round(L.widthM)+' × '+Math.round(L.depthM)+' m, about '+n0(L.areaM2)+' m² (simplified shape at its size bin)'], src=['Lot: rounded rectangle at its size bin. '+NOTE,'Layout areas and plant counts: the tool’s merged library (Edmonton public export).'];
   const who=Y?(lb&&lb.source==='chosen'?'Your chosen layout':(BD.f1hc?BD.f1hc(1):'The highest-capacity layout for your filters'))+': '+(TNM[Y.typology]||Y.typology)+', '+mw2(Y.MW)+' MW':'';
