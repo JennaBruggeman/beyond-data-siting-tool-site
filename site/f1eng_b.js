@@ -299,7 +299,7 @@ C.add(T,'Report',{async build(x){
       const TN=s=>String(s||'').replace(/_/g,' ').replace(/^./,c=>c.toUpperCase()), html=await BD.f1reportA3.phw(x,got,{plan:PD,typName:PB&&PB.typology?TN(PB.typology):''}), n=(html.match(/class="a3pg/g)||[]).length;
       setTimeout(()=>{ const z=document.querySelector('#f1v .a3z'); if(z&&BD.f1reportA3.fit) BD.f1reportA3.fit(z); },300);
       return {art:true,draw:`<div class="a3fit"><div class="a3z" style="--a3z:.44">${html}</div></div><button class="f1c-mua-print" type="button" onclick="window.print()">Print the report</button>`,
-        lead:`The Power, heat and water report: ${n} A3 pages, each the card of the same name on this lot. Print, or save as PDF.`,hero:[{v:String(n),l:'A3 pages'}],rows:[],
+        lead:`The Power, heat and water report: ${n} A3 pages, each the card of the same name on this lot. Click or tap a sheet to open it full size. Print, or save as PDF.`,hero:[{v:String(n),l:'A3 pages'}],rows:[],
         src:['Pages: each from the Power, heat and water card of the same name on this lot, with its sources.','Export: Print, or save as PDF.'],missing:[]}; } }
   const city=x.city==='van'?'Vancouver':'Edmonton', sel=x.sel||{};
   let LA=sel.lotArea; if(x.city==='edm'&&BD.f1edm&&BD.f1edm.lot&&sel.id!=null){ try{ const L=await BD.f1edm.lot(sel.id); if(L&&+L.areaM2>0) LA=+L.areaM2; }catch(e){} }    

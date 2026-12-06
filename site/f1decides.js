@@ -23,7 +23,7 @@ const STEPS=[
    P('Does it use enough of what the zone allows?','At least 30 % of the floor area the zone allows on that lot','A design rule we set (19 Nov)','rule'),
    P('How much of the floor is public space?','Shown on each layout as a share; not passed or failed','The layout’s own zones','derived')]},
  {n:2,t:'How big is the server room?',lead:'The server room’s size comes from how much power it holds and how much each rack of servers uses.',pieces:[
-   P('How much power does the data centre hold?','Fixed for each layout (339 1st Ave E: 1.76 MW)','The typology and the checked layout','rule'),
+   P('How much power does the data centre hold?','Fixed for each layout (339 1st Ave E: 1.50 MW)','The typology and the checked layout','rule'),
    P('How much power does one rack use, normally?','7.1 to 8 kW','Uptime Institute survey, 2024','sourced'),
    P('And in a dense, liquid-cooled room?','30 kW (the low end of 30 to 60 kW)','Bryden Wood, 2025','sourced','The 30 kW level is still to be confirmed.'),
    P('How much floor does a rack need, with its aisles?','2.32 m² a rack, about 290 to 330 m² for each MW at normal density','Schneider Electric White Paper 46, and our arithmetic','derived'),

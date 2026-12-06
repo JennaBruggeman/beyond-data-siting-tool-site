@@ -53,8 +53,9 @@ function chart(P,o){ ROOMTYP=(P&&(P.typology||(String(P.id||'').match(/_(emergen
       rooms.forEach((r,i)=>{ const w=ZR.rm[i]*sc; num++; listed.push([num,r]); bar+=`<div class="rm-s" style="width:max(3px,${pc(w)});background:${col(z)}" title="${esc(r.name)}: ${ZR.LN[i].toLocaleString('en-CA')} m²">${w>16?num:''}</div>`; });
       if(prSum>0) bar=`<div class="rm-s" style="width:${pc(prSum*sc)};background:${col(z)};opacity:.45" title="Drawn in this layout: ${ZR.prN.toLocaleString('en-CA')} m²"></div>`+bar;
       let restL=prSum>0?`<p class="rm-rl">Paler: drawn in this layout, ${ZR.prN.toLocaleString('en-CA')} m²; the rooms below are suggested for the rest of the zone.</p>`:''; if(ZR.rest>1){ bar+=restB; restL=restP; }
+      if(ZR.scaledBy) restL+=`<p class="rm-rl">The suggested rooms below are scaled down by ${ZR.scaledBy<1.5?'about 1':Math.round(ZR.scaledBy).toLocaleString('en-CA')} m² in all to fit this zone${ZR.rooms.some(r=>/universal washroom/i.test(r.name||''))?'; the universal washroom keeps its code size':''}.</p>`;
       if(ZR.over) restL+=`<p class="rm-rl">The suggested rooms below add to ${ZR.sumN.toLocaleString('en-CA')} m², more than the ${Math.max(0,ZR.T-ZR.prN).toLocaleString('en-CA')} m² ${prSum>0?'the drawn rooms leave in this zone':'this zone holds'}: they are shown at their own sizes, and not all of them fit.</p>`;
-      out+=`<div class="rm-bar">${bar}</div>${restL}<ol class="rm-l">${listed.map(([k,r],i)=>`<li><b>${k}</b> ${esc(r.name)}, ${ZR.LN[i].toLocaleString('en-CA')} m²${r.grows?', the rest of the zone':''}</li>`).join('')}</ol>`;
+      out+=`<div class="rm-bar">${bar}</div>${restL}<ol class="rm-l">${listed.map(([k,r],i)=>`<li><b>${k}</b> ${esc(r.name)}, ${ZR.LN[i].toLocaleString('en-CA')} m²${r.grows?', the rest of the zone':''}${/^Refuge\b/.test(r.name||'')&&ZR.LN[i]<175?', below the 175 m² guideline for 50 people':''}</li>`).join('')}</ol>`;
       out+=plan; if(noA.length) out+=`<p class="rm-hold">Also in this zone, not sized: ${noA.map(r=>esc(cite(pub(r.name),P.city))).join('; ')}.</p>`;
       const srcs=rooms.filter(r=>r.src).map(r=>[r,cite(pub(r.src),P.city)]).filter(([r,t])=>String(t).trim()).map(([r,t])=>`${esc(r.name)}: ${esc(t)}`); if(srcs.length) out+=`<details class="rm-srcs"><summary>Sources (${srcs.length})</summary><p class="rm-src">${srcs.join('<br>')}</p></details>`; }    
     else if(sized){ out+=`<div class="rm-bar"><div class="rm-s" style="width:${pc(area*sc)};background:${col(z)}"></div></div><p class="rm-src">${esc(Z.note||'Not split into rooms in this layout.')}</p>${PR.length?restP:''}${plan}`; }
@@ -132,7 +133,9 @@ function dcBlock(P){ const D=P&&P.dc; if(!Array.isArray(D)||!D.length) return ''
 function zoneRows(Z,lab,sized){ const area=+Z.area||0, T=Z.areaN!=null?Z.areaN:Math.round(area);    
   const PR=(Z.planRooms||[]).filter(r=>r&&r.name&&+r.m2>0&&r.name.trim().toLowerCase()!==String(lab||'').trim().toLowerCase()), prS=PR.reduce((a,r)=>a+(+r.m2||0),0);
   const drawnFull=!!(sized&&area>0&&prS>=area*0.9), rooms=(!drawnFull&&sized&&sizedRooms(Z).length)?fitLeft(sizedRooms(Z),PR,area):[], rm=rooms.map(r=>+r.m2||0), sum=rm.reduce((a,v)=>a+v,0);
-  const over=rooms.length>0&&sum>Math.max(0,area-prS)+1, rest=over?0:Math.max(0,area-sum-prS);
+  const room0=Math.max(0,area-prS), ovr=sum-room0, fixd=rooms.map(r=>/universal washroom/i.test(r.name||'')), fixS=rm.reduce((t,v,i)=>t+(fixd[i]?v:0),0);
+  let scaledBy=0; if(rooms.length&&ovr>1&&ovr<=5&&sum-fixS>0&&room0-fixS>0){ const f=(room0-fixS)/(sum-fixS); for(let i=0;i<rm.length;i++) if(!fixd[i]) rm[i]=rm[i]*f; scaledBy=ovr; }    
+  const sum2=rm.reduce((a,v)=>a+v,0), over=!scaledBy&&rooms.length>0&&sum2>room0+1, rest=over?0:Math.max(0,area-sum2-prS);
   const PIN=PR.map(r=>{ const st=r.storeys||[]; if(st.length!==1||!Z.cellsN) return null; const c=Z.cellsN[+st[0]]; return c!=null&&Math.abs(c-(+r.m2||0))<1?c:null; }), pinS=PIN.reduce((t,v)=>t+(v||0),0);
   const unp=PR.map((r,i)=>PIN[i]==null?(+r.m2||0):null).filter(v=>v!=null);
   let LN=rm.map(v=>Math.round(v)), restN=0, PRu;
@@ -140,7 +143,7 @@ function zoneRows(Z,lab,sized){ const area=+Z.area||0, T=Z.areaN!=null?Z.areaN:M
   else if(over){ PRu=LR(unp,Math.max(0,Math.round(prS)-pinS)); }
   else { const items=[...(rest>1?[rest]:[]),...rm,...unp], RN=LR(items,T-pinS); let k=0; if(rest>1) restN=RN[k++]; LN=rm.map(()=>RN[k++]); PRu=RN.slice(k); }
   let u=0; const PRn=PR.map((r,i)=>PIN[i]!=null?PIN[i]:PRu[u++]);
-  return {PR,PRn,prS,prN:PRn.reduce((t,v)=>t+v,0),drawnFull,rooms,rm,LN,rest,restN,over,sumN:LN.reduce((t,v)=>t+v,0),T}; }
+  return {PR,PRn,prS,prN:PRn.reduce((t,v)=>t+v,0),drawnFull,rooms,rm,LN,rest,restN,over,scaledBy,sumN:LN.reduce((t,v)=>t+v,0),T}; }
 function zoneNums(Z,lab){ const r=zoneRows(Z,lab,true); return {PR:r.PR,PRn:r.PRn}; }
 BD.f1rooms={resolve,record,chart,build,css,CSS,dcBlock,fitLeft,LR,table,zoneNums};
 })();
