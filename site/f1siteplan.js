@@ -25,6 +25,7 @@ function render0(S,o){ o=o||{}; const lot=S.lot, us=lot.map(p=>p[0]), vs=lot.map
   if(S.neighbours&&S.neighbours.length) out.push(`<g data-nocrop="1" clip-path="url(#${id}o)">${S.neighbours.map(R=>`<path d="${ring(R)}" fill="${NB}"/>`).join('')}</g>`);
    
   out.push(`<path d="${ring(lot)}" fill="#fff" stroke="${INK}" stroke-width="1.2" stroke-dasharray="14 4 3 4"/>`);
+  if(S.yardLines&&S.yardLines.length) out.push(`<g data-yards="1">${S.yardLines.map(q=>`<path d="M${P(q.a)}L${P(q.b)}" stroke="#7A8299" stroke-width="1.1" stroke-dasharray="6 5" fill="none"/>`).join('')}</g>`);    
   let front=lot.filter(p=>p[0]<=U0+1.5).sort((a,b)=>a[1]-b[1]); if(front.length<2) front=lot.slice().sort((a,b)=>a[0]-b[0]).slice(0,2).sort((a,b)=>a[1]-b[1]);     if(front.length>1) out.push(`<path d="M${P(front[0])}L${P(front[front.length-1])}" stroke="${INK}" stroke-width="2.2" fill="none"/>`);
    
   const crt=Array.isArray(S.court)&&typeof S.court[0]==='number'?[[[S.court[0],S.court[2]],[S.court[1],S.court[2]],[S.court[1],S.court[3]],[S.court[0],S.court[3]]]]:(S.court||[]);
@@ -155,7 +156,7 @@ function fromPlan(P,o){ o=o||{}; if(o.turn!==false) P=turn(P); const st=P.site; 
   const dl=/^drive/.test(TA.kind||'')?`Truck drive${TA.width?', '+m1d(TA.width)+' m wide,':''} from the ${to}`:TA.kind==='direct'?`Trucks enter from the ${to}`:TA.kind==='lane'?'Loading from the lane':P.truckAccess?`Truck route from the ${to}`:`Truck route sketched from the ${to}; the layout gives none`;    
   return {lot:st.lot, streetName:o.streetName||'', footprint:fp.length?fp:null, zones1:s1.zones||[], typology:P.typology||null, yard:P.yard, court:ct,
     doors:(P.doors||[]).filter(d=>d.storey===1&&d.at).map(d=>({p:d.at,kind:d.kind,wall:d.wall,width:d.width})),
-    north:st.north||null, neighbours:o.neighbours||[], lanes, drive, driveW,
+    north:st.north||null, neighbours:o.neighbours||[], yardLines:(o.yards&&BD.f1yards)?BD.f1yards.lines(P):[], lanes, drive, driveW,
     driveLabel:dl, driveCrosses:crosses, driveOffStreet:offStreet, plant:(P.plant||[]).filter(u=>!u.roof&&Array.isArray(u.rect)), farm:f1farm.on()?(P.farm||null):null,
     frontGarden:P.frontGarden&&Array.isArray(P.frontGarden.ring)&&P.frontGarden.ring.length>2?{ring:P.frontGarden.ring,area:P.frontGarden.area||null,public:!!P.frontGarden.public}:null,
     credit:o.credit, note:o.note}; }
@@ -167,4 +168,33 @@ let FON=null; const f1farm={on:()=>{ if(FON==null){ try{ FON=localStorage.getIte
 if(!window.__bdFarmWired){ window.__bdFarmWired=1; document.addEventListener('change',e=>{ const t=e.target; if(!t||!t.matches||!t.matches('input[data-farm]')) return; f1farm.set(t.checked); if(BD.f1&&BD.f1.redraw) BD.f1.redraw(); }); }
 const FARM={}; async function farmFor(lot,plan,o){ lot=String(lot||''); if(!lot||!plan) return null; if(!(o&&o.any)&&!f1farm.on()) return null; if(!(lot in FARM)) FARM[lot]=fetch((BD.ASSET_BASE||'')+'f1/farm/van_'+lot+'.json').then(r=>r.ok?r.json():null).catch(()=>null); const d=await FARM[lot]; const f=d&&d.plans&&d.plans[plan]; return f&&(f.rects||[]).length?{rects:f.rects,label:f.label,tag:f.tag,m2:f.m2}:null; }    
 BD.f1siteplan={render,board339,fromPlan,turn,crop,farmFor};
+})();
+ 
+ 
+(function(){
+const BD=window.BD=window.BD||{};
+const r1=v=>Math.round(v*10)/10, m1=v=>r1(v).toLocaleString('en-CA');
+const area2=R=>{ let s=0; for(let i=0,j=R.length-1;i<R.length;j=i++) s+=(R[j][0]+R[i][0])*(R[j][1]-R[i][1]); return s; };
+const pip=(u,v,R)=>{ let c=false; for(let i=0,j=R.length-1;i<R.length;j=i++){ const [ui,vi]=R[i],[uj,vj]=R[j]; if(((vi>v)!==(vj>v))&&(u<(uj-ui)*(v-vi)/(vj-vi)+ui)) c=!c; } return c; };
+const YMIN=0.1;    
+const kindOf=e=>e.kind==='front'?'front':e.kind==='rear'?'rear':'side';    
+function lines(P){ const st=P&&P.site, L=st&&st.lot, E=(st&&st.edges)||[]; if(!Array.isArray(L)||L.length<3) return [];
+  const out=[], N=60;
+  for(const e of E){ const y=+e.yard; if(!(y>=YMIN)||!e.a||!e.b) continue; const du=e.b[0]-e.a[0], dv=e.b[1]-e.a[1], l=Math.hypot(du,dv); if(l<0.5) continue;
+    let nu=-dv/l, nv=du/l; const mu=(e.a[0]+e.b[0])/2, mv=(e.a[1]+e.b[1])/2; if(!pip(mu+nu*0.05,mv+nv*0.05,L)){ nu=-nu; nv=-nv; }    
+     
+    const a=[e.a[0]-du*0.5+nu*y, e.a[1]-dv*0.5+nv*y], b=[e.b[0]+du*0.5+nu*y, e.b[1]+dv*0.5+nv*y];
+    let run=null; for(let i=0;i<=N;i++){ const t=i/N, p=[a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t], inn=pip(p[0],p[1],L);
+      if(inn){ if(!run) run=[p,p]; else run[1]=p; } else if(run){ out.push({a:run[0].map(r1),b:run[1].map(r1),kind:kindOf(e),yard:y}); run=null; } }
+    if(run) out.push({a:run[0].map(r1),b:run[1].map(r1),kind:kindOf(e),yard:y}); }
+  return out.filter(s=>Math.hypot(s.b[0]-s.a[0],s.b[1]-s.a[1])>1); }
+function caption(P){ const E=(P&&P.site&&P.site.edges)||[], R=(P&&P.setbacks&&P.setbacks.required)||{}, m={};
+  for(const e of E){ const k=kindOf(e), y=+e.yard; if(y>=YMIN) m[k]=Math.max(m[k]||0,y); }
+  for(const k of ['side','rear','front']) if(!(k in m)&&+R[k]>=YMIN) m[k]=+R[k];
+  const parts=['side','rear','front'].filter(k=>m[k]>0).map(k=>`${k} ${m1(m[k])} m`);
+  return parts.length?`Required yards: ${parts.join(', ')}.`:'Required yards: none on this lot.'; }
+function turnRings(P,R){ const side=P&&P.street&&P.street.side; if(!side||side==='u-low'||!Array.isArray(R)) return R;
+  const T=side==='u-high'?(u,v)=>[-u,-v]:side==='v-low'?(u,v)=>[v,-u]:(u,v)=>[-v,u];    
+  return R.map(r=>Array.isArray(r)?r.map(p=>T(p[0],p[1])):r&&r.ring?Object.assign({},r,{ring:r.ring.map(p=>T(p[0],p[1]))}):r); }
+BD.f1yards={lines,caption,turnRings};
 })();

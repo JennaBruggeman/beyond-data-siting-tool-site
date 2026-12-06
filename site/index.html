@@ -421,8 +421,8 @@ body.wcon.wckey #wc .keyb{bottom:auto;top:12px} #wc .keyb:hover{color:var(--fg)}
 'use strict';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const fmt=n=>n==null?'—':Math.round(n).toLocaleString('en-CA');
-const money=n=>n==null?'—':'$'+Math.round(n).toLocaleString('en-CA');
+const fmt=n=>n==null?'not recorded':Math.round(n).toLocaleString('en-CA');
+const money=n=>n==null?'not recorded':'$'+Math.round(n).toLocaleString('en-CA');
 const SRC={
  van_s2:['Zoning and Development By-law, s. 2 (Bulk Data Storage)','https://bylaws.vancouver.ca/zoning/Sec02.pdf'],
  van_i2:['I-2 District Schedule','https://bylaws.vancouver.ca/zoning/zoning-by-law-district-schedule-I-2.pdf'],
@@ -455,7 +455,7 @@ function vanStatus(z){
   if(!z||z==='?') return {k:'site',t:'No zoning recorded',d:'The tax record carries no zoning district for this parcel.',src:['van_data']};
   if(/^(DD|FCCDD|CWD|BCPED|DEOD)$/.test(z)) return {k:'site',t:'Not yet reviewed',d:'This area is governed by an Official Development Plan, which the research has not yet reviewed. Whether a data centre is allowed here is unknown in the tool for now.',src:['van_landuse']};
   const ref=/^(I-1|I-1A|I-1B|I-4|IC-|M-|MC-|C-|FC-1|R|RT|RM|RA|FM|FSD|HA)/.test(z);
-  return {k:'no',t:'Rezoning needed',d:'"Bulk Data Storage" is not listed for this district'+(ref?' in the City\'s land-use table (a reference document; the district schedule governs)':'')+'. A data centre here would need a rezoning — the 111 E 5th Ave referral is the current test case.',src:['van_s2','van_landuse','van_rts']};
+  return {k:'no',t:'Rezoning needed',d:'"Bulk Data Storage" is not listed for this district'+(ref?' in the City\'s land-use table (a reference document; the district schedule governs)':'')+'. A data centre here would need a rezoning: the 111 E 5th Ave referral is the current test case.',src:['van_s2','van_landuse','van_rts']};
 }
 const EDM_ENV={
  IH:'Height 30.0 m (the City may vary it for operating features). Floor area up to 2.0 × the lot. Minimum site 1.0 ha. Street setback 3.0 m.',
@@ -642,7 +642,7 @@ async function select(sel){
   await Promise.all(NBK.map(k=>S.tiles[sel.city+':'+k]?null:loadTile(sel.city,k)));
   const NBB=NBK.map(k=>S.tiles[sel.city+':'+k]).filter(Boolean).flatMap(t=>t.bld);
   sel.a=T.A[sel.id]; if(!sel.a){ for(const id in S.tiles){ if(id.startsWith(sel.city+':')&&S.tiles[id].A[sel.id]){ sel.a=S.tiles[id].A[sel.id]; break; } } } 
-  if(sel.city==='van'&&sel.a&&WATER_LOTS.has(sel.a[0])){ S.sel=null; $('#side').innerHTML=`<div class="kind">Water lot</div><h2>${esc(sel.a[0])}</h2><p class="sub">A parcel on the water (legal type ${esc(sel.a[3]||'—')}). It is not treated as a site.</p>`; draw(); return; } 
+  if(sel.city==='van'&&sel.a&&WATER_LOTS.has(sel.a[0])){ S.sel=null; $('#side').innerHTML=`<div class="kind">Water lot</div><h2>${esc(sel.a[0])}</h2><p class="sub">A parcel on the water (legal type ${esc(sel.a[3]||'not recorded')}). It is not treated as a site.</p>`; draw(); return; } 
   if(sel.city==='van'){ const mine=[]; for(const id in S.tiles){ if(!id.startsWith('van:')) continue; for(const p of S.tiles[id].par) if(p.id===sel.id){ const a=area(p.r); if(a>10&&!mine.some(q=>Math.abs(q.a-a)<0.5&&q.r[0]===p.r[0])) mine.push({r:p.r,a}); } }
     if(!sel.ring||area(sel.ring)<=10){ const big=mine.sort((x,y)=>y.a-x.a)[0]; if(big) sel.ring=big.r; }
     
@@ -685,25 +685,25 @@ function card(){
     const lid=bl.some(b=>b.f===1||b.f===2||b.f===4), nw=bl.filter(b=>b.f===2).length;
     h=`<button class="x" id="clr" title="Clear the selected site (Esc)">× Clear</button><div class="kind">Site · Vancouver</div><h2>${esc(addr||'No civic address')}</h2><div class="sub">Tax coordinate ${esc(s.id)}</div>
     <h3>Data centre here?</h3><p><span class="pill ${st.k}">${esc(st.t)}</span> <span class="sub">zone ${esc(zone)}${zcls?' · '+esc(zcls):''}</span></p><p class="draft">${st.d}</p>${st.env?`<p class="sub">${esc(st.env)}</p>`:''}${srcs(st.src)}
-    <h3>The lot</h3><dl><dt>Lot area</dt><dd>${fmt(ar)} m²${` <span class="sub">(measured from the City's parcel outline${s.lotParts>1?`s: ${s.lotParts} parts together`:''})</span>`}</dd><dt>Ownership</dt><dd>${strata>0?esc(strata)+' strata units — many owners':esc(legal==='LAND'?'one titled lot':legal||'—')}</dd>
-    <dt>Land value</dt><dd>${money(lv)}</dd><dt>Building value</dt><dd>${money(iv)}</dd><dt>Year built</dt><dd>${yb||'—'}</dd>
+    <h3>The lot</h3><dl><dt>Lot area</dt><dd>${fmt(ar)} m²${` <span class="sub">(measured from the City's parcel outline${s.lotParts>1?`s: ${s.lotParts} parts together`:''})</span>`}</dd><dt>Ownership</dt><dd>${strata>0?esc(strata)+' strata units, many owners':esc(legal==='LAND'?'one titled lot':legal||'not recorded')}</dd>
+    <dt>Land value</dt><dd>${money(lv)}</dd><dt>Building value</dt><dd>${money(iv)}</dd><dt>Year built</dt><dd>${yb||'not recorded'}</dd>
     <dt>Floodplain</dt><dd>${floodText(s)}</dd></dl>
-    <h3>What stands on it</h3>${bl.length?`<dl><dt>Buildings</dt><dd>${bl.length} footprint${bl.length>1?'s':''}, ${fmt(foot)} m² in plan</dd><dt>Tallest</dt><dd>${hmax!=null?hmax.toFixed(1)+' m above ground':'—'}</dd>${nw?`<dt>Since 2009</dt><dd>${nw} new building${nw>1?'s':''} found in 2022</dd>`:''}</dl><div class="src">${lid?'Heights measured from the City\'s LiDAR 2022 (90th percentile of roof points above ground); outlines from the 2009 footprints, new buildings outlined from the LiDAR.':'Heights as of 2009; LiDAR 2022 not yet processed for this area.'}</div>`:`<p class="sub">${lid||S.meta.van.lidar?'No building found here in the City\'s LiDAR 2022.':'No building in the 2009 footprints (empty then, or built since).'}</p>`}${gone.length?`<p class="sub">${gone.length} building${gone.length>1?'s':''} from 2009 not found in 2022 (demolished or rebuilt) — shown dashed.</p>`:''}
+    <h3>What stands on it</h3>${bl.length?`<dl><dt>Buildings</dt><dd>${bl.length} footprint${bl.length>1?'s':''}, ${fmt(foot)} m² in plan</dd><dt>Tallest</dt><dd>${hmax!=null?hmax.toFixed(1)+' m above ground':'not recorded'}</dd>${nw?`<dt>Since 2009</dt><dd>${nw} new building${nw>1?'s':''} found in 2022</dd>`:''}</dl><div class="src">${lid?'Heights measured from the City\'s LiDAR 2022 (90th percentile of roof points above ground); outlines from the 2009 footprints, new buildings outlined from the LiDAR.':'Heights as of 2009; LiDAR 2022 not yet processed for this area.'}</div>`:`<p class="sub">${lid||S.meta.van.lidar?'No building found here in the City\'s LiDAR 2022.':'No building in the 2009 footprints (empty then, or built since).'}</p>`}${gone.length?`<p class="sub">${gone.length} building${gone.length>1?'s':''} from 2009 not found in 2022 (demolished or rebuilt), shown dashed.</p>`:''}
     ${srcs(['van_data'])}`;
   } else {
     const [addr,zone,zmap,zsrc,lot,gross,y0,y1,val,cls,nb,n]=a; z=zmap||zone; st=edmStatus(z);
     const bl=s.blds||[]; const he=bl.filter(b=>b.h>0).map(b=>b.h);
     h=`<button class="x" id="clr" title="Clear the selected site (Esc)">× Clear</button><div class="kind">Site · Edmonton</div><h2>${esc(addr||'No civic address')}</h2><div class="sub">${esc(nb||'')}${n>1?` · ${n} assessment accounts`:''}</div>
     <h3>Data centre here?</h3><p><span class="pill ${st.k}">${esc(st.t)}</span> <span class="sub">zone ${esc(z)}${zone&&zmap&&zone.split(' ')[0]!==zmap.split(' ')[0]?` (record says ${esc(zone)})`:''}</span></p><p class="draft">${st.d}</p>${st.env?`<p class="sub">${esc(st.env)}</p>`:''}${srcs(st.src)}
-    <h3>The lot</h3><dl><dt>Lot area</dt><dd>${fmt(s.lotArea||lot)} m²${s.lotSrc==='measured'?` <span class="sub">(measured from the lot outline; the assessment record says ${s.lotRec?fmt(s.lotRec)+' m²':'nothing'}${s.lotPart?': the record covers more land than this outline, probably several titled lots or a strata property, so the tool sizes on the outline only':''})</span>`:` <span class="sub">(assessment record; no lot outline found)</span>`}</dd><dt>Floor area</dt><dd>${gross?fmt(gross)+' m² (assessment)':'—'}</dd><dt>Assessed value</dt><dd>${money(val)}</dd>
-    <dt>Year built</dt><dd>${y0?(y0===y1?y0:y0+'–'+y1):'—'}</dd><dt>Use</dt><dd>${esc((cls||[]).join(', ')||'—')}</dd><dt>Floodplain</dt><dd class="gap">not yet looked at for Edmonton</dd></dl>
+    <h3>The lot</h3><dl><dt>Lot area</dt><dd>${fmt(s.lotArea||lot)} m²${s.lotSrc==='measured'?` <span class="sub">(measured from the lot outline; the assessment record says ${s.lotRec?fmt(s.lotRec)+' m²':'nothing'}${s.lotPart?': the record covers more land than this outline, probably several titled lots or a strata property, so the tool sizes on the outline only':''})</span>`:` <span class="sub">(assessment record; no lot outline found)</span>`}</dd><dt>Floor area</dt><dd>${gross?fmt(gross)+' m² (assessment)':'not recorded'}</dd><dt>Assessed value</dt><dd>${money(val)}</dd>
+    <dt>Year built</dt><dd>${y0?(y0===y1?y0:y0+'–'+y1):'not recorded'}</dd><dt>Use</dt><dd>${esc((cls||[]).join(', ')||'not recorded')}</dd><dt>Floodplain</dt><dd class="gap">not yet looked at for Edmonton</dd></dl>
     <div class="src">${s.ring?`Lot outline ${fmt(area(s.ring))} m² measured: licensed lot data, academic use (current to 1 Sep 2025).${s.lotIds&&s.lotIds.length>1?` ${s.lotIds.length} assessment records on this lot; showing the one that best fits the outline.`:''}`:'No lot outline found for this record: the lot is drawn as an assumed square of the record area (900 m² when the record gives none), not its real shape.'} Lot area ${s.lotSrc==='measured'?'measured from the outline (the record is shown beside it)':'from the assessment record'}. Zone ${zmap?'read from the zoning map':'from the assessment record (no zoning-map zone here)'}.</div>
-    <h3>What stands on it</h3>${bl.length?`<dl><dt>Buildings</dt><dd>${bl.length} footprint${bl.length>1?'s':''}, ${fmt(bl.reduce((t,b)=>t+b.a,0))} m² in plan</dd><dt>Height</dt><dd>${he.length?(()=>{ const hm=bl.filter(b=>b.f===5).map(b=>b.h), hx=bl.filter(b=>b.f!==5&&b.f!==6&&b.f!==7&&b.h>0).map(b=>b.h), hu=bl.filter(b=>b.f===6).length, h7=bl.filter(b=>b.f===7).map(b=>b.h);   return ((hm.length?Math.max(...hm).toFixed(1)+' m — tallest measured part, City 3D buildings (highest point − ground)':'')+(hx.length?(hm.length?'; ':'')+'≈'+Math.max(...hx).toFixed(0)+' m — ESTIMATE for '+(hm.length?'the other parts':'this building')+' (floor area ÷ footprint × 4 m)':'')+(h7.length?'; '+Math.max(...h7).toFixed(1)+' m — measured, City 3D buildings (outline from the 3D model; no roofline outline)':'')+(hu.length?'; '+hu+' part'+(hu>1?'s':'')+' of height not known (the floor-area estimate was over 40 m with no 3D measurement; drawn as one storey)':'')).replace(/^; /,''); })():'—'}</dd></dl>`:`<p class="sub">${s.ring?'No building on this lot.':'No footprint at this point.'}</p>`}
+    <h3>What stands on it</h3>${bl.length?`<dl><dt>Buildings</dt><dd>${bl.length} footprint${bl.length>1?'s':''}, ${fmt(bl.reduce((t,b)=>t+b.a,0))} m² in plan</dd><dt>Height</dt><dd>${he.length?(()=>{ const hm=bl.filter(b=>b.f===5).map(b=>b.h), hx=bl.filter(b=>b.f!==5&&b.f!==6&&b.f!==7&&b.h>0).map(b=>b.h), hu=bl.filter(b=>b.f===6).length, h7=bl.filter(b=>b.f===7).map(b=>b.h);   return ((hm.length?Math.max(...hm).toFixed(1)+' m: tallest measured part, City 3D buildings (highest point − ground)':'')+(hx.length?(hm.length?'; ':'')+'≈'+Math.max(...hx).toFixed(0)+' m: ESTIMATE for '+(hm.length?'the other parts':'this building')+' (floor area ÷ footprint × 4 m)':'')+(h7.length?'; '+Math.max(...h7).toFixed(1)+' m: measured, City 3D buildings (outline from the 3D model; no roofline outline)':'')+(hu.length?'; '+hu+' part'+(hu>1?'s':'')+' of height not known (the floor-area estimate was over 40 m with no 3D measurement; drawn as one storey)':'')).replace(/^; /,''); })():'not recorded'}</dd></dl>`:`<p class="sub">${s.ring?'No building on this lot.':'No footprint at this point.'}</p>`}
     ${srcs(s.ring?['edm_data','edm_lots']:['edm_data'])}`;
   }
   if(lowD(s.city,z)) h+=`<p class="sub"><span class="pill site">Small-scale housing zone</span> <span class="draft">A zone of mostly houses and small multiplexes. A data centre would need a rezoning here, and there is little nearby demand for what it gives off; the tool still works here.</span></p>`;
   h+=window.BD&&BD.setupHTML?BD.setupHTML(st):startStep(st);
-  $('#side').innerHTML=h; wireStart(); if(window.BD&&BD.setupWire) BD.setupWire(); $('#clr').onclick=clearSel; const fb=$('#fits'); if(fb) fb.onclick=()=>BD.fitsView();
+  $('#side').innerHTML=h.replace(/not recorded (?:m²|m|ha|%)(?![\w²])/g,'not recorded'); wireStart();     if(window.BD&&BD.setupWire) BD.setupWire(); $('#clr').onclick=clearSel; const fb=$('#fits'); if(fb) fb.onclick=()=>BD.fitsView();
 }
 function clearSel(){ if(window.BD&&BD.drawer) BD.drawer.close(); S.sel=null; S.view2=null; window.BD&&BD.scene3d&&BD.scene3d.hide(); document.body.classList.remove('wide'); $('#q').value=''; $('#res').hidden=true; try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} intro(); draw(); }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.sel&&document.activeElement!==$('#q')) clearSel(); });
@@ -729,12 +729,12 @@ function seg(name,opts,val){ return `<div class="seg" role="group" data-q="${nam
 function startStep(st){
   const A=S.answers, hb=(S.sel.blds||[]).length>0;
   let h=`<h3>What is being built?</h3>
-  <div class="q"><div class="lab">New or existing building?</div>${seg('built',[['new','New'],['existing','Existing']],A.built)}${A.built==='existing'&&!hb?'<small>No building recorded on this lot — check the parcel.</small>':''}</div>
+  <div class="q"><div class="lab">New or existing building?</div>${seg('built',[['new','New'],['existing','Existing']],A.built)}${A.built==='existing'&&!hb?'<small>No building recorded on this lot: check the parcel.</small>':''}</div>
   <div class="q"><div class="lab">Whole building or part of one?</div>${seg('extent',[['whole','Whole building'],['part','Part of one']],A.extent)}
-  ${A.built==='new'&&A.extent==='part'?'<small class="draft">The options will compare positions in the building — basement, ground, upper floor, roof — so you do not have to choose one.</small>':''}</div>`;
+  ${A.built==='new'&&A.extent==='part'?'<small class="draft">The options will compare positions in the building (basement, ground, upper floor, roof), so you do not have to choose one.</small>':''}</div>`;
   if(A.built==='existing'&&A.extent==='part'){
     h+=`<div class="q"><div class="lab">Which floor?</div>${seg('floor',[['basement','Basement'],['ground','Ground'],['upper','Upper floor'],['roof','Roof']],A.floor)}</div>
-    <div class="q"><div class="lab">About the building <span class="sub">— "don't know" is fine</span></div>`+
+    <div class="q"><div class="lab">About the building <span class="sub">("don't know" is fine)</span></div>`+
     [['owner','Who are you?',[['owner','Owner'],['tenant','Tenant'],['dk',"Don't know"]]],
      ['uses','What else is in the building?',[['homes','Homes'],['offices','Offices'],['shops','Shops'],['industry','Industry'],['dk',"Don't know"]]],
      ['heat','How is it heated?',[['hydronic','Hot-water system'],['gas','Gas boilers'],['elec','Electric baseboard'],['de','District energy'],['dk',"Don't know"]]],
@@ -742,7 +742,7 @@ function startStep(st){
     .map(([k,l,o])=>`<div style="margin-top:10px"><div class="sub" style="margin-bottom:4px">${esc(l)}</div><div class="chips" data-h="${k}">${o.map(([v,t])=>`<button data-v="${v}" aria-pressed="${(A.host[k]||'')===v}">${esc(t)}</button>`).join('')}</div></div>`).join('')+
     `<small style="margin-top:8px">More (room for heat rejection, electrical service, floor height, floor strength) sits in "Specify the building" for operators and planners.</small></div>`;
   }
-  h+=`<div class="q"><div class="sub">Or a special case: <a href="#" data-sp="modular">a modular unit</a> · <a href="#" data-sp="infra">beside existing infrastructure</a> · <a href="#" data-sp="expand">expanding an existing data centre</a></div>${A.special?`<small>Chosen: ${esc({modular:'a modular or containerised unit',infra:'at existing infrastructure (substation, sewage plant, district energy plant, telecom exchange)',expand:'expanding an existing data centre'}[A.special])} — <a href="#" data-sp="">clear</a></small>`:''}</div>
+  h+=`<div class="q"><div class="sub">Or a special case: <a href="#" data-sp="modular">a modular unit</a> · <a href="#" data-sp="infra">beside existing infrastructure</a> · <a href="#" data-sp="expand">expanding an existing data centre</a></div>${A.special?`<small>Chosen: ${esc({modular:'a modular or containerised unit',infra:'at existing infrastructure (substation, sewage plant, district energy plant, telecom exchange)',expand:'expanding an existing data centre'}[A.special])} · <a href="#" data-sp="">clear</a></small>`:''}</div>
   <div class="next"><button id="fits">What fits here →</button><span class="sub">The envelope, room for servers and plant, and the largest size that fits.</span></div>
   `;
   return h;
@@ -758,7 +758,7 @@ function intro(){ introBase(); if(window.BD&&BD.afterIntro) BD.afterIntro(); }
 function introBase(){ legend();
   $('#side').innerHTML=`<div class="intro"><div class="kind">${S.city==='van'?'Vancouver':'Edmonton'}</div><h2>Pick a site</h2>
   <p class="draft">Click a parcel or search an address.</p>
-    <ol class="sub"><li>Choose a city</li><li>Click a parcel</li><li>Say what is being built — or leave the defaults</li></ol>
+    <ol class="sub"><li>Choose a city</li><li>Click a parcel</li><li>Say what is being built, or leave the defaults</li></ol>
   ${srcs(S.city==='van'?['van_data']:['edm_data','edm_lots'])}</div>`;
 }
 function legend(){ const m=S.meta[S.city]; if(!m) return;  
@@ -805,8 +805,8 @@ async function search(){
   if(!hits.length&&num&&words.length){ const n=+num, all=[];
     for(const k2 of '123456789'){ for(const r of await shard(S.city,k2)){ if(!r._t) r._t=toks(r[0]); if(streetOK(r._t.slice(1))&&!seen.has(r[0])){ seen.add(r[0]); all.push([Math.abs(+r._t[0]-n),r]); } } }
     all.sort((a,b)=>a[0]-b[0]); for(const [,r] of all.slice(0,5)) hits.push(r);
-    if(hits.length) note=`<li class="none">No ${esc(v)} in the City's ${S.city==='van'?'tax':'assessment'} records — the address may belong to a larger lot under another number. Nearest on that street:</li>`; }
-  res.innerHTML=hits.length?note+hits.map((r,i)=>`<li role="option" data-i="${i}" aria-selected="${i===0}">${esc(addrLabel(hits,i))}</li>`).join(''):`<li class="none">No match in ${S.city==='van'?'Vancouver':'Edmonton'} — try the number and street, e.g. ${S.city==='van'?'"555 W Hastings"':'"10220 104 Ave"'}</li>`;
+    if(hits.length) note=`<li class="none">No ${esc(v)} in the City's ${S.city==='van'?'tax':'assessment'} records: the address may belong to a larger lot under another number. Nearest on that street:</li>`; }
+  res.innerHTML=hits.length?note+hits.map((r,i)=>`<li role="option" data-i="${i}" aria-selected="${i===0}">${esc(addrLabel(hits,i))}</li>`).join(''):`<li class="none">No match in ${S.city==='van'?'Vancouver':'Edmonton'}: try the number and street, e.g. ${S.city==='van'?'"555 W Hastings"':'"10220 104 Ave"'}</li>`;
   res.hidden=false;
   res.querySelectorAll('li[data-i]').forEach(li=>li.onclick=()=>{ const r=hits[+li.dataset.i]; res.hidden=true; $('#q').value=r[0]; select({city:S.city,tile:r[1],id:r[2]}); });
 }

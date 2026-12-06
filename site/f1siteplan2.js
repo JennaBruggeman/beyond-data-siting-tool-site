@@ -15,16 +15,18 @@ function render2(S,o){ o=o||{}; if(!S||!S.lot) return '';
   const FPR=(S.footprint||[]).length&&Array.isArray(S.footprint[0][0])?S.footprint:[S.footprint||[]], fp=FPR.flat(), fu=fp.map(p=>p[0]), fv=fp.map(p=>p[1]), FU0=Math.min(...fu), FU1=Math.max(...fu), FV0=Math.min(...fv), FV1=Math.max(...fv);
   const hasLane=(S.lanes||[]).length>0, band=7;    
   const mL=fs*7.2, mR=fs*2, mT=fs*1.5, mB=fs*7.5;   
-  const spanV=V1-V0, spanU=(U1-U0)+band+(hasLane?band:0)+2;
+  const NBR=(S.neighbours||[]).filter(r=>Array.isArray(r)&&r.length>2), PV=NBR.length?Math.min(24,Math.max(10,(V1-V0)*0.25)):0, PU=NBR.length?Math.min(18,Math.max(8,(U1-U0)*0.2)):0;    
+  const spanV=V1-V0+2*PV, spanU=(U1-U0)+band+(hasLane?band:0)+2+PU;
   const k=Math.min((W-mL-mR)/spanV,(o.H?(o.H-mT-mB-fs*6):1e9)/spanU);
-  const X=v=>mL+(v-V0)*k, Y=u=>mT+((hasLane?band+1:0)+(U1-u))*k;
+  const X=v=>mL+(v-V0+PV)*k, Y=u=>mT+(PU+(hasLane?band+1:0)+(U1-u))*k;
   const P=q=>`${X(q[1]).toFixed(1)},${Y(q[0]).toFixed(1)}`, ring=R=>'M'+R.map(P).join('L')+'Z';
   const rect=(r,fill,stroke,sw,extra)=>{ const x=X(Math.min(r[2],r[3])), y=Y(Math.max(r[0],r[1])), w=Math.abs(r[3]-r[2])*k, h=Math.abs(r[1]-r[0])*k; return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${fill}"${stroke?` stroke="${stroke}" stroke-width="${sw||1}"`:''}${extra||''}/>`; };
   const out=[], top=[];
    
-  const yS0=Y(U0), yS1=Y(U0-band); out.push(`<rect x="${X(V0).toFixed(1)}" y="${(yS0+0.5).toFixed(1)}" width="${(spanV*k).toFixed(1)}" height="${(yS1-yS0).toFixed(1)}" fill="${C.band}"/>`);
+  if(NBR.length){ const nid='nb'+Math.random().toString(36).slice(2,7), x0=X(V0-PV), x1=X(V1+PV); out.push(`<clipPath id="${nid}"><path clip-rule="evenodd" d="M${x0.toFixed(1)},0H${x1.toFixed(1)}V${Y(U0).toFixed(1)}H${x0.toFixed(1)}Z${ring(lot)}"/></clipPath><g data-nb="1" clip-path="url(#${nid})">${NBR.map(R=>`<path d="${ring(R)}" fill="#E4E6EB" stroke="#C9CDD6" stroke-width="0.6"/>`).join('')}</g>`); }    
+  const yS0=Y(U0), yS1=Y(U0-band); out.push(`<rect x="${X(V0-PV).toFixed(1)}" y="${(yS0+0.5).toFixed(1)}" width="${(spanV*k).toFixed(1)}" height="${(yS1-yS0).toFixed(1)}" fill="${C.band}"/>`);
   const STREET={x:X((V0+V1)/2),y:(yS0+yS1)/2,t:o.street||'Street',x0:X(V0),x1:X(V1)};    
-  if(hasLane){ const yL1=Y(U1), yL0=Y(U1+band); out.push(`<rect x="${X(V0).toFixed(1)}" y="${yL0.toFixed(1)}" width="${(spanV*k).toFixed(1)}" height="${(yL1-yL0-0.5).toFixed(1)}" fill="${C.band}"/><text x="${X((V0+V1)/2).toFixed(1)}" y="${((yL0+yL1)/2+fs*0.38).toFixed(1)}" font-size="${fs*0.95}" fill="${C.bandText}" text-anchor="middle">${esc((S.lanes[0]&&S.lanes[0].label)||'Lane')}</text>`); }
+  if(hasLane){ const yL1=Y(U1), yL0=Y(U1+band); out.push(`<rect x="${X(V0-PV).toFixed(1)}" y="${yL0.toFixed(1)}" width="${(spanV*k).toFixed(1)}" height="${(yL1-yL0-0.5).toFixed(1)}" fill="${C.band}"/><text x="${X((V0+V1)/2).toFixed(1)}" y="${((yL0+yL1)/2+fs*0.38).toFixed(1)}" font-size="${fs*0.95}" fill="${C.bandText}" text-anchor="middle">${esc((S.lanes[0]&&S.lanes[0].label)||'Lane')}</text>`); }
    
   out.push(`<path d="${ring(lot)}" fill="${C.lotFill}"/>`);
    
@@ -53,6 +55,7 @@ function render2(S,o){ o=o||{}; if(!S||!S.lot) return '';
   out.push(`<path d="${FPR.map(ring).join('')}" fill="${C.bldg}" stroke="${C.bldg}" stroke-width="0.6"/>`);
    
   out.push(`<path d="${ring(lot)}" fill="none" stroke="${C.lotLine}" stroke-width="1.1"/>`);
+  if(S.yardLines&&S.yardLines.length) out.push(`<g data-yards="1">${S.yardLines.map(q=>`<path d="M${P(q.a)}L${P(q.b)}" stroke="${C.lotLine}" stroke-width="1" stroke-dasharray="7 5" fill="none"/>`).join('')}</g>`);    
    
   const docks=(S.doors||[]).filter(d=>/dock/.test(d.kind)); let route=null;
   if(Array.isArray(S.drive)&&S.drive.length>1) route=S.drive.map(q=>q.slice()); else if(hasLane&&docks.length){ const d=docks.slice().sort((a,b)=>b.p[0]-a.p[0])[0]; route=[[U1+band*0.5,d.p[1]],[d.p[0]+0.8,d.p[1]]]; }
