@@ -384,9 +384,9 @@ function rowHTML(q){ const p=CAT.byId[q.id]; if(!p) return ''; const s=p.size||{
 function detail(p){ const h=p.heat||{}, o=p.occ||{}, L=lift(p);
   const z=['van','edm'].map(c=>{ const v=p.zoning&&p.zoning[c]; return v?`<li>${c==='van'?'Vancouver':'Edmonton'}: ${esc(v.status||'?')}${v.use?' ('+esc(v.use)+')':''}${v.cap_m2?', up to '+n0(v.cap_m2)+' m²':''} ${chips(v.src)}</li>`:''; }).join('');
   return `<ul class="sub" style="font-size:11.5px;margin:4px 0 0 14px;padding:0">
-   ${(p.size&&p.size.parts||[]).map(x=>`<li>${esc(x.part)}: ${x.m2?rg(x.m2,'m²'):'?'}${x.basis?' — '+esc(x.basis):''} ${chips(x.src)}</li>`).join('')}
+   ${(p.size&&p.size.parts||[]).map(x=>`<li>${esc(x.part)}: ${x.m2?rg(x.m2,'m²'):'?'}${x.basis?', '+esc(x.basis):''} ${chips(x.src)}</li>`).join('')}
    <li>Code: ${esc(o.group||'?')}, ${o.sep_h_from_F2==null?'separation ?':o.sep_h_from_F2+' h from the hall'} ${chips(o.src)}${o.note?' — '+esc(o.note):''}</li>
-   <li>Heat: room ${rg(h.setpoint_C,'°C')}, supply ${rg(h.supply_C,'°C')}, ${rg(h.kWh_m2_yr,'kWh/m²·yr')}${L?` · ${L==='direct'?'the hall\'s heat can serve it directly':L==='partly'?'direct only at the warm end of the hall\'s range, else a heat pump':L==='heat pump'?'needs a heat pump (to 70 °C)':'hotter than a heat pump reaches (70 °C)'} (hall ${rg(dcTemp(),'°C')}; liquid range unverified)`:''} ${chips(h.src)}${h.note?' — '+esc(h.note):''}</li>${z}
+   <li>Heat: room ${rg(h.setpoint_C,'°C')}, supply ${rg(h.supply_C,'°C')}, ${rg(h.kWh_m2_yr,'kWh/m²·yr')}${L?` · ${L==='direct'?'the hall\'s heat can serve it directly':L==='partly'?'direct only at the warm end of the hall\'s range, else a heat pump':L==='heat pump'?'needs a heat pump (to 70 °C)':'hotter than a heat pump reaches (70 °C)'} (hall ${rg(dcTemp(),'°C')}; liquid range unverified)`:''} ${chips(h.src)}${h.note?'; '+esc(h.note):''}</li>${z}
    ${(p.adj||[]).map(a=>`<li>${esc(a.rule)} ${esc(a.with)}${a.m!=null?' '+a.m+' m':''}${a.hard?'':' (preference)'}: ${esc(a.note||'')} ${chips(a.src)}</li>`).join('')}
    ${(p.flags||[]).map(f=>`<li>${esc(f.replace(/\s*\[[^\]]+\]\s*$/,''))} ${chips((f.match(/\[([^\]]+)\]\s*$/)||[,''])[1].split(/[,;]\s*/).filter(Boolean))}</li>`).join('')}</ul>`; }
 function budHTML(B){ const S=B.space, H=B.heat; const cap=S.cap, tot=S.hall+S.prog;

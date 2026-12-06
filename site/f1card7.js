@@ -6,16 +6,16 @@ const n0=v=>Math.round(+v||0).toLocaleString('en-CA'), f2=v=>(+v).toFixed(2), r1
 const INK='#1E2A47', INK2='#4A5672', ELEC='#1E2A47', HALL='#1E2A47', DCS='#1E2A47', HEAT='#7A4FE0', HEATL='#C5CAD3', LOSS='#C5CAD3', HFILL='#F1ECFD', HLINE='#B9A3F2',     PROG='#F28C38', SUP='#FDE5D0', LOW='#8A3B00';
 let D=null; const get=()=>D||(D=fetch('f1/l3/card7_339.json').then(r=>r.ok?r.json():null).catch(()=>null));
 
-function energy(d){ const R=(BD.eng&&BD.eng.R)||{}, P=R.pue||[1.4,1.55], LF=R.lfR||[0.4,0.6], MW=+d.MW, FAC=MW*P[1], OVH=FAC-MW, yr=p=>LF.map(l=>r10(p*8760*l));
+function energy(d){ const R=(BD.eng&&BD.eng.R)||{}, P=R.pue||[1.4,1.55], LF=R.lfR||[0.4,0.6], MW=+d.MW, FAC=MW*P[1], OVH=FAC-MW, yr=p=>LF.map(l=>p*8760*l);
   const W=900, K=120/MW, top=70, xA=230, xB=470, xC=700, xD=840, hF=FAC*K, hI=MW*K, hO=OVH*K, yI=top, yO=top+hI+26, yH=top+10, yP=yH-70, H=top+hF+150;
   const t=(x,y,s,sz,wt,fill,anch,halo)=>`<text x="${x}" y="${y}" font-size="${Math.round((sz||13)*1.25)}" font-weight="${wt||400}" fill="${fill||INK}" text-anchor="${anch||'start'}"${halo?' stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round"':''}>${esc(s)}</text>`;
   const band=(x0,a0,b0,x1,a1,b1,fill,op,dash)=>{ const m=(x0+x1)/2; return `<path d="M${x0},${a0}C${m},${a0} ${m},${a1} ${x1},${a1}L${x1},${b1}C${m},${b1} ${m},${b0} ${x0},${b0}Z" fill="${dash?'none':fill}" fill-opacity="${op||1}"${dash?` stroke="${fill}" stroke-width="1.6" stroke-dasharray="4 3"`:''}/>`; };
   const node=(x,y,h,fill)=>`<rect x="${x}" y="${y}" width="14" height="${h}" fill="${fill}"/>`;
-  const o=[ node(xA,top,hF,ELEC), t(xA-12,top+hF/2-8,'Power in',15,600,INK,'end'), t(xA-12,top+hF/2+14,`${f2(MW*P[0])}–${f2(FAC)} MW at the meter`,13,400,INK2,'end'), t(xA-12,top+hF/2+36,`${n0(yr(MW*P[0])[0])}–${n0(yr(FAC)[1])} MWh a year`,13,400,INK2,'end'),
+  const o=[ node(xA,top,hF,ELEC), t(xA-12,top+hF/2-8,'Power in',15,600,INK,'end'), t(xA-12,top+hF/2+14,`${f2(MW*P[0])}–${f2(FAC)} MW at the meter`,13,400,INK2,'end'), t(xA-12,top+hF/2+36,`${s2(yr(MW*P[0])[0])}–${s2(yr(FAC)[1])} MWh a year`,13,400,INK2,'end'),
     band(xA+14,top,top+hI,xB,yI,yI+hI,ELEC,1), band(xA+14,top+hI,top+hF,xB,yO,yO+hO,ELEC,1), node(xB,yI,hI,HALL), node(xB,yO,hO,DCS),
     band(xB+14,yI,yI+hI,xC,yH,yH+hI,ELEC,1), band(xB+14,yO,yO+hO,xC,yH+hI,yH+hF,ELEC,1), node(xC,yH,hF,HEAT),
     band(xC+14,yH,yH+hF,xD,yH+40,yH+40+hF,HEATL,1), node(xD,yH+40,hF,HEATL), band(xC+14,yH,yH+22,xD,yP,yP+22,HEAT,1,true), `<rect x="${xD}" y="${yP}" width="14" height="22" fill="none" stroke="${HEAT}" stroke-width="1.6" stroke-dasharray="4 3"/>`,
-    t(xB+7,yI-34,'Servers',15,600,INK,'middle',1), t(xB+7,yI-12,`${f2(MW)} MW · ${n0(yr(MW)[0])}–${n0(yr(MW)[1])} MWh a year`,13,400,INK2,'middle',1),
+    t(xB+7,yI-34,'Servers',15,600,INK,'middle',1), t(xB+7,yI-12,`${f2(MW)} MW · ${s2(yr(MW)[0])}–${s2(yr(MW)[1])} MWh a year`,13,400,INK2,'middle',1),
     t(xB+7,yO+hO+20,'Cooling and power losses',15,600,INK,'middle',1), t(xB+7,yO+hO+44,`${f2(MW*P[0]-MW)}–${f2(OVH)} MW (PUE ${P[0]}–${P[1]})`,13,400,INK2,'middle',1),
     t(xC+7,yH+hF+22,'Heat out',15,600,INK,'middle',1), t(xC+7,yH+hF+46,`up to ${f2(FAC)} MW (upper bound)`,13,400,INK2,'middle',1),
     t(xD+22,yH+40+hF/2-8,'Thrown away at the plant',15,600), t(xD+22,yH+40+hF/2+14,'air-cooled chillers',13,400,INK2), t(xD+22,yH+40+hF/2+34,`up to ${f2(FAC)} MW (upper bound)`,13,400,INK2),

@@ -23,7 +23,7 @@ function zoneLimits(city,zraw){
   let base=city==='van'?ZV[vkey]:ZE[key], assumed=false, mods=city==='edm'?edmMods(z):{};
   const out={zone:z,key,city,cl:[],warn:''};
   if(!base){ assumed=true; base=city==='van'?ZV['I-2']:ZE.IM;
-    out.warn=`Zone ${esc(z||'(none recorded)')} has no data-centre limits in the tool. The numbers use ${city==='van'?'I-2':'IM'} limits as if the lot were rezoned — an assumption for comparison, not a prediction. Set your own limits below if you know them.`;
+    out.warn=`Zone ${esc(z||'(none recorded)')} has no data-centre limits in the tool. The numbers use ${city==='van'?'I-2':'IM'} limits as if the lot were rezoned, an assumption for comparison, not a prediction. Set your own limits below if you know them.`;
     if(mods.h||mods.f) out.warn+=` The zoning map gives this lot ${mods.h?`a ${mods.h} m height`:''}${mods.h&&mods.f?' and ':''}${mods.f?`a floor area ratio of ${mods.f}`:''} (Bylaw 20001 modifiers, s. 8.20); these are shown, not used, because they belong to a zone where a data centre is not an allowed use.`; }
    
   if(base.q&&base.q.length){ const F={fsr:'floor area ratio',h:'height'}, b2=Object.assign({},base); base.q.forEach(f=>{ b2[f]=ZE.IM[f]; }); base=b2;

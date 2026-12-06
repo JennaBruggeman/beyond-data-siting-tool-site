@@ -284,16 +284,24 @@ function dtags(sv,k){ const G=[...sv.querySelectorAll('g[data-dtag]')]; if(!G.le
       for(let it=0;it<a.length;it++){ let merged=false; for(let r=1;r<runs.length;r++){ const A=runs[r-1], B=runs[r]; if(p[B[0]]-p[A[A.length-1]]<need(A[A.length-1],B[0])-1e-6){ runs.splice(r-1,2,A.concat(B)); place(runs[r-1]); merged=true; break; } } if(!merged) break; }
       a.forEach((q,i)=>{ if(h) q.x=p[i]; else q.y=p[i]; }); } }
   for(const q of tg){ q.c.setAttribute('r',q.r.toFixed(2)); q.c.setAttribute('cx',q.x.toFixed(2)); q.c.setAttribute('cy',q.y.toFixed(2)); q.t.setAttribute('x',q.x.toFixed(2)); q.t.setAttribute('y',(q.y+q.f*0.35).toFixed(2)); } }
+ 
+function ylabs(sv){ const L=[...sv.querySelectorAll('text[data-yl]')]; if(!L.length) return; const C=[...sv.querySelectorAll('g[data-dtag] circle')].map(c=>({x:+c.getAttribute('cx'),y:+c.getAttribute('cy'),r:+c.getAttribute('r')})), done=[];
+  L.forEach(t=>{ t.style.display=''; for(const a of ['x','y']){ const d='o'+a; if(t.dataset[d]==null) t.dataset[d]=t.getAttribute(a); t.setAttribute(a,t.dataset[d]); } });
+  const O=[...sv.querySelectorAll('text')].filter(t=>!t.hasAttribute('data-yl')&&!t.closest('g[data-dtag]')&&(t.textContent||'').trim()).map(t=>{ try{ const b=t.getBBox(); return {x:b.x+b.width/2,y:b.y+b.height/2,w:b.width,h:b.height}; }catch(e){ return null; } }).filter(b=>b&&b.w>0);
+  for(const t of L){ let bb; try{ bb=t.getBBox(); }catch(e){ continue; } const h=t.dataset.yl==='h', lo=+t.dataset.lo, hi=+t.dataset.hi, x0=+t.dataset.ox, y0=+t.dataset.oy, cx=bb.x+bb.width/2-x0, cy=bb.y+bb.height/2-y0, w=bb.width, ht=bb.height;
+    const ok=(px,py)=>!C.some(c=>Math.abs(c.x-px)<w/2+c.r+1&&Math.abs(c.y-py)<ht/2+c.r+1)&&!done.concat(O).some(b=>Math.abs(b.x-px)<(w+b.w)/2+2&&Math.abs(b.y-py)<(ht+b.h)/2+1);
+    let put=null; for(let i=0;i<=40&&!put;i++){ const d=(i%2?1:-1)*Math.ceil(i/2)*Math.max(2,(h?w:ht)*0.1), px=x0+cx+(h?d:0), py=y0+cy+(h?0:d); if(h?(px-w/2<lo||px+w/2>hi):(py-ht/2<lo||py+ht/2>hi)) continue; if(ok(px,py)) put=[px,py]; }
+    if(put){ t.setAttribute('x',(put[0]-cx).toFixed(1)); t.setAttribute('y',(put[1]-cy).toFixed(1)); done.push({x:put[0],y:put[1],w,h:ht}); } else t.style.display='none'; } }
 function svgMin(dr){ if(!dr) return; dr.querySelectorAll('svg').forEach(sv=>{ if(sv.parentElement.closest('svg')||sv.hasAttribute('data-map')||sv.hasAttribute('data-fit')||sv.getAttribute('aria-hidden')==='true') return;    
   const vb=sv.viewBox&&sv.viewBox.baseVal; if(!vb||!vb.width) return; if(sv.dataset.minw0==null) sv.dataset.minw0=sv.style.minWidth||''; sv.style.minWidth=sv.dataset.minw0;
   const w=sv.getBoundingClientRect().width; if(!w) return; let k=w/vb.width, need=0;
   const T=[...sv.querySelectorAll('text,tspan')].filter(t=>!t.closest('[data-map-static],[data-legend],.f1c-key')&&(t.textContent||'').trim());
   T.forEach(t=>{ if(t.dataset.fs0==null) t.dataset.fs0=t.style.fontSize||''; t.style.fontSize=t.dataset.fs0; });
   const fs=T.map(t=>parseFloat(getComputedStyle(t).fontSize)||0).filter(Boolean); if(!fs.length) return; const mn=Math.min(...fs);
-  if(mn*k>=PXMIN-0.05){ dtags(sv,k); return; }
+  if(mn*k>=PXMIN-0.05){ dtags(sv,k); ylabs(sv); return; }
   if(k<0.7){ need=vb.width*(PXMIN/mn); if(!sv.parentElement.classList.contains('f1-svgscroll')){ const d=document.createElement('div'); d.className='f1-svgscroll'; sv.parentNode.insertBefore(d,sv); d.appendChild(sv); }
     sv.style.minWidth=Math.ceil(need)+'px'; k=PXMIN/mn; if(sv.hasAttribute('data-scroll-centre')){ const sc=sv.parentElement; requestAnimationFrame(()=>{ sc.scrollLeft=Math.max(0,(sc.scrollWidth-sc.clientWidth)/2); }); } }    
-  T.forEach((t,i)=>{ const f=parseFloat(getComputedStyle(t).fontSize)||0; if(f&&f*k<PXMIN-0.05) t.style.fontSize=(PXMIN/k).toFixed(2)+'px'; }); dtags(sv,k); }); }
+  T.forEach((t,i)=>{ const f=parseFloat(getComputedStyle(t).fontSize)||0; if(f&&f*k<PXMIN-0.05) t.style.fontSize=(PXMIN/k).toFixed(2)+'px'; }); dtags(sv,k); ylabs(sv); }); }
 BD.f1svgMin=svgMin;    
 let SVGMT=null; window.addEventListener('resize',()=>{ clearTimeout(SVGMT); SVGMT=setTimeout(()=>{ const d=document.querySelector('#f1v .f1v-draw'); if(d) svgMin(d); },200); });
  
