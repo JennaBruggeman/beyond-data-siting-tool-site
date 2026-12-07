@@ -1347,7 +1347,7 @@ Built by `publish/build_public.py` from `tool/` (13 Nov 2026). 4738 files, 442.9
 | `data/lib_best_van.json` | 3,948,307 | The project’s figures with their cited sources (register ids per entry); operator figures labelled as claims | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
 | `data/lib_lots_edm.json` | 4,314,106 | The project’s figures with their cited sources (register ids per entry); operator figures labelled as claims | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
 | `data/lib_lots_van.json` | 4,639,811 | The project’s figures with their cited sources (register ids per entry); operator figures labelled as claims | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
-| `data/library.json` | 9,678,832 | The project’s figures with their cited sources (register ids per entry); operator figures labelled as claims | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `data/library.json` | 9,678,936 | The project’s figures with their cited sources (register ids per entry); operator figures labelled as claims | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
 | `data/logic_plain.json` | 10,457 | The project’s figures with their cited sources (register ids per entry); operator figures labelled as claims | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
 | `data/lot_types.json` | 18,233 | The project’s counts and classes over City open data (Vancouver lot types only) | the project’s own work (the project, UBC M.Arch): CC BY 4.0; underlying data Open Government Licence – Vancouver, Open Government Licence – City of Edmonton |
 | `data/lotside.json` | 5,778 | The project’s figures with their cited sources (register ids per entry); operator figures labelled as claims | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
@@ -2054,7 +2054,7 @@ Built by `publish/build_public.py` from `tool/` (13 Nov 2026). 4738 files, 442.9
 | `f1/massing/massing_edm_8.json` | 303,675 | Light massing of each layout for the picker cards (the project’s own: storeys, floor areas, public share, wall per floor; Vancouver zone outlines rounded to 0.5 m in the layout’s own frame, Edmonton one simplified box per storey; no lot outline) | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
 | `f1/massing/massing_edm_9.json` | 127,955 | Light massing of each layout for the picker cards (the project’s own: storeys, floor areas, public share, wall per floor; Vancouver zone outlines rounded to 0.5 m in the layout’s own frame, Edmonton one simplified box per storey; no lot outline) | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
 | `f1/massing/massing_index.json` | 251,070 | Light massing of each layout for the picker cards (the project’s own: storeys, floor areas, public share, wall per floor; Vancouver zone outlines rounded to 0.5 m in the layout’s own frame, Edmonton one simplified box per storey; no lot outline) | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
-| `f1/massing/massing_van_0.json` | 1,119,901 | Light massing of each layout for the picker cards (the project’s own: storeys, floor areas, public share, wall per floor; Vancouver zone outlines rounded to 0.5 m in the layout’s own frame, Edmonton one simplified box per storey; no lot outline) | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `f1/massing/massing_van_0.json` | 1,119,923 | Light massing of each layout for the picker cards (the project’s own: storeys, floor areas, public share, wall per floor; Vancouver zone outlines rounded to 0.5 m in the layout’s own frame, Edmonton one simplified box per storey; no lot outline) | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
 | `f1/massing/massing_van_1.json` | 895,808 | Light massing of each layout for the picker cards (the project’s own: storeys, floor areas, public share, wall per floor; Vancouver zone outlines rounded to 0.5 m in the layout’s own frame, Edmonton one simplified box per storey; no lot outline) | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
 | `f1/neu_van.json` | 2,409 | City of Vancouver, Neighbourhood Energy Utility service area (City GIS) | Open Government Licence – Vancouver |
 | `f1/old_fails.json` | 9,811 | The project’s derived results (checks, best layouts, plant, lot facts); Vancouver facts and addresses from City of Vancouver open data; no licensed property records (local only) values; Edmonton: figures only | the project’s own work (the project, UBC M.Arch): CC BY 4.0; underlying data Open Government Licence – Vancouver |
@@ -2092,7 +2092,7 @@ Built by `publish/build_public.py` from `tool/` (13 Nov 2026). 4738 files, 442.9
 | `f1/plans/van_21963197.json` | 684,954 | Layouts the project’s generator drew on each Vancouver lot (the project’s own) on City of Vancouver lot geometry | the project’s own work (the project, UBC M.Arch): CC BY 4.0; lot geometry Open Government Licence – Vancouver |
 | `f1/plans/van_22260604.json` | 219,226 | Layouts the project’s generator drew on each Vancouver lot (the project’s own) on City of Vancouver lot geometry | the project’s own work (the project, UBC M.Arch): CC BY 4.0; lot geometry Open Government Licence – Vancouver |
 | `f1/plans/van_22263064.json` | 51,865 | Layouts the project’s generator drew on each Vancouver lot (the project’s own) on City of Vancouver lot geometry | the project’s own work (the project, UBC M.Arch): CC BY 4.0; lot geometry Open Government Licence – Vancouver |
-| `f1/plans/van_22860703.json` | 316,419 | Layouts the project’s generator drew on each Vancouver lot (the project’s own) on City of Vancouver lot geometry | the project’s own work (the project, UBC M.Arch): CC BY 4.0; lot geometry Open Government Licence – Vancouver |
+| `f1/plans/van_22860703.json` | 316,721 | Layouts the project’s generator drew on each Vancouver lot (the project’s own) on City of Vancouver lot geometry | the project’s own work (the project, UBC M.Arch): CC BY 4.0; lot geometry Open Government Licence – Vancouver |
 | `f1/plans/van_22860743.json` | 674,584 | Layouts the project’s generator drew on each Vancouver lot (the project’s own) on City of Vancouver lot geometry | the project’s own work (the project, UBC M.Arch): CC BY 4.0; lot geometry Open Government Licence – Vancouver |
 | `f1/plans/van_22861245.json` | 518,997 | Layouts the project’s generator drew on each Vancouver lot (the project’s own) on City of Vancouver lot geometry | the project’s own work (the project, UBC M.Arch): CC BY 4.0; lot geometry Open Government Licence – Vancouver |
 | `f1/plans/van_23059806.json` | 131,787 | Layouts the project’s generator drew on each Vancouver lot (the project’s own) on City of Vancouver lot geometry | the project’s own work (the project, UBC M.Arch): CC BY 4.0; lot geometry Open Government Licence – Vancouver |
@@ -2249,7 +2249,7 @@ Built by `publish/build_public.py` from `tool/` (13 Nov 2026). 4738 files, 442.9
 | `f1/rooms/21963197.json` | 74,968 | Suggested room breakdown of each layout (the project’s own; sizes from the typology room lists; no geometry) | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
 | `f1/rooms/22260604.json` | 27,567 | Suggested room breakdown of each layout (the project’s own; sizes from the typology room lists; no geometry) | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
 | `f1/rooms/22263064.json` | 6,144 | Suggested room breakdown of each layout (the project’s own; sizes from the typology room lists; no geometry) | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
-| `f1/rooms/22860703.json` | 40,043 | Suggested room breakdown of each layout (the project’s own; sizes from the typology room lists; no geometry) | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `f1/rooms/22860703.json` | 40,047 | Suggested room breakdown of each layout (the project’s own; sizes from the typology room lists; no geometry) | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
 | `f1/rooms/23059806.json` | 16,797 | Suggested room breakdown of each layout (the project’s own; sizes from the typology room lists; no geometry) | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
 | `f1/rooms/23060607.json` | 62,959 | Suggested room breakdown of each layout (the project’s own; sizes from the typology room lists; no geometry) | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
 | `f1/rooms/23061205.json` | 11,817 | Suggested room breakdown of each layout (the project’s own; sizes from the typology room lists; no geometry) | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
@@ -4042,7 +4042,7 @@ Built by `publish/build_public.py` from `tool/` (13 Nov 2026). 4738 files, 442.9
 | `f1anim.js` | 5,470 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1approvals.js` | 13,155 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1arch.js` | 13,849 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
-| `f1arch2.js` | 39,688 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `f1arch2.js` | 39,989 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1arch_checks.js` | 78,747 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1arch_site.js` | 42,776 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1arch_typ.js` | 33,463 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
@@ -4056,7 +4056,7 @@ Built by `publish/build_public.py` from `tool/` (13 Nov 2026). 4738 files, 442.9
 | `f1dcpanel.js` | 8,410 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1decides.js` | 17,610 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1deeplink.js` | 1,452 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
-| `f1edmlive.js` | 30,420 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `f1edmlive.js` | 30,386 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1eng2.js` | 17,721 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1eng_a.js` | 67,683 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1eng_b.js` | 56,388 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
@@ -4076,18 +4076,18 @@ Built by `publish/build_public.py` from `tool/` (13 Nov 2026). 4738 files, 442.9
 | `f1logicmap.js` | 18,916 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1logicplain.js` | 15,119 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1map.js` | 21,438 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
-| `f1massing.js` | 43,697 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `f1massing.js` | 53,763 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1muni_a.js` | 52,730 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1muni_b.js` | 56,868 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1nointernal.js` | 2,870 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1noq.js` | 3,122 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
-| `f1pick3.js` | 45,777 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `f1pick3.js` | 45,733 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1place.js` | 8,829 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
-| `f1plans.js` | 66,778 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `f1plans.js` | 67,665 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1plant3d.js` | 5,659 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1plantdraw.js` | 2,294 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1racks.js` | 28,286 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
-| `f1report8.js` | 32,828 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
+| `f1report8.js` | 33,493 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1reportA3.js` | 115,024 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1reportA3v5.js` | 28,535 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `f1res.js` | 57,193 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |

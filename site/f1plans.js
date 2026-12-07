@@ -2,6 +2,7 @@
 (function(){
 'use strict';
 const BD=window.BD;
+const __PB__=(a,b,c,d)=>'<!--pb '+a.toFixed(2)+' '+b.toFixed(2)+' '+c.toFixed(2)+' '+d.toFixed(2)+'-->';
 const INK='#18191B', INK2='#45464A', MUTE='#6B6A66', FONT="'IBM Plex Sans', system-ui, sans-serif";    
 const ROOF='#F1F1EE';    
 const BOARD_COL={hall:'#B9CCE1',sup:'#E2EAF3',load:'#E2EAF3',pub:'#E7D9BF',clin:'#C1E0DA',circ:'#FFFFFF',plant:'#E6E4E0',spare:'#F4F4F4'};
@@ -230,7 +231,7 @@ async function massing(x,P,L,o){ o=o||{}; const W=o.W||760, Hh=o.H||540, M=P.s.M
   for(const it of ((L.plant&&L.plant.items)||[]).filter(it=>!it.roof&&it.r)){ const [u0,u1,v0,v1]=it.r, hh=it.h!=null?it.h:(it.hub?2.1:PH[it.kind]||2.0);    
      
     const sides=[[[u0,v0],[u1,v0],[0,-1]],[[u1,v0],[u1,v1],[1,0]],[[u1,v1],[u0,v1],[0,1]],[[u0,v1],[u0,v0],[-1,0]]].filter(sd=>VIS(sd[2][0],sd[2][1]));
-    objs.push([DEP(u0+u1,v0+v1),sides.map(sd=>ply([Q(sd[0][0],sd[0][1],0),Q(sd[1][0],sd[1][1],0),Q(sd[1][0],sd[1][1],hh),Q(sd[0][0],sd[0][1],hh)],shade(BIG.plant,sd[2][0]?0.8:0.9),INK2,0.5)).join('')+ply([Q(u0,v0,hh),Q(u1,v0,hh),Q(u1,v1,hh),Q(u0,v1,hh)],BIG.plant,INK2,0.5)]); }
+    objs.push([DEP(u0+u1,v0+v1),__PB__(u0,u1,v0,v1)+sides.map(sd=>ply([Q(sd[0][0],sd[0][1],0),Q(sd[1][0],sd[1][1],0),Q(sd[1][0],sd[1][1],hh),Q(sd[0][0],sd[0][1],hh)],shade(BIG.plant,sd[2][0]?0.8:0.9),INK2,0.5)).join('')+ply([Q(u0,v0,hh),Q(u1,v0,hh),Q(u1,v1,hh),Q(u0,v1,hh)],BIG.plant,INK2,0.5)]); }
    
    
   const TYP=TYP_OF(L), ZC=z=>BD.f1mass?BD.f1mass.colour(z,TYP):({dc:'#BCCDE4',hall:'#8C9DBD',public:'#CFE0CB',clinic:'#E4EDD9',plant:'#DCDBD6',loading:'#B5BAC3',circulation:'#DDE2EA','core-dc':'#3D5185','core-public':'#9AA3B5'}[z]||'#E9ECF1');
@@ -269,6 +270,7 @@ async function massing(x,P,L,o){ o=o||{}; const W=o.W||760, Hh=o.H||540, M=P.s.M
         for(const x of [ra[0],ra[1]]) if(Math.abs(x-rb[0])<1e-6||Math.abs(x-rb[1])<1e-6){ const lo=Math.max(ra[2],rb[2]), hi=Math.min(ra[3],rb[3]); if(hi-lo>1e-6){ const A=Q(x,lo,z1), B=Q(x,hi,z1); bsvg+=`<line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" stroke="${DK}" stroke-width="0.6"/>`; } }
         for(const y of [ra[2],ra[3]]) if(Math.abs(y-rb[2])<1e-6||Math.abs(y-rb[3])<1e-6){ const lo=Math.max(ra[0],rb[0]), hi=Math.min(ra[1],rb[1]); if(hi-lo>1e-6){ const A=Q(lo,y,z1), B=Q(hi,y,z1); bsvg+=`<line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" stroke="${DK}" stroke-width="0.6"/>`; } } } } }
   objs.push([DEP(cA/nC,cB/nC),bsvg]);
+  { const bD=DEP(cA/nC,cB/nC), FP=sts.flatMap(st=>S[st].flatMap(rm=>rm.r)); if(FP.length) for(const o of objs){ const m=/^<!--pb ([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)-->/.exec(o[1]); if(!m) continue; const cx=(+m[1]+ +m[2])/2, cy=(+m[3]+ +m[4])/2; let best=null, bd=Infinity; for(const r of FP){ const px=Math.max(r[0],Math.min(r[1],cx)), py=Math.max(r[2],Math.min(r[3],cy)), d=Math.hypot(px-cx,py-cy); if(d<bd){ bd=d; best=[px,py]; } } if(!best) continue; const front=DEP(2*cx,2*cy)>DEP(2*best[0],2*best[1]); o[0]=front?Math.max(o[0],bD+1e-3):Math.min(o[0],bD-1e-3); } }   /* card6 depth: boxes against the nearest building point */
   objs.sort((p1,p2)=>p1[0]-p2[0]); out.push(...objs.map(z=>z[1]));
   out.push('</svg>');
   const key=`<div style="font-size:12px;color:${INK2};margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 12px">${BD.f1mass?BD.f1mass.legend(BD.f1mass.fromRooms(S,H,ZONE_OF),TYP):''}<span><span style="display:inline-block;width:10px;height:10px;background:#fff;border:1px solid #B9B8B3;vertical-align:-1px;margin-right:6px"></span>neighbours (${x.city==='van'?'City LiDAR 2022':'City footprints'})</span></div>`;    
@@ -337,7 +339,7 @@ BD.f1plans={plan,legend,BOARD_COL,isCirc,isShaft,side,energy,energySvg,exploded,
       let V=V0, chosenName='', chosenBest=false; const PLm=BD.f1place?await BD.f1place.placedFor(x):null, ch=PLm?Object.assign({},PLm.q,{_best:(await BD.f1pick3.chosen(x))._best}):(BD.f1pick3&&BD.f1pick3.chosen?await BD.f1pick3.chosen(x,{raw:true}):null);
       if(ch&&V0.L.fromUV){ const fu=V0.L.fromUV, S={}; for(const st of ch.storeys) S[st.st]=st.zones.flatMap(z=>(z.rects||[]).map(r=>{ const a=fu(r[0],r[2]), b=fu(r[1],r[3]); return {id:z.zone,zoneKey:z.zone,r:[[Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[1],b[1])]]}; }));
         const PI=(ch.plant||[]).filter(u=>!u.roof&&Array.isArray(u.rect)).map(u=>{ const a=fu(u.rect[0],u.rect[2]), b=fu(u.rect[1],u.rect[3]); return {kind:u.kind,r:[Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[1],b[1])],h:+u.heightM>0?+u.heightM:0.05}; });    
-        V=Object.assign({},V0,{L:{fromUV:fu,typology:ch.typology,H:ch.storeys.slice().sort((a,b)=>a.st-b.st).map(s=>s.z1-s.z0),G:{S},plant:PI.length?{items:PI}:null}}); chosenName=ch.typName; chosenBest=!!ch._best; }
+        V=Object.assign({},V0,{L:{fromUV:fu,typology:ch.typology,H:ch.storeys.slice().sort((a,b)=>a.st-b.st).map(s=>s.z1-s.z0),G:{S},plant:PI.length?{items:PI}:null,yard:(ch.yard&&Array.isArray(ch.yard.rings)&&ch.yard.rings.length)?{rings:ch.yard.rings.map(R=>R.map(p=>fu(p[0],p[1])))}:null}}); chosenName=ch.typName; chosenBest=!!ch._best; }
       const views=[]; for(let k=0;k<4;k++){ if(k) await new Promise(r=>setTimeout(r,0)); const m=await F.massing(x,P,V.L,{W:760,H:520,view:k,label:'The building on its lot'}); if(m) views.push(m); }    
       let sec=''; try{ BD.f1lastSection=''; if(dsBase) await dsBase.call(this,x); sec=BD.f1lastSection||''; }catch(e){}
       const id='mv'+Math.random().toString(36).slice(2,7), order=['NE','SE','SW','NW'], idx=views.map((m,i)=>i).sort((a,b)=>order.indexOf(views[a].from)-order.indexOf(views[b].from)), first=idx.find(i=>views[i].from==='SW')??idx[0];
