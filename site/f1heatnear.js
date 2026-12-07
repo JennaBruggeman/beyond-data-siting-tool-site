@@ -35,13 +35,18 @@ async function build(x,ORIG){
   const label=b=>`${USE[b.use]||b.use||'Use not known'} · ${b.heat?n0(b.heat[0])+'–'+n0(b.heat[1])+' MWh a year (estimate)':'no heat estimate'}`;
   for(const b of B){ const R1=arr(b.r); if(R1.length<3) continue; const isTop=top.includes(b), isNext=b===next;
     out.push(`<path d="M${R1.map(xy).join('L')}Z" fill="${isTop?'#FFFFFF':BLD}" stroke="${isTop?HEAT:isNext?INK:'#FFFFFF'}" stroke-width="${isTop?2.6:isNext?1.6:0.5}"><title>${esc(label(b))}</title></path>`); }
-  for(const rr of [250,500]){ const [cx,cy]=P(c[0],c[1]); out.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(rr*s).toFixed(1)}" fill="none" stroke="${INK3}" stroke-dasharray="6 5"/><text x="${(cx+rr*s*0.707).toFixed(1)}" y="${(cy-rr*s*0.707).toFixed(1)}" font-size="12" font-weight="600" fill="${INK2}" stroke="#fff" stroke-width="3" paint-order="stroke">${rr} m</text>`); }
+  for(const rr of [250,500]){ const [cx,cy]=P(c[0],c[1]); out.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(rr*s).toFixed(1)}" fill="none" stroke="${INK3}" stroke-dasharray="6 5"/>`); }    
   if(lot.length) out.push(`<path d="M${lot.map(xy).join('L')}Z" fill="none" stroke="${INK}" stroke-width="1.6"/>`);
   out.push('</g>');
   const lotR=()=>{ const xs=lot.map(q=>q[0]), ys=lot.map(q=>q[1]); return [Math.max(...xs),(Math.min(...ys)+Math.max(...ys))/2]; };    
   const taken=[]; if(next){ const [nx,ny]=P(next.c[0],next.c[1]); taken.push({x0:nx-38,x1:nx+38,y0:ny-46,y1:ny-26}); } if(lot.length){ const q=lotR(), [lx,ly]=P(q[0],q[1]); taken.push({x0:lx-34,x1:lx+62,y0:ly-10,y1:ly+8}); }
   const hit=(x,y)=>taken.some(t=>x+11>t.x0&&x-11<t.x1&&y+11>t.y0&&y-11<t.y1);
   const DISCS=top.map(b=>{ const [px,py]=P(b.c[0],b.c[1]); let dx=0; for(let k=1;k<=8&&hit(px+dx,py);k++) dx=(k%2?1:-1)*Math.ceil(k/2)*24; const qx=px+dx; taken.push({x0:qx-11,x1:qx+11,y0:py-11,y1:py+11}); return {px,py,dx,qx}; });
+  const ringOut=[250,500].map(rr=>{ const [cx,cy]=P(c[0],c[1]), r=rr*s, w=rr>=100?40:32, A=[135,45,225,315,90,270];    
+    const at=a=>{ const t=a*Math.PI/180, x=cx+r*Math.cos(t), y=cy-r*Math.sin(t), left=Math.cos(t)<-0.1, x0=left?x-w-4:x+2; return {x0,x1:x0+w,y0:y-12,y1:y+3,tx:left?x-4:x+2,ty:y,anchor:left?'end':'start'}; };
+    const clear=b=>b.x0>4&&b.x1<W-4&&b.y0>4&&b.y1<H0-34&&!taken.some(t=>b.x1>t.x0&&b.x0<t.x1&&b.y1>t.y0&&b.y0<t.y1);
+    let b=null; for(const a of A){ const q=at(a); if(clear(q)){ b=q; break; } } if(!b) b=at(135); taken.push(b);
+    return `<text x="${b.tx.toFixed(1)}" y="${b.ty.toFixed(1)}" text-anchor="${b.anchor}" font-size="12" font-weight="600" fill="${INK2}" stroke="#fff" stroke-width="3" paint-order="stroke">${rr} m</text>`; }).join('');
   const discOut=DISCS.map(({px,py,dx,qx},i)=>(`${dx?`<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${(qx-Math.sign(dx)*10).toFixed(1)}" y2="${py.toFixed(1)}" stroke="${HEAT}" stroke-width="1.2"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2" fill="${HEAT}"/>`:''}<circle cx="${qx.toFixed(1)}" cy="${py.toFixed(1)}" r="10" fill="#fff" stroke="${HEAT}" stroke-width="1.6"/><text x="${qx.toFixed(1)}" y="${(py+4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="600" fill="${DEEP}">${i+1}</text>`)).join('');
    
   if(BD.f1streets){ await BD.f1streets.load(); const avoid=[]; DISCS.forEach(d=>{ avoid.push([d.qx-12,d.py-12,d.qx+12,d.py+12]); if(d.dx) avoid.push([Math.min(d.px,d.qx)-2,d.py-3,Math.max(d.px,d.qx)+2,d.py+3]); });
@@ -49,7 +54,7 @@ async function build(x,ORIG){
     if(lot.length){ lbox(lotR(),'Your lot',4,0); } if(next){ const [px,py]=P(next.c[0],next.c[1]); avoid.push([px-40,py-48,px+40,py-28]); }
     out.push(BD.f1streets.svg(x&&x.sel&&x.sel.id,P,{W,H:H0,fs:11,collFs:11,lotPts:lot.map(q=>P(q[0],q[1])),avoid,max:6,minRun:0.4})); }
    
-  out.push(discOut);
+  out.push(ringOut); out.push(discOut);
    
 
    

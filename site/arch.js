@@ -385,7 +385,7 @@ function detail(p){ const h=p.heat||{}, o=p.occ||{}, L=lift(p);
   const z=['van','edm'].map(c=>{ const v=p.zoning&&p.zoning[c]; return v?`<li>${c==='van'?'Vancouver':'Edmonton'}: ${esc(v.status||'?')}${v.use?' ('+esc(v.use)+')':''}${v.cap_m2?', up to '+n0(v.cap_m2)+' m²':''} ${chips(v.src)}</li>`:''; }).join('');
   return `<ul class="sub" style="font-size:11.5px;margin:4px 0 0 14px;padding:0">
    ${(p.size&&p.size.parts||[]).map(x=>`<li>${esc(x.part)}: ${x.m2?rg(x.m2,'m²'):'?'}${x.basis?', '+esc(x.basis):''} ${chips(x.src)}</li>`).join('')}
-   <li>Code: ${esc(o.group||'?')}, ${o.sep_h_from_F2==null?'separation ?':o.sep_h_from_F2+' h from the hall'} ${chips(o.src)}${o.note?' — '+esc(o.note):''}</li>
+   <li>Code: ${esc(o.group||'?')}, ${o.sep_h_from_F2==null?'separation ?':o.sep_h_from_F2+' h from the hall'} ${chips(o.src)}${o.note?': '+esc(o.note):''}</li>
    <li>Heat: room ${rg(h.setpoint_C,'°C')}, supply ${rg(h.supply_C,'°C')}, ${rg(h.kWh_m2_yr,'kWh/m²·yr')}${L?` · ${L==='direct'?'the hall\'s heat can serve it directly':L==='partly'?'direct only at the warm end of the hall\'s range, else a heat pump':L==='heat pump'?'needs a heat pump (to 70 °C)':'hotter than a heat pump reaches (70 °C)'} (hall ${rg(dcTemp(),'°C')}; liquid range unverified)`:''} ${chips(h.src)}${h.note?'; '+esc(h.note):''}</li>${z}
    ${(p.adj||[]).map(a=>`<li>${esc(a.rule)} ${esc(a.with)}${a.m!=null?' '+a.m+' m':''}${a.hard?'':' (preference)'}: ${esc(a.note||'')} ${chips(a.src)}</li>`).join('')}
    ${(p.flags||[]).map(f=>`<li>${esc(f.replace(/\s*\[[^\]]+\]\s*$/,''))} ${chips((f.match(/\[([^\]]+)\]\s*$/)||[,''])[1].split(/[,;]\s*/).filter(Boolean))}</li>`).join('')}</ul>`; }
@@ -486,13 +486,13 @@ function zoneGate(k,title){ const z=zoneOK(); if(z.ok) return null; const on=!!A
 function wireGate(sd,view){ const b=sd.querySelector('#aRezone'); if(b) b.onclick=()=>{ A.rezone[selId()]=true; view(); }; wireTabs(sd); }
 async function viewRatios(){ await ready(); BD.S.view2='tab'; const sd=$('#side'); { const zg=zoneGate('arat','Ratios'); if(zg&&!zg.on){ sd.innerHTML=zg.html; wireGate(sd,viewRatios); return; } } const b=ratioBase();
   if(!b){ sd.innerHTML=`${tabsHTML('arat')}<h2>Ratios</h2><p class="lead">Ratios need a new building on a lot with a known shape. Pick a lot and set it up as a new build.</p>`; wireTabs(sd); return; }
-  const fm=fitNoRatio(), fresh=!A.ratio||A.ratio.site!==selId(); if(fresh) A.ratio=ratioInit(b,fm);
+  const fm=fitNoRatio(), fresh=!A.ratio||A.ratio.site!==selId(); if(fresh) A.ratio=ratioInit(b,fm); if(fm==null){ const id0=selId(); let n=0; const again=()=>{ if(selId()!==id0||!document.querySelector('#side .arat')) return; if(fitNoRatio()!=null){ A.ratio=null; viewRatios(); return; } if(++n<10) setTimeout(again,800); }; setTimeout(again,800); }   /* SWEEP-POOL-8: redraw once the lot's rules have loaded */
    
   const r=A.ratio; let cap=null, c=null, cut=fresh&&!!r.capped; c=ratioApply()||ratioCalc(b,r); cap=dcCapPct(b,r,fm);
   if(r.dc>cap.pct){ cut=true; let lo=0, hi=r.dc-1; for(let k=0;k<9&&hi>lo;k++){ const t=Math.ceil((lo+hi)/2); r.dc=t; ratioApply(); const ct=dcCapPct(b,r,fm); if(t<=ct.pct) lo=t; else hi=t-1; } r.dc=lo; c=ratioApply()||ratioCalc(b,r); cap=dcCapPct(b,r,fm); }
   r.prog=fresh?100-r.dc:Math.min(r.prog,100-r.dc); c=ratioApply()||ratioCalc(b,r); const M=BD.model(), S=b.city==='van'?(/I-2/.test(b.code)?['van_zdb_i2']:['van_zdb_i3']):['edm_bl20001'];
   const pctDcMax=cap.pct, mwH=c.mwTest?BD.eng.calc({mw:c.mwTest,recover:true},BD.eng.siteFacts(),[],[]):null;
-  const rooms=b.split.map(x=>{ const raw=(BD.data.raw.dc_rooms.rooms.find(y=>y.id===x.id)||{}).perMW||{}; return `<span>${esc(x.name)}</span><span class="ar">${c.mwTest?rg([c.mwTest*x.perMW[0],c.mwTest*x.perMW[1]],'m²'):'?'} ${chips(raw.src)}</span>`; }).join('');
+  const rooms=b.split.map(x=>{ const raw=(BD.data.raw.dc_rooms.rooms.find(y=>y.id===x.id)||{}).perMW||{}; return `<span>${esc(x.name)}</span><span class="ar">${c.mwTest?rg([c.mwTest*x.perMW[0],c.mwTest*x.perMW[1]],'m²'):'none'} ${chips(raw.src)}</span>`; }).join('');
   const qRooms=DR.rooms.filter(x=>!x.split&&/no size source/.test(x.kind||'')).map(x=>x.name.split(' (')[0]);
   const covLim=b.coverNone?`none (${esc(b.code)})`:'limit ?', covSrc=b.coverZ?b.coverZ.src:[];  
   sd.innerHTML=`${tabsHTML('arat')}<h2>Ratios</h2><p class="lead">Set how much of the lot is built on, then split the floor area. The data centre's share sets its size.</p>
@@ -507,17 +507,17 @@ async function viewRatios(){ await ready(); BD.S.view2='tab'; const sd=$('#side'
     ${cap.G&&cap.G.ground!=null?`<p class="src">${groundLine(b,c,cap)} ${chips(S.concat(['arch_ratios']))}</p>`:''}
     ${cap.byRoom&&cap.geo<100?`<p class="src">The ground leaves room for ${n0(cap.room)} m² of data centre (hall, UPS and battery rooms)${b.dataFl<b.floors?' (not on the ground floor here)':''}, so the data centre takes at most ${cap.geo}% ${chips(S)}.</p>`:b.dataFl<b.floors&&cap.geo<100?`<p class="src">The hall may not use the ground floor here, so the data centre takes at most ${cap.geo}% ${chips(S)}.</p>`:''}
     ${cap.fm==null||(cap.byRoom&&!(cap.room>0))?(setTimeout(fitLine0,0),'<p class="src" data-fitline hidden></p>'):''}${cap.fm==null?`<p class="src k">No size passes the hard rules with this set-up (plant, generators, fuel or noise). Change the set-up.</p>`:cap.pct<cap.geo?`<p class="src">Hard rules stop it at ${cap.fm} MW with this set-up (plant, generators, fuel, noise), so at most ${cap.pct}% at the ${r.end==='high'?'high':'low'} end. Change the set-up for more.</p>`:''}
-    ${cap.fm!=null&&fitNoRatio.plan&&fitNoRatio.plan.mw!=null?`<p class="src">Data centre: ${esc(BD.planText(fitNoRatio.plan))}. ${chips(['noise_limit','arch_nz_nswDcNoise'])}</p>`:''}
+    ${BD.frontFlag&&BD.frontFlag(true)&&!BD.S.answers.front?'<p class="src">This size check keeps the plant in the tool’s default place. The drawn layout puts the plant yard in front, so the size it passes can differ from this one.</p>':''}${cap.fm!=null&&fitNoRatio.plan&&fitNoRatio.plan.mw!=null?`<p class="src">Data centre: ${esc(BD.planText(fitNoRatio.plan))}. ${chips(['noise_limit','arch_nz_nswDcNoise'])}</p>`:''}
     <label class="arl"><span>Programs</span><span>${r.prog}% · ${n0(c.progM2)} m²</span></label>
     <input type="range" id="rPg" min="0" max="${100-r.dc}" step="1" value="${Math.min(r.prog,100-r.dc)}" aria-label="Programs share, %">
-    <p class="sub">Unused ${n0(c.unused/c.allowed*100)}% · ${n0(c.unused)} m²</p>
+    <p class="sub">${c.unused>=0.5?`Unused ${n0(c.unused/c.allowed*100)}% · ${n0(c.unused)} m²`:'No floor area left unused'}</p>
     ${b.city==='van'&&/^I-[23]/.test(b.code)?`<p class="src">${esc(b.code)}: non-industrial uses together at most 1.00 × the lot (${n0(b.lot)} m²); Arrange blocks programs past it.</p>`:''}</div>
    <div class="arat"><div class="arh"><b>What that gives</b><span></span></div>
-    <div class="agrid"><span>Data centre size</span><span class="ar">${c.dcM2>0?mwR(c.mw.map(x=>Math.floor(x*10)/10)):'?'} ${chips(['arch_ratios'])}</span>
-     <span>Arrange tests</span><span class="ar"><select id="rEnd" aria-label="Which end of the range Arrange tests"><option value="low"${r.end!=='high'?' selected':''}>low end</option><option value="high"${r.end==='high'?' selected':''}>high end</option></select> ${c.mwTest!=null?c.mwTest+' MW':'?'}</span>
+    <div class="agrid"><span>Data centre size</span><span class="ar">${c.dcM2>0?mwR(c.mw.map(x=>Math.floor(x*10)/10)):'none at this split'} ${chips(['arch_ratios'])}</span>
+     <span>Arrange tests</span><span class="ar"><select id="rEnd" aria-label="Which end of the range Arrange tests"><option value="low"${r.end!=='high'?' selected':''}>low end</option><option value="high"${r.end==='high'?' selected':''}>high end</option></select> ${c.mwTest!=null?c.mwTest+' MW':'none'}</span>
      ${rooms}
-     <span>Not counted, no size source</span><span class="ar">? ${chips(['arch_dc_rooms'])}</span>
-     <span>Heat the hall offers</span><span class="ar">${mwH&&mwH.avail?rg(mwH.avail,'MWh/yr'):'?'} ${chips(['dea','dfKatalog2022'])}</span></div>
+     <span>Not counted, no size source</span><span class="ar">not sized ${chips(['arch_dc_rooms'])}</span>
+     <span>Heat the hall offers</span><span class="ar">${mwH&&mwH.avail?rg(mwH.avail,'MWh/yr'):'none'} ${chips(['dea','dfKatalog2022'])}</span></div>
     <p class="src">Below grade: the tool draws no basement. A basement would count toward floor area (Vancouver I-3 s. 4.1.1; Edmonton floor area ratio unless it is only storage or service to the building) but not toward height or storeys ${chips(BD.data.raw.arch.belowGrade.src.slice(0,3))}. Generators and diesel tanks stay out of basements and off the roof (FM 5-32, insurer guidance, not law) ${chips(['arch_up2_fm0532'])}.</p>
     <p class="src">Hall per MW: five built Canadian halls (operator claims); UPS and Li-ion per MW: maker claims, equipment only. Low end: the share at ${n0(b.perMW[1])} m² per MW; high end: at ${n0(b.perMW[0])}. No size source, not counted: ${esc(qRooms.join(', '))}.</p></div>`;
   wireTabs(sd);

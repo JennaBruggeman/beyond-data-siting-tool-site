@@ -40,7 +40,7 @@ function render2(S,o){ o=o||{}; if(!S||!S.lot) return '';
   if(S.court) out.push(rect(S.court,C.court,C.courtLine,0.8,' stroke-dasharray="4 3"'));
    
   for(const q of (S.plant||[]).filter(q=>!q.roof&&Array.isArray(q.rect))){ out.push(rect(q.rect,C.eq,C.eqLine,1)); const t=(EQ[q.kind]||[String(q.kind||'?').charAt(0).toUpperCase()])[0], r=q.rect, w=Math.abs(r[3]-r[2])*k, h=Math.abs(r[1]-r[0])*k;
-    if(Math.min(w,h)>fs*0.95) out.push(`<text x="${X((r[2]+r[3])/2).toFixed(1)}" y="${(Y((r[0]+r[1])/2)+fs*0.33).toFixed(1)}" font-size="${fs*0.85}" font-weight="600" fill="${C.eqLine}" text-anchor="middle">${t}</text>`); }
+    if(Math.min(w,h)>fs*0.95) out.push(`<text x="${X((r[2]+r[3])/2).toFixed(1)}" y="${(Y((r[0]+r[1])/2)+fs*0.33).toFixed(1)}" font-size="${fs*0.85}" font-weight="600" fill="${C.eqLine}" text-anchor="middle" data-eqt="1">${t}</text>`); }    
    
    
   if(o.art&&Array.isArray(S.zones1)&&S.zones1.length&&BD.f1mass){ const M=BD.f1mass, lab=[], PLB=[], cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
@@ -74,7 +74,7 @@ function render2(S,o){ o=o||{}; if(!S||!S.lot) return '';
     let tx=X(d.p[1]+nv*off), ty=Y(d.p[0]+nu*off); const r=rr;
     for(let g=0;g<20;g++){ const hit=tags.find(q=>Math.hypot(q.x-tx,q.y-ty)<q.r+r+2); if(!hit) break; if(alongV) tx+=(tx>=hit.x?1:-1)*(hit.r+r+2-Math.abs(tx-hit.x)); else ty+=(ty>=hit.y?1:-1)*(hit.r+r+2-Math.abs(ty-hit.y)); }
     for(let g=0;g<4&&tags.some(q=>Math.hypot(q.x-tx,q.y-ty)<q.r+r+2);g++){ if(alongV) ty+=(nu<0?1:-1)*(2*r+2); else tx+=(nv<0?-1:1)*(2*r+2); }    
-    tags.push({x:tx,y:ty,r,t,main,ts,al:alongV}); }
+    tx=Math.min(Math.max(tx,r+1),W-r-1); ty=Math.max(ty,r+1); tags.push({x:tx,y:ty,r,t,main,ts,al:alongV}); }   /* SWEEP-ART-9: kept inside the frame */
   for(const q of tags) top.push(`<g data-dtag="${q.al?'h':'v'}"><circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${q.r.toFixed(1)}" fill="${q.main?C.accent:'#FFFFFF'}" stroke="${q.main?C.accent:C.ink}" stroke-width="1"/><text x="${q.x.toFixed(1)}" y="${(q.y+fs*q.ts*(q.main?0.36:0.28)).toFixed(1)}" font-size="${(q.main?fs*1.0:fs*0.75)*q.ts*(q.t.length>1?0.85:1)}" font-weight="600" fill="${q.main?'#FFFFFF':C.ink}" text-anchor="middle">${q.t}</text></g>`);
    
   const sb=[['front',FU0-U0,[ (U0+FU0)/2, cv ]],['rear',U1-FU1,[ (FU1+U1)/2, cv ]],['side',FV0-V0,[ cu, (V0+FV0)/2 ]],['side',V1-FV1,[ cu, (FV1+V1)/2 ]]];

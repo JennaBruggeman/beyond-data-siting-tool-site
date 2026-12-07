@@ -16,7 +16,7 @@ const CARDS=[
  {t:'Sharing the heat',q:'Could the neighbours share its heat through one loop?',from:['Shared energy district'],pick:null,note:'Each building’s heat demand is an estimate from its use and floor area.'}];
 let ORIG=null;
  
-async function storeyOne(x,best){ let P=null; if(best.source==='chosen'&&BD.f1pick3&&BD.f1pick3.chosen) P=await BD.f1pick3.chosen(x,{raw:true}); if(!P&&x.city==='van'){ const lot=String(x.sel&&x.sel.id); const r=await fetch((BD.ASSET_BASE||'')+'f1/plans/van_'+lot+'.json'); const D=r.ok?await r.json():null; const want=String(best.plan||''); P=D&&D.plans.find(q=>q.id===want||(/^board/.test(want)&&/board/.test(q.id))); }
+async function storeyOne(x,best){ let P=null; if(best.source==='chosen'&&BD.f1pick3&&BD.f1pick3.chosen) P=await BD.f1pick3.chosen(x,{raw:true}); if(!P&&x.city==='van'){ const want=String(best.plan||''), lot=(want.match(/^L?(\d{8})_/)||[])[1]||String(x.sel&&x.sel.id); const r=await fetch((BD.ASSET_BASE||'')+'f1/plans/van_'+lot+'.json'); const D=r.ok?await r.json():null;     P=D&&D.plans.find(q=>q.id===want||(/^board/.test(want)&&/board/.test(q.id))); }
   const s1=P&&(P.storeys||[]).find(s=>s.st===1); if(!s1||!BD.f1mass) return ''; let svg=BD.f1mass.plan({st:1,z0:s1.z0,z1:s1.z1,zones:s1.zones.map(z=>({zone:z.zone,rects:z.rects}))},{typology:P.typology,k:4,yard:P.yard,court:P.court,yardLabel:false,label:'Storey 1 of the plan'});
    
   const lot=P.site&&P.site.lot, K=4; if(lot&&lot.length>2){ const m=svg.match(/viewBox="([^"]+)"/); if(m){ let [x0,y0,w,h]=m[1].split(/\s+/).map(Number); const pts=lot.map(q=>[q[1]*K,-q[0]*K]); const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]); const X0=Math.min(x0,...xs)-8, Y0=Math.min(y0,...ys)-8, X1=Math.max(x0+w,...xs)+8, Y1=Math.max(y0+h,...ys)+40;

@@ -10,7 +10,7 @@ let ROOMTYP=null; const col=z=>BD.f1mass&&BD.f1mass.colour?BD.f1mass.colour(z,RO
 const pub=t=>BD.f1cards&&BD.f1cards.pubFull?BD.f1cards.pubFull(String(t||'')):String(t||'');
 async function record(id){ if(!id||/\s/.test(String(id))) return null;     const k=String(id).split('_')[0].replace(/^L/,''); const D=await get(`f1/rooms/${k}.json`); const R=D&&(D.plans||[]).find(p=>p.id===id)||null; if(R) await drawnGeo(R,id); return R; }
  
-async function planOf(id){ const k=String(id).split('_')[0]; let p=null; if(/^\d+$/.test(k)){ const D=await get(`f1/plans/van_${k}.json`); p=D&&(D.plans||[]).find(q=>q.id===id)||null; }
+async function planOf(id){ const k=String(id).split('_')[0]; let p=null; if(/^\d+$/.test(k)&&!(window.BD&&BD.S&&BD.S.city==='edm')){     const D=await get(`f1/plans/van_${k}.json`); p=D&&(D.plans||[]).find(q=>q.id===id)||null; }
   if(!p){ const L=await get('data/library.json'); p=L&&(L.plans||[]).find(q=>q.id===id)||null; } return p; }
 const nR=q=>[Math.min(q[0],q[1]),Math.max(q[0],q[1]),Math.min(q[2],q[3]),Math.max(q[2],q[3])], aR=q=>(q[1]-q[0])*(q[3]-q[2]), oR=(a,b)=>Math.max(0,Math.min(a[1],b[1])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[2],b[2]));
 function geoRooms(p,zone,label){ const M={}; (p.storeys||[]).forEach((s,i)=>{ const ZR=(s.zones||[]).filter(z=>z.zone===zone).flatMap(z=>(z.rects||[]).map(nR)); if(!ZR.length) return; const Q=[];
