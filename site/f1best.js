@@ -80,7 +80,7 @@ function urlWrite(lot,id,push){ try{ const u=new URL(location.href), s=BD.S.sel,
     const a=s&&s.a&&s.a[0]; if(a&&(!u.searchParams.get('addr')||String(prevLot)!==String(lot))) u.searchParams.set('addr',a); else if(!a&&String(prevLot)!==String(lot)) u.searchParams.delete('addr');    
     id?u.searchParams.set('layout',id):u.searchParams.delete('layout'); u.searchParams.delete('card'); u.searchParams.delete('x');
     if(u.href!==location.href) history[push?'pushState':'replaceState']({bdLayout:{lot,id:id||null}},'',u.href); }catch(e){} }
-function setCurrent(lot,id,o){ o=o||{}; lot=String(lot); id=id||null; const was=current(lot), had=!!(BD.S.layout&&BD.S.layout.lot===lot); BD.S.layout={lot,id}; if(id&&BD.S.sel&&BD.S.sel.city==='edm') ecGuard(lot,id);
+function setCurrent(lot,id,o){ o=o||{}; lot=String(lot); id=id||null; const was=current(lot), had=!!(BD.S.layout&&BD.S.layout.lot===lot); BD.S.layout={lot,id}; if(id&&BD.S.sel&&BD.S.sel.city==='edm') ecGuard(lot,id); if(id&&BD.S.sel&&BD.S.sel.city==='van') vanGuard(lot,id);
   try{ id?sessionStorage.setItem(SK(lot),id):sessionStorage.removeItem(SK(lot)); }catch(e){}
   if(!o.noUrl) urlWrite(lot,id,!!o.push);
   if(was!==id||!had){ if(BD.f1cards&&BD.f1cards.engReset) BD.f1cards.engReset(); try{ document.dispatchEvent(new CustomEvent('bd-layout',{detail:{lot,id}})); }catch(e){} } }
@@ -89,6 +89,11 @@ function setCurrent(lot,id,o){ o=o||{}; lot=String(lot); id=id||null; const was=
 let ECLIB=null; async function ecGuard(lot,id){ try{ if(!ECLIB) ECLIB=fetch((BD.ASSET_BASE||'')+'data/library.json').then(r=>r.ok?r.json():null).catch(()=>null); const J=await ECLIB; if(!J) return;
   const p=(J.plans||J).find(q=>q.id===id), ok=p&&(p.storeys||[]).some(st=>(st.zones||[]).some(z=>(z.rects||[]).length));
   if(!ok&&BD.S.layout&&BD.S.layout.lot===String(lot)&&BD.S.layout.id===id) setCurrent(lot,null,{}); }catch(e){} }
+ 
+let VLF=null; async function vanGuard(lot,id){ try{ if(!VLF) VLF=fetch((BD.ASSET_BASE||'')+'data/layout_filters.json').then(r=>r.ok?r.json():null).catch(()=>null); const F=await VLF; if(!F||!Array.isArray(F.plans)) return;
+  if(F.plans.some(p=>p&&p[0]===id)) return; const I=await index('van').catch(()=>null); const e=I&&I.index&&I.index[lot]; if(!I||!I.index) return;
+  if(e&&[e.best,...(e.alternatives||[])].some(q=>q&&q.plan===id)) return;
+  if(BD.S.layout&&BD.S.layout.lot===String(lot)&&BD.S.layout.id===id){ setCurrent(lot,null,{}); if(BD.f1&&BD.f1.redraw) BD.f1.redraw(); } }catch(e){} }
 let LOT0=null;    
 function onLot(sel){ if(!sel) return; const lot=String(sel.id); let q=null; try{ q=new URLSearchParams(location.search); }catch(e){}
   const ul=q&&q.get('layout'), uLot=q&&q.get('lot');

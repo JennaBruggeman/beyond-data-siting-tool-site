@@ -24,7 +24,7 @@ let SRCP=null; const srcTitle=i=>(CAT.kind[i]?CAT.kind[i].toUpperCase()+': ':'')
 function loadSrc(){ if(SRCP) return SRCP; SRCP=fetch('opps.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(O=>{ CAT.src=O.sources||{}; CAT.kind=O.source_kinds||{};
     if(typeof document!=='undefined') document.querySelectorAll('.asrc[data-src]').forEach(el=>{ el.title=srcTitle(el.dataset.src); el.textContent=chipName(el.dataset.src); }); }); return SRCP; }
 function chips(ids){ loadSrc(); if(!ids||!ids.length) return '<span class="asrc q" title="no source">?</span>';
-  return ids.map(i=>`<span class="asrc" tabindex="0" data-src="${esc(i)}" title="${esc(SRCP&&Object.keys(CAT.src).length?srcTitle(i):'(source text loading)')}">${esc(SRCP&&Object.keys(CAT.src).length?chipName(i):'source')}</span>`).join(''); }
+  return ids.map(i=>`<span class="asrc" tabindex="0" data-src="${esc(i)}" title="${esc(SRCP&&Object.keys(CAT.src).length?srcTitle(i):'(source text loading)')}">${esc(SRCP&&Object.keys(CAT.src).length?chipName(i):'source')}</span>`).join(' '); }    
 const GROUP=[['care','Care and refuge'],['wet','Water'],['grow','Growing and drying'],['public','Public and heated'],['energy','Energy'],['system','Systems (feed the budgets; not drawn as blocks)']];
 
  
@@ -464,6 +464,11 @@ function splitLine(RT){ if(!RT) return `<p class="sub asplit">Ratios not set for
   return `<p class="sub asplit">Data centre ${pc(RT.dcM2)} · ${n0(RT.dcM2)} m² · ${mwR(RT.mw.map(x=>Math.floor(x*10)/10))} (testing ${RT.mwTest}) · programs ${pc(RT.progM2)} · ${n0(RT.progM2)} m² · unused ${pc(RT.unused)} ${chips(['arch_ratios'])} <a href="#" data-editr>Edit ratios</a></p>`; }
  
  
+ 
+async function fitLine0(){ const el=document.querySelector('[data-fitline]'), S0=BD.S&&BD.S.sel; if(!el||!S0||!BD.f1best||!BD.f1best.forLot) return;
+  let r=null; try{ r=await BD.f1best.forLot({city:S0.city||(BD.S&&BD.S.city),sel:S0}); }catch(e){ return; } if(!r||r.source==='rough'||!r.typology||!(+r.MW>0)) return;
+  const tn=String(r.typology).replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
+  el.textContent=`The cards and the report use the ${tn} layout fitted to this lot from the library (${(+r.MW).toFixed(2)} MW). This Ratios check is a separate, rougher test: with its default ground held back for programs it finds no room.`; el.hidden=false; }
 function groundLine(b,c,cap){ const G=cap.G, k=b.dataFl, it=G.it, pg=G.pg, s=it?it.s:0, need=c.dcM2/k/(1-s), st=`${k} hall storey${k>1?'s':''}${b.dataFl<b.floors?' over a ground storey kept for other uses':''} under the ${n0(b.M.H)} m height limit`;
   const ps=pg.why==='under'?'programs go on the ground storey under the hall':pg.why==='over'?`programs can sit over the hall (its top ${n0(pg.top)} m)`:pg.why==='typology'?`${n0(pg.m2)} m² held back for ${pg.typ.chosen?'the chosen typology':'programs: no programs or typology chosen, so the smallest library typology'} (${esc(pg.typ.name)}; a default)`:pg.why==='none'?'no ground held for programs':
     `programs ${n0(pg.m2)} m² (${pg.items.map(x=>esc(x.name.split(' (')[0])+' '+n0(x.g)+(x.min?' at its minimum':' as set')).join('; ')})`;
@@ -501,7 +506,7 @@ async function viewRatios(){ await ready(); BD.S.view2='tab'; const sd=$('#side'
     <input type="range" id="rDc" min="0" max="${pctDcMax}" step="1" value="${Math.min(r.dc,pctDcMax)}" aria-label="Data centre share, %">
     ${cap.G&&cap.G.ground!=null?`<p class="src">${groundLine(b,c,cap)} ${chips(S.concat(['arch_ratios']))}</p>`:''}
     ${cap.byRoom&&cap.geo<100?`<p class="src">The ground leaves room for ${n0(cap.room)} m² of data centre (hall, UPS and battery rooms)${b.dataFl<b.floors?' (not on the ground floor here)':''}, so the data centre takes at most ${cap.geo}% ${chips(S)}.</p>`:b.dataFl<b.floors&&cap.geo<100?`<p class="src">The hall may not use the ground floor here, so the data centre takes at most ${cap.geo}% ${chips(S)}.</p>`:''}
-    ${cap.fm==null?`<p class="src k">No size passes the hard rules with this set-up (plant, generators, fuel or noise). Change the set-up.</p>`:cap.pct<cap.geo?`<p class="src">Hard rules stop it at ${cap.fm} MW with this set-up (plant, generators, fuel, noise), so at most ${cap.pct}% at the ${r.end==='high'?'high':'low'} end. Change the set-up for more.</p>`:''}
+    ${cap.fm==null||(cap.byRoom&&!(cap.room>0))?(setTimeout(fitLine0,0),'<p class="src" data-fitline hidden></p>'):''}${cap.fm==null?`<p class="src k">No size passes the hard rules with this set-up (plant, generators, fuel or noise). Change the set-up.</p>`:cap.pct<cap.geo?`<p class="src">Hard rules stop it at ${cap.fm} MW with this set-up (plant, generators, fuel, noise), so at most ${cap.pct}% at the ${r.end==='high'?'high':'low'} end. Change the set-up for more.</p>`:''}
     ${cap.fm!=null&&fitNoRatio.plan&&fitNoRatio.plan.mw!=null?`<p class="src">Data centre: ${esc(BD.planText(fitNoRatio.plan))}. ${chips(['noise_limit','arch_nz_nswDcNoise'])}</p>`:''}
     <label class="arl"><span>Programs</span><span>${r.prog}% · ${n0(c.progM2)} m²</span></label>
     <input type="range" id="rPg" min="0" max="${100-r.dc}" step="1" value="${Math.min(r.prog,100-r.dc)}" aria-label="Programs share, %">
