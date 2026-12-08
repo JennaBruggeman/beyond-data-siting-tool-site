@@ -15,7 +15,7 @@ const CSS=`<style>
 .a3hero{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;height:963px}
 .a3hn svg{max-height:760px!important} .a3hn .f1c-key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:#4A5672;margin-top:8px} .a3hn .f1c-key i{display:inline-block;width:14px;height:12px;margin-right:6px;vertical-align:-1px} .a3hn .f1hn-list{columns:2;font-size:14px!important}
 .a3draw .lg{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:13px;color:#4A5672;margin-top:10px} .a3draw .lg .f1m-lg{display:inline-flex;align-items:center;gap:7px} .a3draw .lg .f1m-lg svg{flex:none}
-.a3hero>svg,.a3hero .a3draw>svg{display:block;max-width:100%;max-height:963px;width:100%;height:auto} .a3hero .f1-svgscroll{width:100%!important;max-width:none!important;overflow:visible!important}
+.a3hero>svg,.a3hero .a3draw>svg{display:block;max-width:100%;max-height:963px;width:100%;height:auto} .a3hero .f1-svgscroll{width:100%!important;max-width:none!important;overflow:visible!important} .a3hero .a3draw>.a3sp{min-width:0} .a3hero .a3draw>.a3sp svg{min-width:0!important;width:100%!important;max-width:100%!important;height:auto}
 .a3rail{display:flex;flex-direction:column;gap:14px;min-width:0}
 .a3rail h2{font-size:28px;font-weight:600;line-height:1.15;margin:0}
 .a3cap{font-size:15px;line-height:22px;color:${INK2};margin:0}
