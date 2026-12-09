@@ -25,6 +25,8 @@ function onLot(raw,pl,site){ if(!raw||!pl||!pl.place||!site) return null; const 
   const rings=R=>(R||[]).forEach(ring=>(ring||[]).forEach(pt));
   for(const s of q.storeys||[]){ for(const z of s.zones||[]){ (z.rects||[]).forEach(rect); rings(z.rings); }
     for(const k of ['circulation','separations']) for(const c of (Array.isArray(s[k])?s[k]:[])){ if(Array.isArray(c.rects)) c.rects.forEach(rect); if(Array.isArray(c.rect)) rect(c.rect); rings(c.rings); if(Array.isArray(c.a)) pt(c.a); if(Array.isArray(c.b)) pt(c.b); if(Array.isArray(c.line)) c.line.forEach(pt); }
+    /*rfx*/ const CI=s.circulation; if(CI&&!Array.isArray(CI)&&typeof CI==='object') for(const v of Object.values(CI)) if(Array.isArray(v)&&v.length&&Array.isArray(v[0])&&Array.isArray(v[0][0])) rings(v);
+    for(const rm of (Array.isArray(s.rooms)?s.rooms:[])){ if(rm&&Array.isArray(rm.rects)) rm.rects.forEach(rect); if(rm) rings(rm.rings); }
     const SP=s.separations; if(SP&&!Array.isArray(SP)&&typeof SP==='object'){ for(const g of SP.fire2h||[]){ if(Array.isArray(g)&&g.length>=4){ const a=[g[0],g[1]], b=[g[2],g[3]]; pt(a); pt(b); g[0]=a[0]; g[1]=a[1]; g[2]=b[0]; g[3]=b[1]; } } rings(SP.enclosures); } }    
   if(q.yard){ rings(q.yard.rings); if(q.yard.truckCourt&&Array.isArray(q.yard.truckCourt.rect)) rect(q.yard.truckCourt.rect); }
   if(Array.isArray(q.court)) rect(q.court);

@@ -36,7 +36,7 @@ function init(svg) {
   const wrap = document.createElement('div'); wrap.className = 'f1m-wrap'; svg.parentNode.insertBefore(wrap, svg); wrap.appendChild(svg);
   const ctl = document.createElement('div'); ctl.className = 'f1m-ctl';
   ctl.innerHTML = '<button type="button" data-z="in" title="Zoom in" aria-label="Zoom in">+</button><button type="button" data-z="out" title="Zoom out" aria-label="Zoom out">−</button><button type="button" data-z="home" title="Whole map" aria-label="Whole map">⌂</button>';
-  wrap.appendChild(ctl);
+  /*rfx*/ const FX = !!(svg.closest && svg.closest('.a3pg')); if (!FX) wrap.appendChild(ctl);
   const dt = (svg.getAttribute('data-map-detail') || 'lots,labels').split(',');
   const S = { svg, body, wrap, A, F, z: 1, tx: 0, ty: 0, max: +svg.getAttribute('data-map-max') || 24, min: +svg.getAttribute('data-map-min') || 1, city: svg.getAttribute('data-map-city'), markers: [], timer: null, pop: null, dragged: false,
     lots: dt.includes('lots'), labels: dt.includes('labels'), lotZ: +svg.getAttribute('data-map-lot-z') || DETAIL_Z, labelZ: +svg.getAttribute('data-map-label-z') || LABEL_Z };
@@ -48,7 +48,7 @@ function init(svg) {
   ST.set(svg, S);
   ctl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const c = [A[0] + A[2] / 2, A[1] + A[3] / 2];
     if (b.dataset.z === 'in') zoomAt(S, c[0], c[1], 1.8); else if (b.dataset.z === 'out') zoomAt(S, c[0], c[1], 1 / 1.8); else { S.z = 1; S.tx = 0; S.ty = 0; apply(S); } });
-  pointers(S); apply(S);
+  if (!FX) pointers(S); apply(S);
   if (!a && !svg.hasAttribute('data-map-frame')) { try { S.clip = defs.querySelector('#' + cid + ' rect'); for (let i = 0; i < 4 && grow(S); i++); } catch (e) {} }    
   streetNames(S);
 }

@@ -7,7 +7,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const n0=v=>Math.round(+v||0).toLocaleString('en-CA');
 const tc=s=>String(s||'').toLowerCase().replace(/\b([a-z])/g,(m,a)=>a.toUpperCase()).replace(/(\d)(St|Nd|Rd|Th)\b/g,(m,a,b)=>a+b.toLowerCase());
 const INK='#1E2A47', INK2='#4A5672', MUTE='#8A94AA', LINE='#C9CED8', BASE='#F3F4F6', BLD='#DADDE3';
-const R=260, W=400, H=400;    
+/*rfx*/ const R=260, W=400; let H=400;    
 let SITE=null, ABOUT=null, PRINT=false;    
 
  
@@ -25,7 +25,7 @@ async function tilesFor(c){ const m=(BD.S&&BD.S.meta&&BD.S.meta.van)||await BD.g
   for(let i=Math.floor((c[0]-R-60)/T);i<=Math.floor((c[0]+R+60)/T);i++) for(let j=Math.floor((c[1]-R-60)/T);j<=Math.floor((c[1]+R+60)/T);j++) if(have.has(i+'_'+j)) keys.push(i+'_'+j);
   const ts=(await Promise.all(keys.map(k=>BD.loadTile('van',k).catch(()=>null)))).filter(Boolean); return ts; }
 
-function frame(c){ const bb=[c[0]-R,c[1]-R,c[0]+R,c[1]+R], s=W/(2*R); return {bb,P:(x,y)=>[(x-bb[0])*s,(bb[3]-y)*s]}; }
+function frame(c){ const hR=R*H/W, bb=[c[0]-R,c[1]-hR,c[0]+R,c[1]+hR], s=W/(2*R); return {bb,P:(x,y)=>[(x-bb[0])*s,(bb[3]-y)*s]}; }
 const ring=(r,P)=>{ let d=''; for(let i=0;i<r.length;i+=2){ const [x,y]=P(r[i],r[i+1]); d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1); } return d+'Z'; };
 
 function maps(S,tiles){ const F=frame(S.c), P=F.P, hit=b=>!(b[2]<F.bb[0]||b[0]>F.bb[2]||b[3]<F.bb[1]||b[1]>F.bb[3]);
@@ -105,7 +105,7 @@ const CSS=`.s2{display:flex;flex-direction:column;gap:10px} .s2-top{display:flex
 .s2-u{display:flex;flex-direction:column;gap:3px;width:100%} .s2-ut{color:${INK};font-size:13px} .s2-us{color:${INK};font-weight:600} .s2-us span{font-weight:400;color:#5E6782} .s2-ut2{border-collapse:collapse;font-size:12px} .s2-ut2 th{font-weight:400;color:#5E6782;text-align:left;padding:0 10px 1px 0;white-space:nowrap} .s2-ut2 td{padding:1px 10px 1px 0;white-space:nowrap} .s2-ut2 td:last-child,.s2-ut2 th:last-child{white-space:normal;padding-right:0} .s2-ut2 i{display:inline-block;width:10px;height:10px;border-radius:2px;border:1px solid rgba(30,42,71,.15);margin-right:4px;vertical-align:-1px}
 @media (max-width:1100px){ .s2-grid{grid-template-columns:repeat(2,minmax(0,1fr))} } @media (max-width:560px){ .s2-grid{grid-template-columns:minmax(0,1fr)} .s2-panel dl{grid-template-columns:1fr} }`;
 
-async function build(x,o){ PRINT=!!(o&&o.print);
+async function build(x,o){ PRINT=!!(o&&o.print); H=PRINT?300:400;
   if(!document.getElementById('s2-css')){ const st=document.createElement('style'); st.id='s2-css'; st.textContent=CSS; document.head.appendChild(st); }
   if(x.city!=='van') return {draw:'<p class="f1v-empty">Around the lot covers Vancouver lots only.</p>',lead:'The lot’s surroundings: shown for Vancouver lots.'};
   const id=x.sel&&String(x.sel.id); let S=null; try{ const r=await fetch(`${AB()}f1/site/van_${id}.json`); S=r.ok?await r.json():null; }catch(e){}
