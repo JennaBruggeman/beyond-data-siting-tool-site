@@ -110,10 +110,19 @@ function pointers(S) { const svg = S.svg, P = new Map(); let last = null, dist =
   svg.addEventListener('click', e => { const c = e.target.closest && e.target.closest('.f1m-cl'); if (!c) return; e.stopPropagation(); openPop(S, c, e); });
   if (svg.hasAttribute('data-map-pick')) svg.addEventListener('click', e => { if (e.defaultPrevented || !S.F) return; const p = toSvg(S, e.clientX, e.clientY);
     if (S.z < S.lotZ) { zoomAt(S, p.x, p.y, Math.min(3, S.lotZ / S.z + 0.01)); return; }    
-    const [wx, wy] = S.F.I((p.x - S.tx) / S.z, (p.y - S.ty) / S.z), lot = lotAt(S, wx, wy);
+    const [wx, wy] = S.F.I((p.x - S.tx) / S.z, (p.y - S.ty) / S.z), lot = lotAt(S, wx, wy) || dotAt(S, p);
     svg.dispatchEvent(new CustomEvent('f1m-lot', { bubbles: true, detail: lot || { none: true } })); });
 }
  
+/*rzEx*/ const RZX_VAN = new Set(["12063096","14484249","14984395","15184304","15184331","15184341","15184351","15184377","15184388","17364405","18659826","18664408","19064209","21083908","21083974","21083985","21083989","22583955","22658855","23064195","24183153","25058003","25058850","25358609","30783006","57819227","57819407","57819475","57819490","57819617","57919293","58021294","58022640","58023003","58023306","58023506","58023591","58025005","58025035","58025098","58725007","58725092","58822290","58822685","58822695","58823025","58823096","58825103","58825140","58920592","58921230","58921719","58921745","59022236","59022295","59022604","59022680","60027702","63009706","63117153","63412004","63412297","63612007","63812206","63812466","63818498","63819490","64017904","64018602","64018695","64019352","64019407","64019444","64019494","64117394","64117945","64117994","64118244","64118274","64118475","64118606","64118645","64212005","64212096","64212208","64217307","64217308","64217963","64218206","64218207","64218407","64218606","64417108","64417195","64417305","64417937","64418235","64418408","64517106","64517107","64517140","64517906","64518245","64518605","64519071","64519405","64519407","64617194","64617306","64618258","64618493","64618496","64618609","64622505","64817107","64818406","75822402","83023680","83023796","83031392","83723695","83917994","83918106","83918196","83918404","83918494","83919002","83919012","83919014","83919718","83919736","83920152","83920172","83920192","83921008","83922470","83922496","83922508","83923588","83923622","83924106","83927080","83927448","83927460","83931350","84212214","84214488","84314916","84315168","84315350","84414416","84414434","84414468"]); if (typeof window !== 'undefined') window.BD_RZEX = { van: RZX_VAN };
+const rzOn = S => S.city === 'van' && typeof window !== 'undefined' && !!window.BD_PUBLIC && S.svg.hasAttribute('data-map-pick');
+/*edmDots*/ const edmDots = S => S.city === 'edm' && typeof window !== 'undefined' && !!window.BD_PUBLIC && S.svg.hasAttribute('data-map-pick') && typeof BD !== 'undefined' && !!(BD.f1cards && BD.f1cards.allowed && BD.f1cards.zoneKey);
+function dotList(S) { const out = []; if (!edmDots(S)) return out; const seen = new Set();
+  for (const t of S.tl || []) for (const q of t.pts || []) { const a = t.A && t.A[q.id]; if (!a || seen.has(String(q.id))) continue; let z = ''; try { z = BD.f1cards.zoneKey('edm', a); } catch (e) { continue; } if (!z || !BD.f1cards.allowed('edm', z)) continue; seen.add(String(q.id)); out.push({ t, q, a }); }
+  return out; }
+function dotAt(S, p) { if (!edmDots(S)) return null; const R = 10 * upp(S); let best = null, bd = Infinity;
+  for (const o of dotList(S)) { const [fx, fy] = S.F.P(o.q.x, o.q.y), dd = Math.hypot(fx * S.z + S.tx - p.x, fy * S.z + S.ty - p.y); if (dd <= R && dd < bd) { bd = dd; best = o; } }
+  return best ? { city: S.city, tile: best.t.key, id: String(best.q.id), a: best.a, ring: null } : null; }
 function lotAt(S, x, y) { let best = null, ba = Infinity; const tl = S.tl || [], pip = BD.pip, area = BD.area;
   for (const t of tl) for (const p of t.par || []) { const b = p.bb; if (!b || x < b[0] || x > b[2] || y < b[1] || y > b[3] || !pip(x, y, p.r)) continue; const a = area(p.r); if (a < ba) { ba = a; best = { t, p }; } }
   if (!best) return null; const ids = best.p.ids && best.p.ids.length ? best.p.ids : [best.p.id];
@@ -160,6 +169,8 @@ async function detail(S) { const old = S.body.querySelector('[data-map-detail]')
   const hit = q => !(q[2] < vb[0] || q[0] > vb[2] || q[3] < vb[1] || q[1] > vb[3]), P = S.F.P; let d = '';
   for (const t of tiles) for (const p of t.par || []) { if (!p.bb || !hit(p.bb)) continue; const r = p.r; for (let i = 0; i < r.length; i += 2) { const [x, y] = P(r[i], r[i + 1]); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); } d += 'Z'; }
   const g = el('g', { 'data-map-detail': '' }); if (d) g.appendChild(el('path', { d, fill: 'none', stroke: '#b9b9b9', 'stroke-width': '0.6' }));
+  if (rzOn(S)) { let d2 = ''; for (const t of tiles) for (const p of t.par || []) { if (!p.bb || !hit(p.bb)) continue; const ids = p.ids && p.ids.length ? p.ids : [p.id]; if (!ids.some(i => RZX_VAN.has(String(i)))) continue; const r = p.r; for (let i = 0; i < r.length; i += 2) { const [x, y] = P(r[i], r[i + 1]); d2 += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); } d2 += 'Z'; }
+    if (d2) g.appendChild(el('path', { d: d2, fill: '#2E7D5B', 'fill-opacity': '0.35', stroke: '#2E7D5B', 'stroke-width': '1.2', 'data-rz-ex': '' })); }
   if (S.labels && S.z >= S.labelZ && BD.streets) { const st = await BD.streets(S.city); if (tok !== S.dtok) return;
     if (st && st.names && st.nameOf) { const u = upp(S) / S.z, seen = new Set(), at = []; let n = 0;    
       st.segs.forEach((sg, si) => { if (n >= 40) return; const nm = st.names[st.nameOf[si]]; if (!nm || seen.has(nm) || sg.length < 6) return;
@@ -168,6 +179,7 @@ async function detail(S) { const old = S.body.querySelector('[data-map-detail]')
         if (at.some(q => Math.hypot(q[0] - sp[0], q[1] - sp[1]) < 70)) return; at.push(sp); let ang = Math.atan2(Y2 - Y, X2 - X) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
         const t = el('text', { x: X, y: Y, 'font-size': (12 * u).toFixed(3), fill: '#555', stroke: '#fff', 'stroke-width': (2.5 * u).toFixed(3), 'paint-order': 'stroke', 'text-anchor': 'middle', transform: `rotate(${ang.toFixed(1)} ${X} ${Y})` });
         t.textContent = nm.toLowerCase().replace(/\b[a-z]/g, ch => ch.toUpperCase()).replace(/(\d)([A-Za-z]+)/g, (s, a, b) => a + b.toLowerCase());     g.appendChild(t); seen.add(nm); n++; }); } }
+  if (edmDots(S)) { const u = upp(S) / S.z; for (const o of dotList(S)) { const [X, Y] = P(o.q.x, o.q.y); g.appendChild(el('circle', { cx: X.toFixed(1), cy: Y.toFixed(1), r: (5 * u).toFixed(3), fill: '#3366A3', stroke: '#fff', 'stroke-width': (1.5 * u).toFixed(3), 'data-edm-dot': String(o.q.id) })); } }
   const first = S.markers.length ? S.markers[0].el : null; S.body.insertBefore(g, first && first.parentNode === S.body ? first : null); }
  
 function zoomBox(svg, b, fill) { const S = ST.get(svg); if (!S) return; const [ax, ay, aw, ah] = S.A, w = Math.max(1e-6, b[2] - b[0]), h = Math.max(1e-6, b[3] - b[1]), z = Math.max(1, Math.min(S.max, (fill || 0.45) * Math.min(aw / w, ah / h)));
