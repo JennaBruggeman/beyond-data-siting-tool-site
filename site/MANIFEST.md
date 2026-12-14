@@ -1,6 +1,6 @@
 # Public web version: published files
 
-Built by `publish/build_public.py` from `tool/` (13 Nov 2026). 4738 files, 442.9 MB. Served by GitHub Pages from an Actions artifact: none of these data files is committed to git.
+Built by `publish/build_public.py` from `tool/` (13 Nov 2026). 4759 files, 444.9 MB. Served by GitHub Pages from an Actions artifact: none of these data files is committed to git.
 
 ## The leak check (the build fails on any of these)
 
@@ -4193,6 +4193,27 @@ Built by `publish/build_public.py` from `tool/` (13 Nov 2026). 4738 files, 442.9
 | `plant.js` | 18,332 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `plantfit.js` | 8,399 | Beyond Data tool code and pages (comments stripped, names rewritten) | the project’s own code (the project, UBC M.Arch): MIT licence |
 | `precedents.json` | 40,799 | The project’s research compilations and tool logic, each figure cited; operator figures labelled as claims | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `project/img/01_edge.jpg` | 74,697 | The project page: text and drawings made for the project; screenshots of this tool | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `project/img/02_heat.jpg` | 90,601 | The project page: text and drawings made for the project; screenshots of this tool | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `project/img/03_routes.jpg` | 92,706 | The project page: text and drawings made for the project; screenshots of this tool | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `project/img/04_build.jpg` | 45,786 | The project page: text and drawings made for the project; screenshots of this tool | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `project/img/04b_layers.jpg` | 46,366 | The project page: text and drawings made for the project; screenshots of this tool | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `project/img/04c_site.jpg` | 74,825 | The project page: text and drawings made for the project; screenshots of this tool | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `project/img/05_typologies.jpg` | 56,785 | The project page: text and drawings made for the project; screenshots of this tool | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `project/img/05b_home.jpg` | 100,071 | The project page: text and drawings made for the project; screenshots of this tool | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `project/img/06_lot.jpg` | 90,531 | The project page: text and drawings made for the project; screenshots of this tool | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `project/img/07_around.jpg` | 153,271 | The project page: text and drawings made for the project; screenshots of this tool | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `project/img/08_pick.jpg` | 99,637 | The project page: text and drawings made for the project; screenshots of this tool | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `project/img/09_variant.jpg` | 108,147 | The project page: text and drawings made for the project; screenshots of this tool | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `project/img/10_siteplan.jpg` | 86,389 | The project page: text and drawings made for the project; screenshots of this tool | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `project/img/11_layers.jpg` | 80,165 | The project page: text and drawings made for the project; screenshots of this tool | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `project/img/12_heat.jpg` | 133,412 | The project page: text and drawings made for the project; screenshots of this tool | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `project/img/13_rooms.jpg` | 165,441 | The project page: text and drawings made for the project; screenshots of this tool | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `project/img/14_approvals.jpg` | 104,169 | The project page: text and drawings made for the project; screenshots of this tool | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `project/img/15_report.jpg` | 85,380 | The project page: text and drawings made for the project; screenshots of this tool | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `project/img/16_sources.jpg` | 212,978 | The project page: text and drawings made for the project; screenshots of this tool | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `project/img/17_sourcelist.jpg` | 78,511 | The project page: text and drawings made for the project; screenshots of this tool | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
+| `project/index.html` | 13,717 | The project page: text and drawings made for the project; screenshots of this tool | the project’s own work (the project, UBC M.Arch): CC BY 4.0 |
 | `public_rooms_edm.json` | 12,396 | City of Edmonton Open Data: Public Libraries, Recreation Facilities, Community League Halls | Open Government Licence – City of Edmonton |
 | `public_rooms_van.json` | 2,586 | City of Vancouver Open Data: libraries, community centres | Open Government Licence – Vancouver |
 | `receivers_edm.json` | 218,527 | Heat receivers: Statistics Canada ODEF, ODHF, ODSRF; City of Edmonton property assessment; Alberta continuing care reporting (no district-energy outlines, no campus list) | Statistics Canada Open Licence; Open Government Licence – City of Edmonton; Open Government Licence – Alberta |

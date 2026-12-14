@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beyond Data: siting data centres that give something back</title>
+<meta name="description" content="Beyond Data is a schematic, rule-based tool that tests how data centres and public programs can share one building on real lots in Vancouver and Edmonton.">
+<style>
+  :root{--fg:#1f2022;--muted:#5f5f5c;--line:#e4e4e2;--ink:#1f2a44;--accent:#7b4fe0;--bg:#fff;--panel:#f6f6f4}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--fg);background:var(--bg);line-height:1.55;font-size:18px}
+  a{color:var(--ink)}
+  header.hero{background:#454f80;color:#fff;padding:72px 24px 56px}
+  .wrap{max-width:980px;margin:0 auto;padding:0 24px}
+  .kicker{font-size:14px;letter-spacing:.04em;opacity:.85;margin:0 0 18px}
+  h1{font-size:clamp(40px,6vw,68px);line-height:1.05;margin:0 0 18px;font-weight:700}
+  .lede{font-size:clamp(19px,2.2vw,23px);max-width:760px;margin:0 0 28px;opacity:.95}
+  .btns{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-block;padding:11px 18px;border-radius:999px;text-decoration:none;font-size:16px;font-weight:600}
+  .btn.primary{background:#fff;color:#1f2a44}
+  .btn.ghost{border:1px solid rgba(255,255,255,.7);color:#fff}
+  section{padding:56px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:30px;line-height:1.2;margin:0 0 14px}
+  p{margin:0 0 16px;max-width:720px}
+  .muted{color:var(--muted);font-size:15px}
+  figure{margin:26px 0 8px}
+  figure img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px;background:#fff}
+  figcaption{font-size:14px;color:var(--muted);margin-top:8px;max-width:720px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:760px){.grid2{grid-template-columns:1fr}}
+  .video{position:relative;padding-top:56.25%;margin:22px 0 6px;border-radius:6px;overflow:hidden;background:#000}
+  .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  ol.steps{max-width:720px;padding-left:22px;margin:0 0 16px}
+  ol.steps li{margin:0 0 8px}
+  .facts{display:flex;flex-wrap:wrap;gap:28px;margin:22px 0 0}
+  .facts div{min-width:150px}
+  .facts b{display:block;font-size:34px;line-height:1.1;color:var(--ink)}
+  .facts span{font-size:14px;color:var(--muted)}
+  footer{padding:40px 0 64px;font-size:15px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">ARCH 540 · UBC School of Architecture and Landscape Architecture · Fall 2026</p>
+    <h1>Beyond Data</h1>
+    <p class="lede">A schematic, rule-based tool that tests where and how data centres can share their building, and their heat, with the public. It works on real lots in Vancouver and Edmonton.</p>
+    <div class="btns">
+      <a class="btn primary" href="https://jennabruggeman.github.io/beyond-data-siting-tool-site/">Open the tool</a>
+      <a class="btn ghost" href="#video">Watch the video</a>
+      <a class="btn ghost" href="https://github.com/JennaBruggeman/beyond-data-siting-tool-site">Repository</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <h2>The problem</h2>
+  <p>Most new data centres are fenced boxes on the urban edge, with no neighbours to share with and no one close enough to use their heat. Every watt a server draws ends up as heat, and today that heat is vented to the air.</p>
+  <p>Data centres are being built anyway. Beyond Data asks a different question of them: what else can a data centre exchange with its city?</p>
+  <div class="grid2">
+    <figure><img src="img/01_edge.jpg" alt="A fenced data-centre box on open ground away from the city, labelled no one next door, heat lost to the air, too far to pipe." loading="lazy"><figcaption>Today: a sealed box with no one next door and no one close enough to use its heat.</figcaption></figure>
+    <figure><img src="img/03_routes.jpg" alt="Three routes for the heat: in the same building, into a district energy system, to a cluster of nearby buildings." loading="lazy"><figcaption>Heat travels poorly, so where a data centre sits decides who can use it. There are three routes for it.</figcaption></figure>
+  </div>
+</section>
+
+<section id="video">
+  <h2>Demo video</h2>
+  <p>A nine-minute walkthrough of the argument and the tool, narrated.</p>
+  <div class="video"><iframe src="https://player.vimeo.com/video/1254095750" title="Beyond Data video walkthrough" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+  <p class="muted">If the player does not load: <a href="https://vimeo.com/1254095750">watch on Vimeo</a>.</p>
+</section>
+
+<section>
+  <h2>One building, by rules</h2>
+  <p>Beyond Data focuses on the first route: a data centre and a public program under one roof. The tool is schematic and rule-based. It does not design the building. It lays out massings that a designer can start from, and every layout follows the same rules:</p>
+  <ol class="steps">
+    <li>Every layout is checked against the lot's zoning: its height limit, setbacks and floor area. Layouts that would need City approval or a rezoning are flagged.</li>
+    <li>The plant yard is sized to the chillers and generators, with room to service them, and trucks load off the street.</li>
+    <li>The public program takes the street frontage, with its washrooms against a core, next to the lobby.</li>
+    <li>A pool or other wet hall is never placed above the data hall.</li>
+    <li>Where the data centre's corridors meet the public's, a security line separates them, and stairs and lifts run through every floor.</li>
+    <li>The two uses are separate occupancies, so the code requires a fire separation between them.</li>
+  </ol>
+  <div class="grid2">
+    <figure><img src="img/04_build.jpg" alt="Axonometric of one layout: public floor at the street, data-centre support above, data hall on top, plant yard behind." loading="lazy"><figcaption>One building: the public floor at the street, the data centre above.</figcaption></figure>
+    <figure><img src="img/04b_layers.jpg" alt="Section of a mixed building: the public ground floor lit with people, a heat pipe running under the street to the neighbours." loading="lazy"><figcaption>Sharing a building means negotiating between people and machines: where security draws the line, where the heat goes, how the public moves through.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Eight typologies</h2>
+  <p>The tool works with eight typologies, each pairing a data centre with a public program that needs heat: an emergency hub, a community pool, a heat cascade, a warm bath, aquaponics, a food hub, a conservatory, and a day shelter with laundry. Each typology has many variants. They differ in how many storeys they have, whether the public and the data centre share an entrance, how much of the lot is left open, and how much of the building is public. Each also comes in two data-hall sizes: one for standard servers, and a smaller, denser one for high-density (AI) racks.</p>
+  <figure><img src="img/05_typologies.jpg" alt="Icons of the eight typologies: emergency hub, community pool, heat cascade, warm bath, aquaponics, food hub, conservatory, shelter plus laundry." loading="lazy"></figure>
+  <div class="facts">
+    <div><b>8</b><span>typologies</span></div>
+    <div><b>4,483</b><span>layouts checked on real lots</span></div>
+    <div><b>2</b><span>cities: Vancouver and Edmonton</span></div>
+    <div><b>1,232</b><span>cited sources</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Reading the site</h2>
+  <p>Not every lot is the right place for a data centre. Reading the site is where the architect starts, and what the neighbours need decides the public program. The tool begins with the lot: what the zone allows, then who lives nearby, what the buildings around it are used for, which of them need heat, and how much noise the neighbours will accept from the plant.</p>
+  <figure><img src="img/04c_site.jpg" alt="Four site layers stacked over one lot: people nearby, zoning and use, heat demand, noise limits." loading="lazy"><figcaption>Four layers read for every lot: people, uses, heat demand and noise.</figcaption></figure>
+  <div class="grid2">
+    <figure><img src="img/06_lot.jpg" alt="Card 1, Lot at a glance, for 339 1st Ave E in Vancouver: zone I-3, data centre allowed with City approval, height and floor area limits, floodplain note." loading="lazy"><figcaption>Lot at a glance, 339 1st Ave E: zone I-3, a data centre needs City approval, and a floodplain raises the ground floor.</figcaption></figure>
+    <figure><img src="img/07_around.jpg" alt="Card 2, Around the lot: four maps of people nearby, zoning and use, heat demand and noise limits." loading="lazy"><figcaption>Around the lot: the neighbourhood within 250 metres.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Choosing a layout</h2>
+  <p>The designer picks a program and sets preferences: shared or separate entrances, how tall, how much open ground to keep, and how much of the building is public. Each choice narrows the layouts that fit the lot. The designer then opens one variant to explore it: a schematic layout storey by storey with a breakdown of its areas, a site plan with the plant yard and the approximate exit and loading locations, the massing in its context, and dimensioned plans.</p>
+  <div class="grid2">
+    <figure><img src="img/08_pick.jpg" alt="Card 3, Pick a layout: preference filters and the programs that fit the lot, with counts." loading="lazy"><figcaption>Preferences narrow the layouts that fit.</figcaption></figure>
+    <figure><img src="img/09_variant.jpg" alt="An opened variant: three storeys exploded with an area breakdown chart." loading="lazy"><figcaption>One variant: storeys and an area breakdown.</figcaption></figure>
+    <figure><img src="img/10_siteplan.jpg" alt="Site plan of the chosen layout on its lot, with plant yard, equipment letters and doors." loading="lazy"><figcaption>Site plan: building, plant yard, doors and loading.</figcaption></figure>
+    <figure><img src="img/11_layers.jpg" alt="Dimensioned storey plan of the data-hall floor." loading="lazy"><figcaption>Storey plans with dimensions and cores.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>What each layout tells you</h2>
+  <p>For the chosen variant, the tool estimates the rack count and the data centre's power, shows how much of its heat its own public program needs and how much is left over for a district energy system, suggests a room brief for the architect to arrange, and lays out the approval process for that site. It ends in a printable report.</p>
+  <div class="grid2">
+    <figure><img src="img/12_heat.jpg" alt="Where the heat goes: a flow diagram from electricity in to servers to the public floors, the district network, and heat thrown away at the plant." loading="lazy"><figcaption>Where the heat goes: almost all of it is left over for the district network on this lot.</figcaption></figure>
+    <figure><img src="img/13_rooms.jpg" alt="Rooms in each zone: suggested room breakdown with occupant load and washroom counts." loading="lazy"><figcaption>A starting brief: occupant load, washrooms and room sizes.</figcaption></figure>
+    <figure><img src="img/14_approvals.jpg" alt="Who approves it: the conditional-use path from pre-application to building permit, with the appeal route." loading="lazy"><figcaption>The approval path for this lot.</figcaption></figure>
+    <figure><img src="img/15_report.jpg" alt="The printable report for the chosen layout." loading="lazy"><figcaption>Every lot ends in a printable report.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Every figure shows its working</h2>
+  <p>Beyond Data relies on a large base of sources and rules: codes and by-laws, open data, research, and operator and maker claims. Every output can be traced back through an interactive diagram to the sources and calculations behind it, with a trust score that is never higher than its weakest input. All 1,232 sources are listed and searchable, each with its licence.</p>
+  <div class="grid2">
+    <figure><img src="img/16_sources.jpg" alt="The source breakdown: an interactive diagram of every output and the inputs it is built from." loading="lazy"><figcaption>The source breakdown.</figcaption></figure>
+    <figure><img src="img/17_sourcelist.jpg" alt="The Sources page: 1,232 sources in six groups, searchable by citation and publisher." loading="lazy"><figcaption>1,232 sources in six groups.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>A starting point</h2>
+  <p>Beyond Data does not design the building. It tests, on real lots, which pairings of data centre and public program fit, and hands the designer a massing to start from. The architecture stays with the designer.</p>
+  <p>Data centres are being built anyway. Let's build them where they can give something back. This is where the design starts.</p>
+  <div class="btns" style="margin-top:8px">
+    <a class="btn primary" style="background:#1f2a44;color:#fff" href="https://jennabruggeman.github.io/beyond-data-siting-tool-site/">Open the tool</a>
+    <a class="btn primary" style="background:#fff;color:#1f2a44;border:1px solid #1f2a44" href="https://github.com/JennaBruggeman/beyond-data-siting-tool-site">Repository</a>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <p>Beyond Data, Jenna Bruggeman (UBC M.Arch), ARCH 540, Fall 2026. Text and drawings CC BY 4.0. A feasibility study from public data: not a design, a quote or an approval.</p>
+</footer>
+
+</body>
+</html>
